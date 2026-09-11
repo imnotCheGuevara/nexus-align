@@ -1,0 +1,81 @@
+# Nexus Align
+
+Nexus Align 是 Nexus 团队正在评估的企业决策协作 Agent 项目。核心方向不是“把会议总结得更好”，而是先通过证据检索、信息路由、异步澄清和冲突识别，判断是否真的需要开会，并把必须由真人处理的阻塞项交回真人。
+
+> 当前状态：项目方向与 12-Agent 架构为候选 V1.0，仍需团队共同确认；仓库内容不代表赛题或功能已经最终冻结。
+
+## 当前目标
+
+- 将模糊议题转换为可追溯的 Decision Object。
+- 只把相关信息发送给相关角色，减少无效同步。
+- 优先异步澄清知识、语义和证据缺口。
+- 识别真正阻塞决策的偏好、资源与权责冲突。
+- 仅在必要时生成最小参会人、议程和 timebox 建议。
+- 保留真人的最终决策权、覆盖权和责任边界。
+
+## 当前产物
+
+- `output/pdf/Nexus_Align_12Agent_Design_Map_V1.0.pdf`：12-Agent 设计地图与协作规范。
+- `work/build_agent_design_map_pdf.py`：PDF 可重复生成脚本。
+- `TASKS.md`：共享任务清单。
+- `docs/HANDOFF.md`：项目当前交接摘要。
+- `docs/handoffs/`：每项任务的独立交接记录。
+- `docs/decisions/`：重要产品与技术决策记录。
+
+## 快速开始
+
+### 1. 克隆仓库
+
+```bash
+git clone git@github.com:imnotCheGuevara/nexus-align.git
+cd nexus-align
+```
+
+### 2. 建立 Python 环境
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Windows PowerShell 激活命令：
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+### 3. 生成设计文档
+
+```bash
+python work/build_agent_design_map_pdf.py
+```
+
+生成结果位于 `output/pdf/`。
+
+### 4. 运行仓库检查
+
+```bash
+python scripts/check_repo.py
+python -m compileall -q scripts work
+```
+
+## 团队协作流程
+
+1. 在 GitHub Issue 中认领任务并确认验收条件。
+2. 从最新 `main` 创建独立分支，例如 `feat/yang-meeting-gate`。
+3. 让 Codex 先读取 `AGENTS.md`、本文件、`TASKS.md` 和相关交接记录。
+4. 只修改本任务范围内的内容，并运行相应检查。
+5. 在 `docs/handoffs/` 新增本次交接文件。
+6. 推送分支并创建 Pull Request；不要直接推送或合并到 `main`。
+7. 至少由另一位组员检查后再合并。
+
+完整规则见 `CONTRIBUTING.md` 和 `AGENTS.md`。
+
+## 产品边界
+
+Agent 可以理解、检索、路由、转译、澄清、识别冲突并提出 Meeting Gate 建议，但不能替代真人行使组织权力、承担风险责任或做最终决定。
+
+## 安全
+
+不要提交 API Key、密码、访问令牌、真实客户数据或其他敏感信息。请使用 `.env` 保存本地变量，并只提交 `.env.example` 中的变量名称。
