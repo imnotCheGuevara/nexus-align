@@ -36,8 +36,10 @@ python scripts/check_repo.py
 
 ## 验证结果
 
-- 仓库检查、Python 编译和 PDF 页面渲染应在初始提交前完成。
-- 具体结果记录在初始提交和任务总结中。
+- `python scripts/check_repo.py`：通过，9 个必需文件完整。
+- `python -m compileall -q scripts work`：通过。
+- PDF 已成功生成并经 `pdfinfo` 验证为 A4、5 页。
+- 5 页均已渲染并完成目视检查，未发现裁切、重叠、乱码或页码异常。
 
 ## 未完成与已知问题
 
