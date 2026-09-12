@@ -9,16 +9,16 @@
 /docs/decisions/ @imnotCheGuevara
 
 # 三人共同确认任务状态、开发流程和全局交接。
-/TASKS.md @imnotCheGuevara @wyh13976722402-art @evelyn00556
-/docs/DEVELOPMENT_PROCESS.md @imnotCheGuevara @wyh13976722402-art @evelyn00556
-/docs/HANDOFF.md @imnotCheGuevara @wyh13976722402-art @evelyn00556
+/TASKS.md @imnotCheGuevara @yehouwang-dev @evelyn00556
+/docs/DEVELOPMENT_PROCESS.md @imnotCheGuevara @yehouwang-dev @evelyn00556
+/docs/HANDOFF.md @imnotCheGuevara @yehouwang-dev @evelyn00556
 
 # Wang：Agent、后端、Orchestrator、API 与单元测试。
-/src/domain/ @wyh13976722402-art @imnotCheGuevara
-/src/agents/ @wyh13976722402-art @imnotCheGuevara
-/src/orchestrator/ @wyh13976722402-art @imnotCheGuevara
-/src/api/ @wyh13976722402-art @imnotCheGuevara
-/tests/unit/ @wyh13976722402-art @imnotCheGuevara
+/src/domain/ @yehouwang-dev @imnotCheGuevara
+/src/agents/ @yehouwang-dev @imnotCheGuevara
+/src/orchestrator/ @yehouwang-dev @imnotCheGuevara
+/src/api/ @yehouwang-dev @imnotCheGuevara
+/tests/unit/ @yehouwang-dev @imnotCheGuevara
 
 # He：模拟材料、前端、Demo 与端到端测试。
 /data/ @evelyn00556 @imnotCheGuevara

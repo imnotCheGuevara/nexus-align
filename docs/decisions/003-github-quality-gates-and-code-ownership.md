@@ -20,7 +20,7 @@
 采用方案 2：
 
 - 每项任务必须同时对应 GitHub Issue 与 `TASKS.md` 条目。
-- Yang 使用 `@imnotCheGuevara`；Wang 使用 `@wyh13976722402-art`；He 使用 `@evelyn00556`。
+- Yang 使用 `@imnotCheGuevara`；Wang 使用 `@yehouwang-dev`；He 使用 `@evelyn00556`。
 - CODEOWNERS 按治理、后端 Agent、前端 Demo 和共享文档划分 Review 路由。
 - `main` 立即强制 Pull Request、至少一人批准、最近推送由他人批准、讨论解决和 `validate` 检查。
 - PR #7 合并后再启用 Required Code Owner Review；合并前基线 CODEOWNERS 只有 PR 作者本人，提前启用会形成无法由非作者满足的门槛。
@@ -34,6 +34,7 @@
 - 代价：管理员也不能跳过门槛；Wang 或 He 至少一人需要及时 Review。
 - 风险：CODEOWNERS 使用计划目录，未来实际目录变化时必须同步更新。
 - 当前 PR #7 在 CODEOWNERS 合入 `main` 前不会自动应用新路径规则，因此本次需手动指定 Reviewer，并将 Code Owner 强制门延后到合并后开启。
+- Wang 的新账号必须先接受仓库邀请，之后才能为 PR #7 请求其 Review；邀请待接受期间由 He 保持非作者 Reviewer 路径。
 
 ## 重新评估条件
 

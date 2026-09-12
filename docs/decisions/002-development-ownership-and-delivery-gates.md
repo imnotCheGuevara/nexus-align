@@ -24,7 +24,7 @@
 - 三号He负责四份模拟材料、前端、人工覆盖、KPI、录屏和离线演示。
 - 所有工作按G0-G8阶段门推进；G1 Decision Object契约冻结后才能全面并行开发。
 
-该决定当前为Proposed。人员和 GitHub 账号已确认：Wang 为 `@wyh13976722402-art`，He 为 `@evelyn00556`；技术栈和两人对最终职责的接受仍待 Review 确认。
+该决定当前为Proposed。人员和 GitHub 账号已确认：Wang 为 `@yehouwang-dev`，He 为 `@evelyn00556`；Wang 的新账号邀请仍待本人接受，技术栈和两人对最终职责的接受仍待 Review 确认。
 
 ## 后果
 

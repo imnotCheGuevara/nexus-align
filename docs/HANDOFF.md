@@ -10,7 +10,7 @@
 - Agent 管理信息流；真人保留权力、责任和最终决策。
 - GitHub 是代码、文档和交接记录的唯一正式来源。
 - 所有实现通过独立分支和 Pull Request 进入 `main`。
-- Yang 为 `@imnotCheGuevara`，Wang 为 `@wyh13976722402-art`，He 为 `@evelyn00556`。
+- Yang 为 `@imnotCheGuevara`，Wang 为 `@yehouwang-dev`，He 为 `@evelyn00556`；Wang 的新账号邀请已发出，等待本人接受。
 
 ## 已有材料
 
@@ -34,6 +34,7 @@
 
 ## 最近交接
 
+- `docs/handoffs/2026-09-12-yang-wang-account-migration.md`
 - `docs/handoffs/2026-09-12-yang-development-process.md`
 - `docs/handoffs/2026-09-12-yang-repository-governance.md`
 - `docs/handoffs/2026-09-11-yang-repository-initialization.md`

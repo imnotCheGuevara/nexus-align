@@ -4,7 +4,7 @@
 - 状态：`REVIEW`，人员姓名已确认；待三名成员确认技术栈和官方提交时间后生效
 - 关联任务：`TASKS.md` T-001 至 T-007
 - 项目负责人：一号 Yang / `@imnotCheGuevara`
-- 二号：Wang / `@wyh13976722402-art`
+- 二号：Wang / `@yehouwang-dev`
 - 三号：He / `@evelyn00556`
 
 ## 0. 信息口径
@@ -14,7 +14,7 @@
 - **[待确认]**：仓库中尚无证据，必须由团队或官方页面确认。
 - **[禁止]**：违反当前产品边界、安全规则或协作规则的做法。
 
-人员和 GitHub 账号已由项目负责人确认：一号 Yang / `@imnotCheGuevara`、二号 Wang / `@wyh13976722402-art`、三号 He / `@evelyn00556`。`WANGYEHOU` 是成员姓名标识，不是本仓库当前可分配的 GitHub 登录名。
+人员和 GitHub 账号已由项目负责人确认：一号 Yang / `@imnotCheGuevara`、二号 Wang / `@yehouwang-dev`、三号 He / `@evelyn00556`。Wang 的旧账号 `@wyh13976722402-art` 已于 2026-09-12 从仓库移除；新账号邀请已发出，需由 Wang 接受后才能参与 Review。
 
 ## 1. 本轮开发的唯一目标
 
@@ -312,7 +312,7 @@
 
 ## 12. 当前遗留问题
 
-- [已确认] Yang 为 `@imnotCheGuevara`、Wang 为 `@wyh13976722402-art`、He 为 `@evelyn00556`；[待确认] Wang 与 He 对最终职责分工的接受。
+- [已确认] Yang 为 `@imnotCheGuevara`、Wang 为 `@yehouwang-dev`、He 为 `@evelyn00556`；[待确认] Wang 接受新账号的仓库邀请，以及 Wang 与 He 对最终职责分工的接受。
 - [待确认] 前端、后端、模型和存储技术栈。
 - [待确认] 最新官方提交时间及平台对“独立有效Agent”的验收方式。
 - [待确认] Meeting Gate风险阈值、A08最大澄清轮次和其余准确度阈值。

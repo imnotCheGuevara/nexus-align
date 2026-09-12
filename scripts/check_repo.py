@@ -40,7 +40,7 @@ MACHINE_PATH_MARKER = "/" + "Users" + "/"
 TOKEN_MARKER = "gh" + "o_"
 EXPECTED_CODEOWNERS = (
     "@imnotCheGuevara",
-    "@wyh13976722402-art",
+    "@yehouwang-dev",
     "@evelyn00556",
 )
 
