@@ -2,7 +2,7 @@
 
 - 日期：2026-09-12
 - 负责人：Yang / `imnotCheGuevara`
-- Issue：`TASKS.md` T-007
+- Issue：#8 / PR #7 / `TASKS.md` T-007
 - 分支：`docs/yang-development-process`
 - 状态：REVIEW
 
@@ -58,7 +58,7 @@ pdftoppm -png -r 125 \
 
 ## 未完成与已知问题
 
-- Wang和He的GitHub账号尚未填写。
+- Wang 的 GitHub 账号已确认为 `@wyh13976722402-art`，He 已确认为 `@evelyn00556`；两人仍需在 PR #7 中确认职责。
 - 前端、后端、模型和存储技术栈尚未冻结。
 - 9月20日为此前说明书中的内部计划节点，必须在最新官方页面重新确认。
 - Decision Object正式Schema、四份材料入库、可运行工程和七个测试fixture仍未完成。
@@ -71,6 +71,6 @@ pdftoppm -png -r 125 \
 
 ## 下一步
 
-1. Yang把开发流程PDF发给Wang和He，收集GitHub账号和职责确认。
+1. Wang 和 He 查看已分配的 Issue 与 PR #7，并提交职责确认或修改意见。
 2. 三人完成T-001和G1评审，冻结技术栈与Decision Object V1。
 3. Wang和He分别创建后端、前端任务分支开始G2，Yang准备七个金标准。

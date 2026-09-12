@@ -65,13 +65,13 @@ python -m compileall -q scripts work
 
 ## 团队协作流程
 
-1. 在 GitHub Issue 中认领任务并确认验收条件。
+1. 在 GitHub Issue 中认领任务、确认验收条件，并同步 `TASKS.md`。
 2. 从最新 `main` 创建独立分支，例如 `feat/yang-meeting-gate`。
 3. 让 Codex 先读取 `AGENTS.md`、本文件、`TASKS.md` 和相关交接记录。
 4. 只修改本任务范围内的内容，并运行相应检查。
 5. 在 `docs/handoffs/` 新增本次交接文件。
 6. 推送分支并创建 Pull Request；不要直接推送或合并到 `main`。
-7. 至少由另一位组员检查后再合并。
+7. 指定至少一位非作者 Reviewer；Required checks 和至少一位组员 review 通过后再合并。
 
 完整规则见 `CONTRIBUTING.md` 和 `AGENTS.md`。
 

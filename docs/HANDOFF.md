@@ -2,7 +2,7 @@
 
 ## 当前阶段
 
-仓库已完成协作初始化，并新增 Yang、Wang、He 三人开发流程候选 V1.0。Nexus Align 的方向和 12-Agent 架构已有候选文档，但仍需团队共同确认问题边界、技术栈、MVP契约和官方提交时间。
+仓库已完成协作初始化，并新增 Yang、Wang、He 三人开发流程候选 V1.0。三人的 GitHub 账号、Issue 负责人和 PR Reviewer 已建立映射；Nexus Align 的问题边界、技术栈、MVP契约和官方提交时间仍需团队共同确认。
 
 ## 当前共识
 
@@ -10,6 +10,7 @@
 - Agent 管理信息流；真人保留权力、责任和最终决策。
 - GitHub 是代码、文档和交接记录的唯一正式来源。
 - 所有实现通过独立分支和 Pull Request 进入 `main`。
+- Yang 为 `@imnotCheGuevara`，Wang 为 `@wyh13976722402-art`，He 为 `@evelyn00556`。
 
 ## 已有材料
 
@@ -27,11 +28,12 @@
 
 ## 下一步
 
-1. Yang、Wang、He共同review三人开发流程，确认技术栈、GitHub账号和官方提交时间。
+1. Wang 和 He 在 Issue #8 与 PR #7 中确认职责，三人共同确认技术栈和官方提交时间。
 2. 完成T-001和T-002，冻结产品边界与Decision Object契约。
 3. G1通过后，Wang推进后端与Agent骨架，He并行推进模拟材料和前端fixture。
 
 ## 最近交接
 
 - `docs/handoffs/2026-09-12-yang-development-process.md`
+- `docs/handoffs/2026-09-12-yang-repository-governance.md`
 - `docs/handoffs/2026-09-11-yang-repository-initialization.md`

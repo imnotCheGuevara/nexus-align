@@ -3,7 +3,7 @@
 - 状态：Proposed
 - 日期：2026-09-12
 - 决策人：Yang、Wang、He共同确认；当前提案负责人为Yang
-- 关联 Issue / PR：`TASKS.md` T-007
+- 关联 Issue / PR：Issue #8 / PR #7 / `TASKS.md` T-007
 
 ## 背景
 
@@ -24,7 +24,7 @@
 - 三号He负责四份模拟材料、前端、人工覆盖、KPI、录屏和离线演示。
 - 所有工作按G0-G8阶段门推进；G1 Decision Object契约冻结后才能全面并行开发。
 
-该决定当前为Proposed。人员姓名已确认；Wang与He的GitHub账号、技术栈和最终职责接受仍待团队确认。
+该决定当前为Proposed。人员和 GitHub 账号已确认：Wang 为 `@wyh13976722402-art`，He 为 `@evelyn00556`；技术栈和两人对最终职责的接受仍待 Review 确认。
 
 ## 后果
 

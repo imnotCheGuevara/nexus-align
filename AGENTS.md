@@ -7,7 +7,7 @@
 - 阅读 `README.md`、`TASKS.md`、`docs/HANDOFF.md` 和与任务有关的最新交接文件。
 - 运行 `git status --short --branch`，确认当前改动和分支。
 - 不得直接在 `main` 上开发或推送；每项任务使用独立分支。
-- 将任务绑定到一个明确的 GitHub Issue 或 `TASKS.md` 条目，并确认验收条件。
+- 将每项任务绑定到一个明确的 GitHub Issue，同时同步 `TASKS.md` 的负责人、状态和验收条件。
 - 如果需求会改变产品核心边界、12-Agent 划分或 Decision Object 契约，先记录为待决策事项，不得静默修改。
 
 ## 2. 实施规则
@@ -39,7 +39,8 @@
 - 分支命名：`feat/<name>-<topic>`、`fix/<name>-<topic>`、`docs/<name>-<topic>` 或 `chore/<name>-<topic>`。
 - 提交信息使用简短动词开头，例如 `docs: add repository handoff workflow`。
 - 提交前检查 `git diff --check` 和 `git status --short`。
-- Pull Request 中必须写明范围、验证结果、风险和对应交接文件。
+- Pull Request 中必须写明关联 Issue、`TASKS.md` 编号、范围、验证结果、风险和对应交接文件。
+- 创建 Pull Request 后指定至少一位非作者 Reviewer；Required checks 和至少一位组员 review 通过前不得合并。
 - 不得自行合并 Pull Request，除非用户或项目负责人明确要求。
 - 遇到冲突时先理解双方改动，不得用覆盖式命令丢弃他人工作。
 

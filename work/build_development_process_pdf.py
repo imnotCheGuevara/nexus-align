@@ -71,7 +71,10 @@ H2 = ParagraphStyle("h2", parent=BODY, fontName="NexusCN-Bold", fontSize=13.7, l
 H3 = ParagraphStyle("h3", parent=BODY, fontName="NexusCN-Bold", fontSize=10.8, leading=15, textColor=TEAL_DARK, spaceBefore=5, spaceAfter=4)
 H4 = ParagraphStyle("h4", parent=BODY, fontName="NexusCN-Bold", fontSize=9.4, leading=13, textColor=BLUE, spaceBefore=4, spaceAfter=3)
 QUOTE = ParagraphStyle("quote", parent=BODY, fontName="NexusCN-Bold", fontSize=9, leading=14, textColor=TEAL_DARK, leftIndent=6 * mm, rightIndent=5 * mm, borderColor=TEAL, borderWidth=0, borderPadding=6, backColor=TEAL_PALE)
-CODE = ParagraphStyle("code", parent=SMALL, fontName="Courier", fontSize=6.5, leading=9, textColor=WHITE)
+# Code blocks contain both identifiers and Chinese workflow labels. The bundled
+# Courier font lacks CJK glyphs, so use the registered Chinese font to avoid
+# black replacement squares in the exported PDF.
+CODE = ParagraphStyle("code", parent=SMALL, fontName="NexusCN", fontSize=6.5, leading=9, textColor=WHITE)
 TH = ParagraphStyle("th", parent=TINY, fontName="NexusCN-Bold", fontSize=6.5, leading=9, textColor=WHITE)
 TD = ParagraphStyle("td", parent=TINY, fontSize=6.35, leading=9.4, textColor=INK)
 
@@ -79,7 +82,9 @@ TD = ParagraphStyle("td", parent=TINY, fontSize=6.35, leading=9.4, textColor=INK
 def markup(text: str) -> str:
     value = html.escape(text.strip())
     value = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", value)
-    value = re.sub(r"`([^`]+)`", r'<font name="Courier">\1</font>', value)
+    # Inline code may contain Chinese formulas as well as ASCII identifiers.
+    # NexusCN keeps both readable; Courier renders CJK as black squares.
+    value = re.sub(r"`([^`]+)`", r'<font name="NexusCN">\1</font>', value)
     return value
 
 

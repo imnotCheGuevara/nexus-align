@@ -2,7 +2,7 @@
 
 ## 标准流程
 
-1. 在 Issue 或 `TASKS.md` 中确认任务、负责人和验收条件。
+1. 创建或确认 GitHub Issue，并同步 `TASKS.md` 中的任务、负责人、状态和验收条件。
 2. 同步主分支：
 
    ```bash
@@ -33,15 +33,15 @@
    git push -u origin HEAD
    ```
 
-7. 创建 Pull Request，并邀请至少一位组员检查。
+7. 创建 Pull Request，指定至少一位非作者 Reviewer，并等待 Required checks 通过。
 
 ## Pull Request 要求
 
 - 一个 PR 只处理一个清晰主题。
-- 写明关联 Issue、改动范围、验证结果和交接文件。
+- 写明关联 Issue、`TASKS.md` 编号、改动范围、验证结果和交接文件。
 - 不得混入无关格式化或重构。
 - 不得提交密钥、令牌、真实客户数据或个人信息。
-- 合并前解决 review 意见，并确保 CI 通过。
+- 合并前解决 review 意见，确保 Required checks 通过，并取得至少一位组员批准。
 
 ## 文档责任
 
