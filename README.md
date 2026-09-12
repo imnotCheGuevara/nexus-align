@@ -16,7 +16,10 @@ Nexus Align 是 Nexus 团队正在评估的企业决策协作 Agent 项目。核
 ## 当前产物
 
 - `output/pdf/Nexus_Align_12Agent_Design_Map_V1.0.pdf`：12-Agent 设计地图与协作规范。
+- `docs/DEVELOPMENT_PROCESS.md`：Yang、Wang、He 三人开发流程、工作包、阶段门与验收责任。
+- `output/pdf/Nexus_Align_Three_Person_Development_Process_V1.0.pdf`：可直接分享的三人开发流程 PDF。
 - `work/build_agent_design_map_pdf.py`：PDF 可重复生成脚本。
+- `work/build_development_process_pdf.py`：三人开发流程 PDF 可重复生成脚本。
 - `TASKS.md`：共享任务清单。
 - `docs/HANDOFF.md`：项目当前交接摘要。
 - `docs/handoffs/`：每项任务的独立交接记录。
