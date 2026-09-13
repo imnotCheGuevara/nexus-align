@@ -3,7 +3,7 @@
 - 状态：Proposed
 - 日期：2026-09-13
 - 决策人：Yang 提案；等待 Wang 与 He Review
-- 关联 Issue / PR：Issue #2 / PR 待创建 / `TASKS.md` T-002
+- 关联 Issue / PR：Issue #2 / PR #10 / `TASKS.md` T-002
 - 依赖：Issue #1 / PR #9 / Decision T-001（仍为 Proposed）
 
 ## 背景

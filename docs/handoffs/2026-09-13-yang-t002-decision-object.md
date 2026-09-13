@@ -2,7 +2,7 @@
 
 - 日期：2026-09-13
 - 负责人：Yang / `@imnotCheGuevara`
-- Issue：#2 / PR 待创建 / `TASKS.md` T-002
+- Issue：#2 / PR #10 / `TASKS.md` T-002
 - 分支：`feat/yang-t002-decision-object`
 - 状态：REVIEW
 
@@ -59,7 +59,7 @@ git diff --check
 
 ## 未完成与已知问题
 
-- PR 尚待创建；创建后需要补充本文件和 Decision T-002 的 PR 编号。
+- PR #10 已创建；GitHub Review 请求接口持续返回服务端错误，Reviewer 尚未成功挂载。
 - T-001 仍为 Proposed/REVIEW；PR #9 的 CI 已通过，Wang 已 Approve，He 尚未 Review。
 - 当前两份示例为合成数据，不替代 T-003 的正式模拟数据包。
 - 尚未实现前端、12-Agent 编排、持久化、真实集成或 T-005 Demo。
@@ -74,7 +74,6 @@ git diff --check
 
 ## 下一步
 
-1. 推送 `feat/yang-t002-decision-object` 并创建关联 Issue #2 的 Pull Request。
-2. 请求 `@yehouwang-dev` 与 `@evelyn00556` Review Schema、安全路由、示例与测试。
-3. T-001 被接受后，复核本契约是否仍与产品边界一致；两位 Reviewer 无异议后再由项目负责人决定是否合并。
-4. T-003/T-004 使用本契约准备模拟数据与最小工程，并运行同一校验入口。
+1. Yang 在 PR #10 页面手动请求 `@yehouwang-dev` 与 `@evelyn00556` Review Schema、安全路由、示例与测试。
+2. T-001 被接受后，复核本契约是否仍与产品边界一致；两位 Reviewer 无异议后再由项目负责人决定是否合并。
+3. T-003/T-004 使用本契约准备模拟数据与最小工程，并运行同一校验入口。

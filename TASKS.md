@@ -5,7 +5,7 @@
 | ID | 任务 | 负责人 | 状态 | 验收产物 |
 | --- | --- | --- | --- | --- |
 | T-001 | 团队确认问题边界与目标用户 | 待认领 | TODO | 一页问题定义、明确不做什么、团队确认记录 |
-| T-002 | 冻结 MVP 流程与 Decision Object Schema（[#2](https://github.com/imnotCheGuevara/nexus-align/issues/2)） | Yang | REVIEW | `schemas/decision-object.v1.schema.json`、`docs/MVP_FLOW.md`、两个完整示例与自动校验测试 |
+| T-002 | 冻结 MVP 流程与 Decision Object Schema（[#2](https://github.com/imnotCheGuevara/nexus-align/issues/2) / [PR #10](https://github.com/imnotCheGuevara/nexus-align/pull/10)） | Yang | REVIEW | `schemas/decision-object.v1.schema.json`、`docs/MVP_FLOW.md`、两个完整示例与自动校验测试 |
 | T-003 | 准备四份可公开使用的模拟输入材料 | 待认领 | TODO | 可追溯的模拟数据包与来源说明 |
 | T-004 | 建立最小可运行工程骨架 | 待认领 | TODO | 本地启动命令、示例环境变量、健康检查 |
 | T-005 | 实现端到端最小 Demo | 待认领 | TODO | 从议题输入到 Meeting Gate 的可重复演示 |

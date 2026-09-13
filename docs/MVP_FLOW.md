@@ -2,13 +2,14 @@
 
 - 任务：`TASKS.md` T-002
 - GitHub Issue：[#2](https://github.com/imnotCheGuevara/nexus-align/issues/2)
+- Pull Request：[#10](https://github.com/imnotCheGuevara/nexus-align/pull/10)
 - 状态：Proposed，等待团队 Review
 - Schema：`schemas/decision-object.v1.schema.json`
 - Schema 版本：`1.0.0`
 
 ## 依赖与适用边界
 
-本流程以 T-001 的候选产品边界作为输入：Nexus Align 处理会议前的信息不对称和决策准备，不替真人作决定。截至 2026-09-13，T-001 的 PR #9 仍未合并；Wang 已 Approve，He 仍待 Review。因此，共享资源冲突只是候选首个场景，本文件与 Decision T-002 保持 `Proposed`，不得解释为 T-001 已 Accepted。
+本流程以 T-001 的候选产品边界作为输入：Nexus Align 处理会议前的信息不对称和决策准备，不替真人作决定。截至 2026-09-13 创建 PR #10 时，T-001 的 PR #9 仍未合并；Wang 已 Approve，He 仍待 Review。因此，共享资源冲突只是候选首个场景，本文件与 Decision T-002 保持 `Proposed`，不得解释为 T-001 已 Accepted。
 
 本契约只冻结技术栈中立的数据字段、状态、路由条件和真人门控边界，不冻结前端、12-Agent 编排、存储、真实集成或端到端 Demo 实现。
 
