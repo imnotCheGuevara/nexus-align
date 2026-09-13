@@ -2,7 +2,7 @@
 
 - 日期：2026-09-13
 - 负责人：Yang / `@imnotCheGuevara`
-- Issue：#1 / `TASKS.md` T-001
+- Issue：#1 / PR #9 / `TASKS.md` T-001
 - 分支：`docs/yang-t001-product-boundary`
 - 状态：REVIEW
 
@@ -41,7 +41,8 @@ git diff --check
 - `python3 scripts/check_repo.py`：通过，9 个必需文件完整。
 - `python3 -m compileall -q scripts work`：通过，无输出。
 - `git diff --check`：通过，无空白错误。
-- GitHub Issue、Pull Request 和 Reviewer 状态：推送后核对。
+- GitHub Issue #1：已同步为 T-001 / REVIEW，文档交付已完成，Wang 与 He 的审批仍待完成。
+- GitHub PR #9：已创建，`validate` 检查通过；已向 `@yehouwang-dev` 和 `@evelyn00556` 请求 Review。
 
 ## 未完成与已知问题
 

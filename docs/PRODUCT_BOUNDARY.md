@@ -2,6 +2,7 @@
 
 - 任务：`TASKS.md` T-001
 - GitHub Issue：[#1](https://github.com/imnotCheGuevara/nexus-align/issues/1)
+- Pull Request：[#9](https://github.com/imnotCheGuevara/nexus-align/pull/9)
 - 负责人：Yang / `@imnotCheGuevara`
 - 状态：REVIEW
 - 版本：候选 V1.0，等待 Wang 与 He 审批

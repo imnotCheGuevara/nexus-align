@@ -3,7 +3,7 @@
 - 状态：Proposed
 - 日期：2026-09-13
 - 决策人：Yang、Wang、He；当前提案负责人为 Yang
-- 关联 Issue / PR：Issue #1 / `TASKS.md` T-001 / 本分支 Pull Request
+- 关联 Issue / PR：Issue #1 / PR #9 / `TASKS.md` T-001
 
 ## 背景
 
