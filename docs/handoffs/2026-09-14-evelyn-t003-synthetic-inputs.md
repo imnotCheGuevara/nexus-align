@@ -2,7 +2,7 @@
 
 - 日期：2026-09-14
 - 负责人：He / `@evelyn00556`
-- Issue：#3 / `TASKS.md` T-003
+- Issue：#3 / PR #13 / `TASKS.md` T-003
 - 分支：`feat/evelyn-t003-synthetic-inputs`
 - 状态：REVIEW
 
@@ -46,12 +46,12 @@ git diff --check
 - `python scripts/check_repo.py`：通过，9 个必需文件完整。
 - `.venv/bin/python -m compileall -q scripts work`：通过，无输出。
 - `git diff --check`：通过，无空白错误。
+- GitHub Actions `Repository Check`（run #20）：通过。
 
 ## 未完成与已知问题
 
-- 尚未推送分支或创建 Pull Request。
+- PR #13 已创建并请求 Yang 与 Wang Review；尚未获得非作者批准或合并。
 - 本数据包是原始输入，不是完整 Decision Object；T-005 需要把材料转换为符合 V1 契约的运行结果。
-- T-002 状态同步 PR #11 是否已合并未能通过本机 Git 凭证确认，合并前应从最新 `main` 同步。
 
 ## 风险与待确认项
 
@@ -61,6 +61,6 @@ git diff --check
 
 ## 下一步
 
-1. 将分支同步到最新 `main`，重新运行全部验证。
-2. 推送 `feat/evelyn-t003-synthetic-inputs` 并创建关联 Issue #3 的 Pull Request。
-3. 请非作者检查公开使用声明、四种角色视角、两类冲突和引用完整性；不要自行合并。
+1. 由非作者检查公开使用声明、四种角色视角、两类冲突和引用完整性。
+2. 处理 Review 意见，并确认最新提交的 GitHub Actions 继续通过。
+3. 由项目负责人合并 PR #13；不要自行合并。
