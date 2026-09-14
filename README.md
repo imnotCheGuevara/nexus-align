@@ -20,6 +20,7 @@ Nexus Align 是 Nexus 团队正在评估的企业决策协作 Agent 项目。核
 - `work/build_agent_design_map_pdf.py`：PDF 可重复生成脚本。
 - `TASKS.md`：共享任务清单。
 - `schemas/decision-object.v1.schema.json`：版本化 Decision Object MVP 契约。
+- `schemas/synthetic-input-package.v1.schema.json`：T-003 输入包、来源材料与评估夹具的结构契约。
 - `docs/MVP_FLOW.md`：MVP 状态流、安全条件与人工门控说明。
 - `examples/decision-objects/`：正常路径与人工升级的完整合成示例。
 - `examples/synthetic-inputs/shared-design-capacity/`：T-003 四份公开合成输入材料、追溯清单与来源说明。

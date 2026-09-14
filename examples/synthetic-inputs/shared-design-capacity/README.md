@@ -21,7 +21,7 @@ This separation supports targeted routing: consumers should not broadcast every 
 
 ## Traceability convention
 
-Every source has a stable `source_id`. Each excerpt within a source has a stable `quote_span`. `package.json` cites both values for every declared claim and conflict, for example:
+Every source has a stable `source_id`. Each excerpt within a source has a stable `quote_span`. The separate evaluation fixture cites both values for every declared claim and conflict, for example:
 
 ```json
 {
@@ -37,7 +37,7 @@ The package intentionally includes:
 - an asynchronous resolution candidate: move Orbit's flexible eight hours to the earlier open slot;
 - a clear human authority boundary: the resource owner confirms capacity, while the portfolio director owns the priority trade-off.
 
-`expected_conflicts` is test metadata, not a final decision. Nexus Align must retain the evidence references and return any final allocation to an authorized human.
+`evaluation/expected-signals.json` is test metadata, not product input or a final decision. Demo code must ingest only `package.json` and the four declared `source.*.json` files. Nexus Align must retain the evidence references and return any final allocation to an authorized human.
 
 ## Validation
 
@@ -47,4 +47,4 @@ From the repository root:
 python scripts/validate_synthetic_inputs.py
 ```
 
-The validator checks that there are exactly four source files, all sources are synthetic, role views and IDs are unique, and every claim/conflict citation resolves to an existing `source_id` and `quote_span`.
+The validator applies `schemas/synthetic-input-package.v1.schema.json`, checks that exactly four declared source files exist, verifies one distinct source per role, rejects unlisted or uncited materials, and resolves every evaluation citation to an existing `source_id` and `quote_span`.

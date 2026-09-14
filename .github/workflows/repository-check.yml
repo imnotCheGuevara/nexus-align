@@ -30,7 +30,10 @@ jobs:
       - name: Validate Decision Object examples
         run: python scripts/validate_decision_objects.py
 
-      - name: Test Decision Object contract
+      - name: Validate synthetic input package
+        run: python scripts/validate_synthetic_inputs.py
+
+      - name: Run repository tests
         run: python -m unittest discover -s tests -v
 
       - name: Compile Python sources
