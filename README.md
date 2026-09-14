@@ -51,7 +51,38 @@ Windows PowerShell 激活命令：
 .venv\Scripts\Activate.ps1
 ```
 
-### 3. 生成设计文档
+### 3. 启动最小服务
+
+T-004 骨架仅在本机 `127.0.0.1` 监听，不需要模型或 API Key：
+
+```bash
+python -m app
+```
+
+另开一个终端检查服务：
+
+```bash
+curl --fail --silent http://127.0.0.1:8000/health
+```
+
+正常响应：
+
+```json
+{"status":"ok","service":"nexus-align","mode":"skeleton","contract_version":"1.0.0"}
+```
+
+如需修改端口，先把 `.env.example` 复制为 `.env`，再把其中的值导入当前 shell。程序不会自动读取 `.env`，也不要把 `.env` 提交到仓库：
+
+```bash
+set -a
+source .env
+set +a
+python -m app
+```
+
+服务启动前会校验内置 Decision Object Schema；Schema 缺失或无效、端口配置错误、端口占用时会明确失败，不会进入等待状态。当前骨架只提供健康检查，不包含 Agent 编排、持久化、身份认证或业务 API。
+
+### 4. 生成设计文档
 
 ```bash
 python work/build_agent_design_map_pdf.py
@@ -59,14 +90,14 @@ python work/build_agent_design_map_pdf.py
 
 生成结果位于 `output/pdf/`。
 
-### 4. 运行仓库检查
+### 5. 运行仓库检查
 
 ```bash
 python scripts/check_repo.py
 python scripts/validate_decision_objects.py
 python scripts/validate_synthetic_inputs.py
 python -m unittest discover -s tests -v
-python -m compileall -q scripts work
+python -m compileall -q app scripts tests work
 ```
 
 ## 团队协作流程
