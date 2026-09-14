@@ -1,48 +1,97 @@
-# Nexus Align Codex Working Agreement
+# Nexus Align Codex Instructions
 
-本文件适用于整个仓库。所有 Codex 任务在开始前都必须读取并遵守。
+Scope: entire repository. This is the single persistent Codex runbook. Keep it compact.
 
-## 1. 开始任务前
+## 1. Context budget
 
-- 阅读 `README.md`、`TASKS.md`、`docs/HANDOFF.md` 和与任务有关的最新交接文件。
-- 运行 `git status --short --branch`，确认当前改动和分支。
-- 不得直接在 `main` 上开发或推送；每项任务使用独立分支。
-- 将任务绑定到一个明确的 GitHub Issue 或 `TASKS.md` 条目，并确认验收条件。
-- 如果需求会改变产品核心边界、12-Agent 划分或 Decision Object 契约，先记录为待决策事项，不得静默修改。
+- Do not read every project document at startup.
+- For each task, read only: the matching `TASKS.md` row, linked GitHub Issue/PR, relevant accepted decision, and latest task-specific handoff.
+- Use `rg` and narrow line ranges. Do not load all handoffs, all decisions, PDFs, or generated artifacts unless required.
+- Read `README.md` or `docs/HANDOFF.md` only for repository-wide status, architecture, integration/release work, or when targeted sources are insufficient.
+- Mutable GitHub facts must be checked live. Treat unmerged PRs and `Proposed` decisions as candidates, not accepted truth.
+- If sources conflict, report the conflict; do not silently choose one.
 
-## 2. 实施规则
+## 2. GitHub bootstrap — once per environment
 
-- 只修改完成当前任务所需的文件，保留其他组员的未提交改动。
-- 先理解现有结构，再做最小、可解释的修改；不要顺手大规模重构。
-- 关键事实、Agent 输出和产品文档必须区分：已验证事实、假设、待确认项。
-- 不得把“未回复”视为“同意”，不得把“缺少证据”视为“已有共识”。
-- 高风险、低置信度、权责不清或必要角色不确定时，必须保留人工复核路径。
-- 不得提交密钥、令牌、密码、真实个人信息或受限制数据。
+Expected accounts: Yang `@imnotCheGuevara` (Admin), Wang `@yehouwang-dev` (Write), He `@evelyn00556` (Write). Recheck only when access is relevant or fails.
 
-## 3. 验证规则
+For a new machine/environment, authentication failure, or requested remote action, verify:
 
-- 运行与修改范围相符的测试、lint、构建或文档生成检查。
-- 最低仓库检查：`python scripts/check_repo.py`。
-- 修改 Python 文件后运行：`python -m compileall -q scripts work`。
-- 修改 PDF 生成脚本后，必须重新生成 PDF、渲染页面并检查裁切、重叠、乱码和页码。
-- 不得声称检查通过，除非在当前任务中实际执行并记录了结果。
+```bash
+gh auth status -h github.com
+git remote get-url origin
+git ls-remote origin HEAD
+git fetch --prune origin
+```
 
-## 4. 交接规则
+Expected repository: `imnotCheGuevara/nexus-align`. Never expose tokens, passwords, private keys, or full authentication logs.
 
-- 每项完成或暂停的任务都在 `docs/handoffs/` 新增一个交接文件，命名格式：`YYYY-MM-DD-姓名-任务.md`。
-- 交接必须写明：任务目标、已完成内容、主要文件、运行方法、验证结果、未完成内容、风险和下一步。
-- 重大产品或技术决策写入 `docs/decisions/`，不要只留在聊天记录中。
-- 只有项目负责人维护 `docs/HANDOFF.md` 的全局摘要；组员避免同时修改该文件造成冲突。
+Local Git credentials and Codex Cloud GitHub authorization are separate. In Cloud, the user must personally connect GitHub, authorize this repository, create/select its environment, and complete Passkey/2FA prompts. Do not claim connection success until Codex can read `README.md` and `AGENTS.md` from the selected repository. Do not repeat these checks on every task after the environment is verified unless access changes or fails.
 
-## 5. Git 与 Pull Request
+Optional GitHub review uses `@codex review`; it supplements but never replaces CI, branch protection, or human approval.
 
-- 分支命名：`feat/<name>-<topic>`、`fix/<name>-<topic>`、`docs/<name>-<topic>` 或 `chore/<name>-<topic>`。
-- 提交信息使用简短动词开头，例如 `docs: add repository handoff workflow`。
-- 提交前检查 `git diff --check` 和 `git status --short`。
-- Pull Request 中必须写明范围、验证结果、风险和对应交接文件。
-- 不得自行合并 Pull Request，除非用户或项目负责人明确要求。
-- 遇到冲突时先理解双方改动，不得用覆盖式命令丢弃他人工作。
+## 3. Per-task startup
 
-## 6. Codex 最终汇报
+1. Run `git status --short --branch`; preserve all unrelated or user-owned changes.
+2. Bind work to one GitHub Issue or `TASKS.md` item and extract its acceptance criteria.
+3. Load only the task-specific sources defined in section 1.
+4. Confirm dependencies, allowed files, excluded scope, and verification commands before editing.
+5. Never develop or push directly on `main`. Use `feat/<name>-<topic>`, `fix/<name>-<topic>`, `docs/<name>-<topic>`, or `chore/<name>-<topic>` from current `main`.
+6. One person keeps at most one primary `IN PROGRESS` task.
 
-最终回复需要简洁列出：完成结果、验证命令与结果、重要文件、遗留问题，以及需要人工完成的 GitHub 操作。
+## 4. Product invariants
+
+- Nexus Align prepares decisions before meetings; it is not a generic recorder, transcript, or meeting-summary tool.
+- Agent output is advisory. Humans retain authority, responsibility, confirmation, override, and final decisions.
+- Separate verified facts, assumptions, and open items. Critical facts require traceable evidence.
+- Never treat silence as consent or missing evidence as consensus.
+- High risk, low confidence, unclear authority, or uncertain required roles must keep a human-review path.
+- Route information only to relevant roles; minimize disclosure.
+- Do not silently change the product boundary, 12-Agent split, Decision Object contract, or human authority. Record a `Proposed` decision first.
+- Do not invent a competing schema while T-002 or its successor contract is unresolved.
+- Never commit secrets, credentials, real personal/customer data, or restricted material.
+
+## 5. Implementation
+
+- Make the smallest task-complete change; no opportunistic refactors.
+- Modify only files required by the task and preserve teammates' work.
+- Frontend must not hard-code Agent conclusions or KPI claims. Backend must not create private synonym fields outside the accepted contract.
+- Agent failures must be explicit; never convert failure or uncertainty into a confident recommendation.
+- External GitHub mutations—assignment, comments, review, push, PR creation, merge, issue closure, permissions—require explicit user authorization for that action.
+
+## 6. Verification
+
+Run checks proportional to the change. Minimum repository checks:
+
+```bash
+python3 scripts/check_repo.py
+python3 -m compileall -q scripts work
+git diff --check
+git status --short
+```
+
+- Python change: run relevant tests and `compileall`.
+- Schema/example change: run schema, semantic, and example validation.
+- App change: run relevant lint, tests, build, and minimal launch/health check.
+- PDF generator change: regenerate, render every page, and inspect cropping, overlap, glyphs, and page numbers.
+- Report only checks actually run in the current task.
+
+## 7. Decisions, handoff, and PR
+
+- Major product/technical changes go in `docs/decisions/`; chat is not the source of record.
+- On completion or pause, add `docs/handoffs/YYYY-MM-DD-name-task.md` with goal, completed work, files, run steps, verification, unfinished items, risks, and next action.
+- Only the project lead updates global `docs/HANDOFF.md` unless explicitly assigned.
+- Before commit: inspect diff, run `git diff --check`, and confirm no unrelated or sensitive content.
+- PR must include Issue/task, scope and exclusions, actual verification, risks, and handoff path.
+- At least one other human reviews before merge. Never self-merge without explicit project-lead instruction.
+- Resolve conflicts by understanding both sides; never discard teammates' work with overwrite commands.
+
+## 8. Code review rules
+
+- Prioritize contract violations, unsafe human-gate bypasses, untraceable facts, silent failures, data exposure, and missing tests.
+- Distinguish actionable defects from candidate design disagreements.
+- Review guidance does not waive deterministic checks or human approval.
+
+## 9. Final response
+
+Concise sections: result; verification commands/results; important files; unresolved risks; GitHub actions still requiring a human.

@@ -65,7 +65,7 @@ python -m compileall -q scripts work
 
 1. 在 GitHub Issue 中认领任务并确认验收条件。
 2. 从最新 `main` 创建独立分支，例如 `feat/yang-meeting-gate`。
-3. 让 Codex 先读取 `AGENTS.md`、本文件、`TASKS.md` 和相关交接记录。
+3. 让 Codex 遵循根目录 `AGENTS.md`，只按当前任务加载对应任务、Issue/PR、决策和交接片段。
 4. 只修改本任务范围内的内容，并运行相应检查。
 5. 在 `docs/handoffs/` 新增本次交接文件。
 6. 推送分支并创建 Pull Request；不要直接推送或合并到 `main`。
