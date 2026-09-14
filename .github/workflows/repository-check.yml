@@ -30,8 +30,8 @@ jobs:
       - name: Validate Decision Object examples
         run: python scripts/validate_decision_objects.py
 
-      - name: Test Decision Object contract
+      - name: Run tests
         run: python -m unittest discover -s tests -v
 
       - name: Compile Python sources
-        run: python -m compileall -q scripts tests work
+        run: python -m compileall -q app scripts tests work
