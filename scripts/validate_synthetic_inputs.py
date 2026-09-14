@@ -52,14 +52,19 @@ def validate_package(package_path: Path) -> list[str]:
         if provider_role not in role_ids:
             errors.append(f"sources[{index}]: unknown provider role {provider_role!r}")
         spans = [excerpt.get("quote_span") for excerpt in source.get("excerpts", [])]
-        if not spans or len(spans) != len(set(spans)):
-            errors.append(f"sources[{index}]: quote spans must be present and unique")
+        valid_spans = [
+            span for span in spans if isinstance(span, str) and span.strip()
+        ]
+        if not spans or len(valid_spans) != len(spans):
+            errors.append(f"sources[{index}]: quote spans must be non-empty strings")
+        elif len(valid_spans) != len(spans):
+            errors.append(f"sources[{index}]: quote spans must be unique")
         if not all(excerpt.get("text", "").strip() for excerpt in source.get("excerpts", [])):
             errors.append(f"sources[{index}]: excerpt text cannot be empty")
         if source_id in sources:
             errors.append(f"sources[{index}]: duplicate source_id {source_id!r}")
         elif isinstance(source_id, str):
-            sources[source_id] = set(spans)
+            sources[source_id] = set(valid_spans)
 
     if len(provider_roles) != len(set(provider_roles)):
         errors.append("sources: each material must represent a different role view")

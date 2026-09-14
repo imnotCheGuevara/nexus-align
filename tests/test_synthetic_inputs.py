@@ -33,11 +33,43 @@ class SyntheticInputPackageTests(unittest.TestCase):
             errors = validate_package(DEFAULT_PACKAGE)
         self.assertTrue(any("unknown quote_span" in error for error in errors))
 
+    def test_missing_quote_span_is_rejected(self) -> None:
+        self.assertTrue(
+            any("non-empty strings" in error for error in self._errors_with_lantern_span())
+        )
+
+    def test_empty_quote_span_is_rejected(self) -> None:
+        self.assertTrue(
+            any("non-empty strings" in error for error in self._errors_with_lantern_span(""))
+        )
+
+    def test_whitespace_quote_span_is_rejected(self) -> None:
+        self.assertTrue(
+            any("non-empty strings" in error for error in self._errors_with_lantern_span("   "))
+        )
+
     def test_package_declares_required_conflict_types(self) -> None:
         package = load_json(DEFAULT_PACKAGE)
         types = {item["type"] for item in package["expected_conflicts"]}
         self.assertIn("SEMANTIC", types)
         self.assertIn("RESOURCE", types)
+
+    def _errors_with_lantern_span(self, value: str | None = None) -> list[str]:
+        source_path = DEFAULT_PACKAGE.parent / "source.project-lantern.json"
+        changed = deepcopy(load_json(source_path))
+        excerpt = changed["excerpts"][-1]
+        if value is None:
+            del excerpt["quote_span"]
+        else:
+            excerpt["quote_span"] = value
+
+        original_load = load_json
+
+        def fake_load(path: Path) -> dict:
+            return changed if path == source_path else original_load(path)
+
+        with patch("validate_synthetic_inputs.load_json", side_effect=fake_load):
+            return validate_package(DEFAULT_PACKAGE)
 
 
 if __name__ == "__main__":
