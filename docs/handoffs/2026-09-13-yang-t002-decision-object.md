@@ -60,7 +60,7 @@ git diff --check
 
 ## 未完成与已知问题
 
-- PR #10 已创建并保持 Draft；需要在本次简化推送、CI 通过后再请求正式 Review。
+- 简化结果已推送到 PR #10，PR 保持 Draft；等待项目负责人确认方向后再请求正式 Review。
 - T-001 已由 Yang、Wang 与 He 批准，产品边界 PR #9 已合并；状态同步 PR #11 等待 Review/合并。
 - 当前两份示例为合成数据，不替代 T-003 的正式模拟数据包。
 - 尚未实现前端、12-Agent 编排、持久化、真实集成或 T-005 Demo。
@@ -75,6 +75,6 @@ git diff --check
 
 ## 下一步
 
-1. 推送简化后的 PR #10，等待 CI，通过后由 Yang 将 Draft 转为 Ready 并请求 `@yehouwang-dev` 与 `@evelyn00556` Review Schema、安全路由、示例与测试。
+1. 项目负责人确认简化方向后，由 Yang 将 PR #10 从 Draft 转为 Ready，并请求 `@yehouwang-dev` 与 `@evelyn00556` Review Schema、安全路由、示例与测试。
 2. 两位 Reviewer 无异议后，再由项目负责人决定是否接受和合并 T-002。
 3. T-003/T-004 使用本契约准备模拟数据与最小工程，并运行同一校验入口。
