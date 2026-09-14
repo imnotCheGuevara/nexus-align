@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "schema_version": "1.0.0",
+    "decision_id": "decision.shared-capacity.002",
+    "title": "Escalate a high-risk shared-capacity decision",
+    "generated_at": "2026-09-14T04:00:00Z",
+    "ruleset_version": "mvp-flow-1.0.0"
+  },
+  "workflow": {
+    "stage": "HUMAN_REVIEW",
+    "status": "HUMAN_REVIEW_REQUIRED",
+    "flags": [
+      "MISSING_EVIDENCE",
+      "HIGH_RISK",
+      "LOW_CONFIDENCE",
+      "AUTHORITY_UNCLEAR",
+      "REQUIRED_ROLE_UNCERTAIN",
+      "UNRESOLVED_CONFLICT"
+    ],
+    "history": [
+      {
+        "from_stage": null,
+        "to_stage": "INTAKE",
+        "at": "2026-09-14T03:00:00Z",
+        "by": "SYSTEM",
+        "reason": "A human submitted a decision request."
+      },
+      {
+        "from_stage": "INTAKE",
+        "to_stage": "EVIDENCE",
+        "at": "2026-09-14T03:03:00Z",
+        "by": "AGENT",
+        "reason": "The issue was ready for evidence review."
+      },
+      {
+        "from_stage": "EVIDENCE",
+        "to_stage": "ROLES",
+        "at": "2026-09-14T03:08:00Z",
+        "by": "AGENT",
+        "reason": "Capacity evidence was missing and the responsible roles needed review."
+      },
+      {
+        "from_stage": "ROLES",
+        "to_stage": "ASYNC",
+        "at": "2026-09-14T03:12:00Z",
+        "by": "AGENT",
+        "reason": "Targeted evidence and authority requests were sent."
+      },
+      {
+        "from_stage": "ASYNC",
+        "to_stage": "CONFLICTS",
+        "at": "2026-09-14T03:35:00Z",
+        "by": "AGENT",
+        "reason": "No verified capacity or authority response arrived before the review point."
+      },
+      {
+        "from_stage": "CONFLICTS",
+        "to_stage": "READINESS",
+        "at": "2026-09-14T03:40:00Z",
+        "by": "AGENT",
+        "reason": "Resource and authority conflicts remained blocking."
+      },
+      {
+        "from_stage": "READINESS",
+        "to_stage": "GATE",
+        "at": "2026-09-14T03:45:00Z",
+        "by": "AGENT",
+        "reason": "The readiness score was assessed below the human-review threshold."
+      },
+      {
+        "from_stage": "GATE",
+        "to_stage": "HUMAN_REVIEW",
+        "at": "2026-09-14T03:47:00Z",
+        "by": "AGENT",
+        "reason": "Risk, confidence, evidence, role, and authority checks require a human."
+      }
+    ]
+  },
+  "issue": {
+    "summary": "Two initiatives request the same constrained technical capacity, but capacity and portfolio authority are unconfirmed.",
+    "decision_needed": "Identify the authorized human and the safe next action.",
+    "submitted_at": "2026-09-14T03:00:00Z",
+    "desired_by": "2026-09-15T03:00:00Z",
+    "submitted_by_role_id": "role.initiative-owner",
+    "risk_level": "HIGH",
+    "constraints": [
+      "Do not infer approval from silence",
+      "Do not expose restricted capacity details beyond required roles"
+    ]
+  },
+  "evidence_items": [
+    {
+      "evidence_id": "evidence.deadline-record",
+      "classification": "VERIFIED_FACT",
+      "statement": "The requested delivery windows overlap.",
+      "source_refs": ["synthetic://shared-capacity/deadlines"]
+    },
+    {
+      "evidence_id": "evidence.capacity-shortfall",
+      "classification": "ASSUMPTION",
+      "statement": "Available capacity may be lower than the combined request.",
+      "source_refs": []
+    },
+    {
+      "evidence_id": "evidence.authority-owner",
+      "classification": "TO_CONFIRM",
+      "statement": "The role authorized to accept allocation risk is unknown.",
+      "source_refs": []
+    }
+  ],
+  "evidence_gaps": [
+    {
+      "gap_id": "gap.verified-capacity",
+      "question": "What verified capacity is available for the overlapping window?",
+      "owner_role_ids": ["role.resource-owner"],
+      "blocking": true,
+      "status": "REQUESTED",
+      "evidence_refs": []
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "role.initiative-owner",
+      "name": "Initiative owner",
+      "responsibilities": ["AFFECTED_PARTY", "FACILITATOR"],
+      "required": true,
+      "participation": "CONFIRMED",
+      "authority": "NONE"
+    },
+    {
+      "role_id": "role.resource-owner",
+      "name": "Technical resource owner",
+      "responsibilities": ["INFORMATION_HOLDER", "RESOURCE_OWNER"],
+      "required": true,
+      "participation": "CONFIRMED",
+      "authority": "CONFIRMED"
+    },
+    {
+      "role_id": "role.portfolio-authority",
+      "name": "Portfolio authority to be confirmed",
+      "responsibilities": ["DECISION_AUTHORITY", "RISK_OWNER"],
+      "required": true,
+      "participation": "UNCERTAIN",
+      "authority": "UNCLEAR"
+    }
+  ],
+  "requests": [
+    {
+      "request_id": "request.verified-capacity",
+      "to_role_id": "role.resource-owner",
+      "type": "EVIDENCE",
+      "question": "Provide a verified capacity record for the overlapping window.",
+      "status": "NO_RESPONSE",
+      "evidence_refs": []
+    },
+    {
+      "request_id": "request.confirm-authority",
+      "to_role_id": "role.portfolio-authority",
+      "type": "AUTHORITY",
+      "question": "Confirm the human role authorized to accept allocation risk.",
+      "status": "NO_RESPONSE",
+      "evidence_refs": []
+    }
+  ],
+  "conflicts": [
+    {
+      "conflict_id": "conflict.capacity",
+      "type": "RESOURCE",
+      "summary": "The initiatives request overlapping capacity without a verified allocation.",
+      "role_ids": ["role.initiative-owner", "role.resource-owner"],
+      "blocking": true,
+      "status": "NEEDS_HUMAN"
+    },
+    {
+      "conflict_id": "conflict.authority",
+      "type": "AUTHORITY",
+      "summary": "The final allocation authority and risk owner are unconfirmed.",
+      "role_ids": ["role.initiative-owner", "role.portfolio-authority"],
+      "blocking": true,
+      "status": "NEEDS_HUMAN"
+    }
+  ],
+  "readiness": {
+    "status": "NOT_READY",
+    "score": 0.42,
+    "reasons": [
+      "Verified capacity is missing",
+      "A required authority role is uncertain",
+      "The request is high risk"
+    ],
+    "blocker_refs": [
+      "gap.verified-capacity",
+      "conflict.capacity",
+      "conflict.authority"
+    ]
+  },
+  "meeting_gate": {
+    "recommendation": "HUMAN_REVIEW",
+    "reason": "A meeting/no-meeting recommendation would be unsafe before a human resolves evidence and authority gaps.",
+    "attendee_role_ids": [],
+    "agenda": [],
+    "timebox_minutes": 0,
+    "is_final_decision": false
+  },
+  "human_review": {
+    "required": true,
+    "status": "PENDING",
+    "reasons": [
+      "FINAL_AUTHORITY",
+      "MISSING_EVIDENCE",
+      "HIGH_RISK",
+      "LOW_CONFIDENCE",
+      "AUTHORITY_UNCLEAR",
+      "REQUIRED_ROLE_UNCERTAIN",
+      "UNRESOLVED_CONFLICT"
+    ]
+  },
+  "errors": []
+}

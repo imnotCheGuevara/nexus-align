@@ -4,7 +4,7 @@
 - 负责人：Yang / `@imnotCheGuevara`
 - Issue：#1 / PR #9 / `TASKS.md` T-001
 - 分支：`docs/yang-t001-acceptance`
-- 状态：REVIEW
+- 状态：DONE
 
 ## 任务目标
 
@@ -43,9 +43,7 @@ git diff --check
 
 ## 未完成与已知问题
 
-- 本次状态同步仍需通过独立 Pull Request 进入 `main`；分支保护要求其他成员批准最新提交。
-- Issue #1 应在状态同步 PR 合并后关闭，避免主分支文档仍显示旧状态。
-- T-002 尚未被团队接受。
+- T-001 与 T-002 的最终状态通过 PR #11 一并同步；分支保护要求其他成员批准最新状态提交。
 
 ## 风险与待确认项
 
@@ -54,6 +52,5 @@ git diff --check
 
 ## 下一步
 
-1. 为本次 T-001 状态同步创建 Pull Request，并请求 Wang 或 He Review。
-2. 状态同步合并后关闭 Issue #1。
-3. 以 Accepted T-001 为输入审查并简化 T-002。
+1. PR #11 合并后关闭 Issue #1 与 Issue #2。
+2. 等待 He 完成 T-003 模拟输入材料，再按 Accepted Decision T-002 复核。
