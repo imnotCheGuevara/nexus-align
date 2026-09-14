@@ -1,0 +1,217 @@
+{
+  "meta": {
+    "schema_version": "1.0.0",
+    "decision_id": "decision.resource-schedule.001",
+    "title": "Resolve a shared resource schedule asynchronously",
+    "generated_at": "2026-09-14T03:00:00Z",
+    "ruleset_version": "mvp-flow-1.0.0"
+  },
+  "workflow": {
+    "stage": "COMPLETE",
+    "status": "CONFIRMED",
+    "flags": [],
+    "history": [
+      {
+        "from_stage": null,
+        "to_stage": "INTAKE",
+        "at": "2026-09-14T02:00:00Z",
+        "by": "SYSTEM",
+        "reason": "A human submitted a decision request."
+      },
+      {
+        "from_stage": "INTAKE",
+        "to_stage": "EVIDENCE",
+        "at": "2026-09-14T02:02:00Z",
+        "by": "AGENT",
+        "reason": "The issue was complete enough for evidence review."
+      },
+      {
+        "from_stage": "EVIDENCE",
+        "to_stage": "ROLES",
+        "at": "2026-09-14T02:05:00Z",
+        "by": "AGENT",
+        "reason": "The system identified the roles needed to close one evidence gap."
+      },
+      {
+        "from_stage": "ROLES",
+        "to_stage": "ASYNC",
+        "at": "2026-09-14T02:08:00Z",
+        "by": "AGENT",
+        "reason": "Targeted evidence and feedback requests were sent."
+      },
+      {
+        "from_stage": "ASYNC",
+        "to_stage": "CONFLICTS",
+        "at": "2026-09-14T02:25:00Z",
+        "by": "AGENT",
+        "reason": "The blocking evidence arrived and the conflict could be checked."
+      },
+      {
+        "from_stage": "CONFLICTS",
+        "to_stage": "READINESS",
+        "at": "2026-09-14T02:30:00Z",
+        "by": "AGENT",
+        "reason": "The resource conflict was resolved asynchronously."
+      },
+      {
+        "from_stage": "READINESS",
+        "to_stage": "GATE",
+        "at": "2026-09-14T02:35:00Z",
+        "by": "AGENT",
+        "reason": "The readiness score was sufficient for a Gate recommendation."
+      },
+      {
+        "from_stage": "GATE",
+        "to_stage": "HUMAN_REVIEW",
+        "at": "2026-09-14T02:37:00Z",
+        "by": "AGENT",
+        "reason": "A no-meeting recommendation was returned to the human owner."
+      },
+      {
+        "from_stage": "HUMAN_REVIEW",
+        "to_stage": "COMPLETE",
+        "at": "2026-09-14T02:40:00Z",
+        "by": "HUMAN",
+        "reason": "The authorized human confirmed the recommendation."
+      }
+    ]
+  },
+  "issue": {
+    "summary": "Two internal projects requested the same design capacity during adjacent delivery windows.",
+    "decision_needed": "Confirm a schedule that preserves both delivery dates.",
+    "submitted_at": "2026-09-14T02:00:00Z",
+    "desired_by": "2026-09-16T02:00:00Z",
+    "submitted_by_role_id": "role.project-lead",
+    "risk_level": "MEDIUM",
+    "constraints": [
+      "Use only written synthetic evidence",
+      "Do not disclose unrelated project details"
+    ]
+  },
+  "evidence_items": [
+    {
+      "evidence_id": "evidence.capacity-plan",
+      "classification": "VERIFIED_FACT",
+      "statement": "Eight design hours are available before both delivery dates.",
+      "source_refs": ["synthetic://resource-schedule/capacity-plan"]
+    },
+    {
+      "evidence_id": "evidence.priority-rule",
+      "classification": "VERIFIED_FACT",
+      "statement": "A four-hour block for each project satisfies the written priority rule.",
+      "source_refs": ["synthetic://resource-schedule/priority-rule"]
+    },
+    {
+      "evidence_id": "evidence.owner-response",
+      "classification": "VERIFIED_FACT",
+      "statement": "The resource owner confirmed both four-hour blocks in writing.",
+      "source_refs": ["synthetic://resource-schedule/owner-response"]
+    },
+    {
+      "evidence_id": "evidence.no-emergency-work",
+      "classification": "ASSUMPTION",
+      "statement": "No emergency work will consume the published capacity before execution.",
+      "source_refs": []
+    }
+  ],
+  "evidence_gaps": [
+    {
+      "gap_id": "gap.owner-confirmation",
+      "question": "Can the resource owner support two four-hour blocks?",
+      "owner_role_ids": ["role.resource-owner"],
+      "blocking": true,
+      "status": "RESOLVED",
+      "evidence_refs": ["evidence.owner-response"]
+    }
+  ],
+  "roles": [
+    {
+      "role_id": "role.project-lead",
+      "name": "Cross-functional project lead",
+      "responsibilities": ["DECISION_AUTHORITY", "FACILITATOR"],
+      "required": true,
+      "participation": "CONFIRMED",
+      "authority": "CONFIRMED"
+    },
+    {
+      "role_id": "role.resource-owner",
+      "name": "Design resource owner",
+      "responsibilities": ["INFORMATION_HOLDER", "RESOURCE_OWNER"],
+      "required": true,
+      "participation": "CONFIRMED",
+      "authority": "CONFIRMED"
+    },
+    {
+      "role_id": "role.project-owners",
+      "name": "Affected project owners",
+      "responsibilities": ["AFFECTED_PARTY"],
+      "required": true,
+      "participation": "CONFIRMED",
+      "authority": "NONE"
+    }
+  ],
+  "requests": [
+    {
+      "request_id": "request.capacity-confirmation",
+      "to_role_id": "role.resource-owner",
+      "type": "EVIDENCE",
+      "question": "Confirm available hours and the proposed split.",
+      "status": "ANSWERED",
+      "response": "Eight hours are available; each project can receive four hours.",
+      "evidence_refs": ["evidence.owner-response"]
+    },
+    {
+      "request_id": "request.project-feedback",
+      "to_role_id": "role.project-owners",
+      "type": "FEEDBACK",
+      "question": "Report any blocker created by the proposed split.",
+      "status": "ANSWERED",
+      "response": "No blocker was reported.",
+      "evidence_refs": []
+    }
+  ],
+  "conflicts": [
+    {
+      "conflict_id": "conflict.shared-capacity",
+      "type": "RESOURCE",
+      "summary": "Both projects initially requested overlapping design capacity.",
+      "role_ids": ["role.resource-owner", "role.project-owners"],
+      "blocking": false,
+      "status": "RESOLVED",
+      "resolution": "The written split schedule satisfies both project owners."
+    }
+  ],
+  "readiness": {
+    "status": "READY",
+    "score": 0.91,
+    "reasons": [
+      "Blocking evidence is resolved",
+      "Required roles and authority are confirmed",
+      "The resource conflict is resolved"
+    ],
+    "blocker_refs": []
+  },
+  "meeting_gate": {
+    "recommendation": "NO_MEETING",
+    "reason": "Evidence and written responses resolve the issue without synchronous discussion.",
+    "attendee_role_ids": [],
+    "agenda": [],
+    "timebox_minutes": 0,
+    "is_final_decision": false
+  },
+  "human_review": {
+    "required": true,
+    "status": "COMPLETED",
+    "reasons": ["FINAL_AUTHORITY"],
+    "action": {
+      "type": "CONFIRM",
+      "by": {
+        "actor_type": "HUMAN",
+        "role_id": "role.project-lead"
+      },
+      "at": "2026-09-14T02:40:00Z",
+      "reason": "The evidence is complete and the schedule is within this role's authority."
+    }
+  },
+  "errors": []
+}

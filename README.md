@@ -19,6 +19,9 @@ Nexus Align 是 Nexus 团队正在评估的企业决策协作 Agent 项目。核
 - `docs/PRODUCT_BOUNDARY.md`：T-001 问题定义、目标用户、首个场景和明确不做范围，当前等待团队评审。
 - `work/build_agent_design_map_pdf.py`：PDF 可重复生成脚本。
 - `TASKS.md`：共享任务清单。
+- `schemas/decision-object.v1.schema.json`：版本化 Decision Object MVP 契约。
+- `docs/MVP_FLOW.md`：MVP 状态流、安全条件与人工门控说明。
+- `examples/decision-objects/`：正常路径与人工升级的完整合成示例。
 - `docs/HANDOFF.md`：项目当前交接摘要。
 - `docs/handoffs/`：每项任务的独立交接记录。
 - `docs/decisions/`：重要产品与技术决策记录。
@@ -58,6 +61,8 @@ python work/build_agent_design_map_pdf.py
 
 ```bash
 python scripts/check_repo.py
+python scripts/validate_decision_objects.py
+python -m unittest discover -s tests -v
 python -m compileall -q scripts work
 ```
 
