@@ -17,6 +17,7 @@
 - 把启动读取改为任务定向加载：只读目标任务、Issue/PR、相关决策和最新任务交接。
 - 明确默认不读取所有 handoff、所有 decision、PDF、README 或全局 HANDOFF。
 - 删除 320 行、面向人的 `docs/CODEX_TEAM_GUIDE.md`，避免维护重复规则。
+- 按项目负责人要求删除已被新版替代的远端分支 `docs/yang-development-process`；关闭的 PR #7 仅保留历史记录。
 - 更新 README，使其不再要求 Codex 每次完整读取多份项目文档。
 - 保留 GitHub 账号、安全、Cloud 授权和 `@codex review` 的必要规则。
 
@@ -46,6 +47,7 @@ git status --short
 - GitHub 权限检查：通过；Yang 为 Admin，Wang 与 He 为 Write，待处理仓库邀请为 0。
 - OpenAI 官方文档核对：通过；Cloud 流程按“连接 GitHub、选择仓库、创建环境、运行任务、检查结果”编写，PR Review 入口与限制已记录。
 - GitHub：分支 `docs/yang-codex-team-guide` 已推送，PR #12 已创建，首轮 `validate` CI 通过。
+- 远端旧版检查：`docs/yang-development-process` 已删除；新版分支和 PR #12 保持存在。
 
 ## 未完成与已知问题
 
@@ -58,6 +60,7 @@ git status --short
 - 当前 `main` 已包含 T-001 评审稿，但 Decision T-001 仍应以仓库当前状态和目标 PR 为准；T-002 尚未合并。
 - 本地 Git 凭据与 Codex Cloud GitHub App 授权彼此独立，一边连接成功不能证明另一边可用。
 - 过度压缩可能丢失任务细节，因此 `AGENTS.md` 保留按任务读取 Issue、决策和 handoff 的要求，而不是禁止补充上下文。
+- 旧远端分支的提交仍可从本地同名分支或关闭的 PR #7 历史定位；如确有需要可重新推送恢复，`main` 未因此删除任何文件。
 
 ## 下一步
 
