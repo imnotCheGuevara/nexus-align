@@ -7,136 +7,123 @@
 - Schema：`schemas/decision-object.v1.schema.json`
 - Schema 版本：`1.0.0`
 
-## 依赖与适用边界
+## 什么叫“好的 T-002”
 
-本流程以 T-001 的候选产品边界作为输入：Nexus Align 处理会议前的信息不对称和决策准备，不替真人作决定。截至 2026-09-13 创建 PR #10 时，T-001 的 PR #9 仍未合并；Wang 已 Approve，He 仍待 Review。因此，共享资源冲突只是候选首个场景，本文件与 Decision T-002 保持 `Proposed`，不得解释为 T-001 已 Accepted。
+T-002 的目标不是设计完整平台数据库，而是给比赛 MVP 一份队友能快速理解、Demo 能直接使用、关键错误能自动拒绝的数据契约。当前标准是：
 
-本契约只冻结技术栈中立的数据字段、状态、路由条件和真人门控边界，不冻结前端、12-Agent 编排、存储、真实集成或端到端 Demo 实现。
+1. 十分钟内能看懂主流程和核心字段；
+2. 正常路径与人工升级路径都能用同一对象表达；
+3. 高风险、低置信度、权责不清和必要角色不确定不能绕过真人；
+4. 不绑定前端、模型、存储或 12-Agent 编排；
+5. 两份合成示例可以直接作为 T-003/T-005 的起点。
 
-## 不可绕过的契约
+T-001 的产品边界已由 Yang、Wang 与 He 批准，PR #9 已合并。T-001 状态同步由 PR #11 记录，不改变本契约的 Proposed 状态。
 
-1. `schema_version` 固定为 `1.0.0`；不兼容字段变更必须提升主版本号。
-2. `knowledge.verified_facts`、`knowledge.assumptions` 和 `knowledge.open_items` 分开保存；已验证事实必须引用状态为 `VERIFIED` 的证据。
-3. 相关角色、定向问题/反馈、证据缺口、冲突和 Gate 阻塞项通过 ID 引用，校验器拒绝悬空或重复 ID。
-4. `meeting_gate` 只能给 `NO_MEETING`、`MEETING` 或 `ESCALATE_TO_HUMAN` 建议，`is_final_decision` 永远为 `false`。
-5. 所有 Gate 结果都进入 `human_checkpoint`。只有 `actor_type: HUMAN` 可以确认或覆盖建议；Agent 不能写入最终批准。
-6. 高风险、已评估置信度低于 `0.70`、权责不清或必要角色不确定时，必须使用 `ESCALATE_TO_HUMAN` 并保留真人复核路径。
-7. 未回复不等于同意。缺少证据、未回答问题或未确认角色必须保持开放、继续定向澄清或升级。
-8. `FAILED` 必须记录至少一个 `processing_error` 并转入人工处理；不得把处理失败包装成无会议或开会结论。
-
-## MVP 状态流
+## 一条主流程
 
 ```mermaid
-flowchart TD
-    A[INTAKE] --> B[EVIDENCE_REVIEW]
-    B -->|有证据缺口| C[EVIDENCE_GAPS_OPEN]
-    C --> D[ASYNC_CLARIFICATION]
+flowchart LR
+    A[INTAKE 议题] --> B[EVIDENCE 证据]
+    B --> C[ROLES 角色]
+    C --> D[ASYNC 定向澄清]
     D --> B
-    B -->|证据足够| E[ROLE_REVIEW]
-    E -->|角色或权责待确认| F[ROLE_GAPS_OPEN]
+    D --> E[CONFLICTS 冲突]
+    E --> D
+    E --> F[READINESS 准备度]
     F --> D
-    E -->|角色明确| G[CONFLICT_REVIEW]
-    D --> G
-    G -->|可异步澄清| D
-    G --> H[CONSENSUS_ASSESSMENT]
-    H -->|仍需澄清| D
-    H --> I[MEETING_GATE_REVIEW]
-    I -->|高风险、低置信度、权责或角色不确定| J[HUMAN_REVIEW_REQUIRED]
-    I -->|可给出建议| K[AWAITING_HUMAN_CONFIRMATION]
-    J --> K
-    J --> L[COMPLETED_CONFIRMED]
-    J --> M[COMPLETED_OVERRIDDEN]
-    K --> L
-    K --> M
-    A -. 任一未完成状态处理失败 .-> N[FAILED]
-    N --> O[人工检查错误并决定是否重试]
+    F --> G[GATE 是否开会]
+    G --> H[HUMAN_REVIEW 真人检查]
+    H --> I[COMPLETE 确认或覆盖]
+    A -. 任一未完成阶段处理失败 .-> J[FAILED]
 ```
 
-`FAILED`、`COMPLETED_CONFIRMED` 和 `COMPLETED_OVERRIDDEN` 是当前 Decision Object 快照的终态。重试应创建新的处理记录，不得覆盖或删除原有失败证据。
+Agent 可以补证据、找角色、提问、识别冲突并给 Gate 建议，但所有 Gate 结果都必须进入 `HUMAN_REVIEW`。真人确认或覆盖后才能进入 `COMPLETE`。
 
-### 状态职责
+## 状态设计
 
-| 状态 | 进入条件 | 允许的下一步 |
-| --- | --- | --- |
-| `INTAKE` | 真人提交议题与待决策问题 | `EVIDENCE_REVIEW` / `FAILED` |
-| `EVIDENCE_REVIEW` | 检查证据、事实、假设与待确认项 | `EVIDENCE_GAPS_OPEN` / `ROLE_REVIEW` / `FAILED` |
-| `EVIDENCE_GAPS_OPEN` | 存在缺失或不可验证的关键证据 | `ASYNC_CLARIFICATION` / `ROLE_REVIEW` / `HUMAN_REVIEW_REQUIRED` / `FAILED` |
-| `ROLE_REVIEW` | 识别信息持有者、资源拥有者、权责人与受影响方 | `ROLE_GAPS_OPEN` / `ASYNC_CLARIFICATION` / `CONFLICT_REVIEW` / `FAILED` |
-| `ROLE_GAPS_OPEN` | 必要角色或决策权责无法确认 | `ASYNC_CLARIFICATION` / `HUMAN_REVIEW_REQUIRED` / `FAILED` |
-| `ASYNC_CLARIFICATION` | 向相关角色定向索取证据、回答或反馈 | 回到证据/角色检查，进入冲突检查，或升级/失败 |
-| `CONFLICT_REVIEW` | 区分事实、语义、偏好、资源、权责和风险冲突 | `ASYNC_CLARIFICATION` / `CONSENSUS_ASSESSMENT` / `HUMAN_REVIEW_REQUIRED` / `FAILED` |
-| `CONSENSUS_ASSESSMENT` | 计算 Consensus Readiness，并列出阻塞引用 | `ASYNC_CLARIFICATION` / `MEETING_GATE_REVIEW` / `HUMAN_REVIEW_REQUIRED` / `FAILED` |
-| `MEETING_GATE_REVIEW` | 生成非最终的 Gate 建议 | `AWAITING_HUMAN_CONFIRMATION` / `HUMAN_REVIEW_REQUIRED` / `FAILED` |
-| `HUMAN_REVIEW_REQUIRED` | 安全条件触发保守升级 | 等待真人确认、直接由真人确认或覆盖，或 `FAILED` |
-| `AWAITING_HUMAN_CONFIRMATION` | 已生成 Gate 建议但尚无真人动作 | `COMPLETED_CONFIRMED` / `COMPLETED_OVERRIDDEN` / `FAILED` |
-| `COMPLETED_CONFIRMED` | 有权真人确认建议 | 终态 |
-| `COMPLETED_OVERRIDDEN` | 有权真人修改或否决建议并说明理由 | 终态 |
-| `FAILED` | 处理错误阻止形成可靠输出 | 终态并保留人工处理入口 |
+不再为每种问题建立一套重复状态。一个快照只需要三部分：
 
-校验脚本中的允许转移表是上述状态表的可执行版本；非法跳转会被拒绝。
+- `stage`：现在走到哪一步；
+- `status`：当前是在运行、等输入、等真人、完成还是失败；
+- `flags`：为什么不能继续或为什么需要人工。
 
-## 显式条件与安全路由
+### Stage（10 个）
 
-`workflow.conditions` 描述当前快照，而不是把曾经出现但已解决的问题永久保留为异常。正常快照只使用 `NORMAL`，且不能与其他条件并存。
+`INTAKE` → `EVIDENCE` → `ROLES` → `ASYNC` → `CONFLICTS` → `READINESS` → `GATE` → `HUMAN_REVIEW` → `COMPLETE`，以及任一未完成阶段可进入的 `FAILED`。
 
-| 条件 | 判定 | 必须采取的行为 |
-| --- | --- | --- |
-| `NORMAL` | 当前没有以下异常条件 | 继续流程；Gate 后仍需真人确认 |
-| `MISSING_EVIDENCE` | 至少一个阻塞性证据缺口为 `OPEN` 或 `REQUESTED` | 继续定向补证；无法安全继续时升级 |
-| `HIGH_RISK` | `risk_level` 为 `HIGH` 或 `CRITICAL` | `ESCALATE_TO_HUMAN`，记录 `HIGH_RISK` 复核原因 |
-| `LOW_CONFIDENCE` | Readiness 已评估且 `confidence < 0.70` | `ESCALATE_TO_HUMAN`，记录 `LOW_CONFIDENCE` 复核原因 |
-| `AUTHORITY_UNCLEAR` | 任一相关角色的 `authority_status` 为 `UNCLEAR` | `ESCALATE_TO_HUMAN`，不得推断批准权 |
-| `REQUIRED_ROLE_UNCERTAIN` | 必要角色的参与状态为 `UNCERTAIN` | `ESCALATE_TO_HUMAN`，不得自行删除该角色 |
-| `UNRESOLVED_CONFLICT` | 存在未异步解决的阻塞冲突 | 继续澄清、建议最小会议或保守升级 |
-| `HUMAN_ESCALATION` | Gate 为 `ESCALATE_TO_HUMAN` | `human_checkpoint` 保持可追踪的人工路径 |
-| `FAILURE` | 当前状态为 `FAILED` | 保存错误，Gate 只允许升级真人 |
-| `HUMAN_OVERRIDE` | 当前状态为 `COMPLETED_OVERRIDDEN` | 记录真人、理由和替代结果 |
+校验器保存允许的状态边并拒绝跳步，例如 `INTAKE → COMPLETE`。
 
-`0.70` 是 MVP V1 的保守路由阈值，不代表概率真值。T-006 应用测试集评估后若需调整，必须同步规则版本、测试和决策记录。
+### Status（7 个）
 
-## Decision Object 结构
-
-| 区域 | 作用 |
+| Status | 含义 |
 | --- | --- |
-| `input` | 真人提交的议题、待决策问题、时限、风险和约束 |
-| `knowledge` | 证据、已验证事实、假设、待确认项和证据缺口 |
-| `stakeholders` | 相关角色、职责、必要性、参与和权责确认状态 |
-| `directed_interactions` | 只发给相关角色的提问、反馈、补证和权责确认请求 |
-| `conflicts` | 冲突类型、涉及角色、阻塞性和解决状态 |
-| `consensus_readiness` | 是否具备进入 Gate 的条件、置信度、依据和阻塞引用 |
-| `meeting_gate` | 非最终的会议建议、最小参会角色、议程、理由和 timebox |
-| `human_checkpoint` | 必经真人检查、确认或覆盖动作 |
-| `workflow` | 当前状态、显式条件、错误和完整状态历史 |
-| `provenance` | 生成组件、时间、规则版本和“Agent 输出仅供建议”声明 |
+| `ACTIVE` | 正在处理当前阶段 |
+| `WAITING_FOR_INPUT` | 等待证据、回答或角色确认 |
+| `HUMAN_REVIEW_REQUIRED` | 安全条件强制人工复核 |
+| `AWAITING_HUMAN` | Gate 建议已生成，等待真人确认 |
+| `CONFIRMED` | 真人确认 Agent 建议 |
+| `OVERRIDDEN` | 真人修改或否决 Agent 建议 |
+| `FAILED` | 处理失败，错误已记录并交回真人 |
 
-Schema 负责字段、枚举和条件约束；`scripts/validate_decision_objects.py` 额外验证跨引用、唯一 ID、合法状态转移和由内容推导的安全条件。
+### Flags（8 个）
 
-## 完整可校验示例
+| Flag | 自动触发条件 | 结果 |
+| --- | --- | --- |
+| `MISSING_EVIDENCE` | 阻塞性证据缺口开放，或必要角色未回答 | 继续补证；Gate 已生成时必须人工 |
+| `HIGH_RISK` | 风险为 `HIGH` 或 `CRITICAL` | Gate 只能为 `HUMAN_REVIEW` |
+| `LOW_CONFIDENCE` | Readiness 已评估且分数 `< 0.70` | 立即进入 `HUMAN_REVIEW` |
+| `AUTHORITY_UNCLEAR` | 任一相关角色权责为 `UNCLEAR` | 不得推断批准权，转人工 |
+| `REQUIRED_ROLE_UNCERTAIN` | 必要角色参与状态为 `UNCERTAIN` | 不得静默删除角色，转人工 |
+| `UNRESOLVED_CONFLICT` | 阻塞冲突未解决 | 不得建议 `NO_MEETING` |
+| `PROCESSING_FAILURE` | 当前阶段为 `FAILED` | 记录错误并转人工 |
+| `HUMAN_OVERRIDE` | 最终状态为 `OVERRIDDEN` | 保存真人选择和理由 |
 
-- `examples/decision-objects/normal-no-meeting.json`：阻塞证据通过定向请求补齐，资源冲突异步解决，Gate 建议不开会，最后由真人确认。
-- `examples/decision-objects/human-escalation.json`：高风险、缺证据、低置信度、权责不清和必要角色不确定同时存在，Gate 不推断参会人或批准，转人工复核。
+`0.70` 是 MVP V1 的明确边界：`0.69` 必须人工，`0.70` 不因低置信度这一项强制人工。它是路由阈值，不代表概率真值；T-006 可以用测试集校准，但任何修改都要同步规则、示例和测试。
 
-两份材料均为公开安全的合成示例，不包含真实客户或个人数据。
+## Decision Object 的 12 个核心区域
 
-## 本地校验
+| 区域 | 最小作用 |
+| --- | --- |
+| `meta` | Schema 版本、Decision ID、标题、生成时间和规则版本 |
+| `workflow` | `stage`、`status`、`flags` 和可审计历史 |
+| `issue` | 议题、待决策问题、期限、提交角色、风险和约束 |
+| `evidence_items` | 明确区分 `VERIFIED_FACT`、`ASSUMPTION`、`TO_CONFIRM` |
+| `evidence_gaps` | 缺什么、向谁要、是否阻塞、是否解决 |
+| `roles` | 相关角色、职责、必要性、参与和权责状态 |
+| `requests` | 定向问题、补证、反馈或权责确认，不群发全部信息 |
+| `conflicts` | 事实、语义、偏好、资源、权责和风险冲突 |
+| `readiness` | 准备度状态、分数、理由和阻塞引用 |
+| `meeting_gate` | `NO_MEETING`、`MEETING` 或 `HUMAN_REVIEW` 建议 |
+| `human_review` | 必经真人检查，以及确认或覆盖动作 |
+| `errors` | 失败代码、说明、可重试性和时间 |
+
+## 不可绕过的规则
+
+- `meeting_gate.is_final_decision` 固定为 `false`。
+- `human_review.required` 固定为 `true`；最终动作的 `actor_type` 只能是 `HUMAN`。
+- 最终动作角色必须拥有 `DECISION_AUTHORITY` 或 `RISK_OWNER` 职责。
+- 最终动作角色的参与和权责必须都已确认；仅写上职责名称不能替代确认。
+- 未回复是 `NO_RESPONSE`，不能携带伪响应或被当成同意；必要角色未回答会触发 `MISSING_EVIDENCE`。
+- 已验证事实必须至少有一个来源；假设和待确认项不能伪装成事实。
+- 所有 ID 必须唯一，角色、证据和阻塞引用不能悬空。
+- `READY` 不能仍保留阻塞项，必要角色也不能同时标为 `required` 和 `NOT_REQUIRED`。
+- `FAILED` 必须包含错误，并保持待人工检查状态。
+
+JSON Schema 校验字段与枚举；`scripts/validate_decision_objects.py` 校验跨引用、标志推导、状态转移和安全路由。实现方应运行两者或实现等价规则。
+
+## 完整示例
+
+- `examples/decision-objects/normal-no-meeting.json`：补齐证据并异步解决资源冲突，Agent 建议不开会，最终由真人确认。
+- `examples/decision-objects/human-escalation.json`：高风险、缺证据、`0.42` 低置信度、权责和必要角色不确定，Agent 只能转人工。
+
+两份均为合成材料，不包含真实个人、客户或受限制数据。
+
+## 校验命令
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
 python -m pip install -r requirements.txt
 python scripts/validate_decision_objects.py
 python -m unittest discover -s tests -v
 ```
 
-校验单个文件：
-
-```bash
-python scripts/validate_decision_objects.py path/to/decision-object.json
-```
-
-## 变更规则
-
-- 兼容性新增字段：提升次版本并提供迁移说明。
-- 删除、重命名、改变字段含义或放宽真人安全门：提升主版本并重新评审。
-- 修正文案但不改变行为：提升修订版本。
-- 任何会改变产品边界、真人权力或 12-Agent 职责的变更，先新增或更新 `docs/decisions/`，不得静默修改。
+不兼容字段变更提升主版本；兼容新增提升次版本；只修正文案提升修订版本。任何改变产品边界、真人权力或 12-Agent 职责的变更都必须先记录到 `docs/decisions/`。

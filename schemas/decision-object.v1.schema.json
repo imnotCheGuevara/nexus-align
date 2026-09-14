@@ -2,874 +2,258 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:nexus-align:schema:decision-object:1.0.0",
   "title": "Nexus Align Decision Object",
-  "description": "Technology-neutral MVP contract for evidence-led decision preparation. Agent output is advisory and every terminal outcome requires a recorded human action.",
+  "description": "Minimal MVP contract for evidence-led decision preparation. Agent output is advisory and all Gate outcomes return to a human.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schema_version",
-    "decision_id",
-    "title",
-    "input",
-    "knowledge",
-    "stakeholders",
-    "directed_interactions",
-    "conflicts",
-    "consensus_readiness",
-    "meeting_gate",
-    "human_checkpoint",
+    "meta",
     "workflow",
-    "provenance"
+    "issue",
+    "evidence_items",
+    "evidence_gaps",
+    "roles",
+    "requests",
+    "conflicts",
+    "readiness",
+    "meeting_gate",
+    "human_review",
+    "errors"
   ],
   "properties": {
-    "schema_version": {
-      "const": "1.0.0"
-    },
-    "decision_id": {
-      "$ref": "#/$defs/identifier"
-    },
-    "title": {
-      "$ref": "#/$defs/nonEmptyString"
-    },
-    "input": {
-      "$ref": "#/$defs/decisionInput"
-    },
-    "knowledge": {
-      "$ref": "#/$defs/knowledge"
-    },
-    "stakeholders": {
+    "meta": { "$ref": "#/$defs/meta" },
+    "workflow": { "$ref": "#/$defs/workflow" },
+    "issue": { "$ref": "#/$defs/issue" },
+    "evidence_items": {
       "type": "array",
-      "items": {
-        "$ref": "#/$defs/stakeholder"
-      },
+      "items": { "$ref": "#/$defs/evidenceItem" }
+    },
+    "evidence_gaps": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/evidenceGap" }
+    },
+    "roles": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/role" },
       "minItems": 1
     },
-    "directed_interactions": {
+    "requests": {
       "type": "array",
-      "items": {
-        "$ref": "#/$defs/directedInteraction"
-      }
+      "items": { "$ref": "#/$defs/request" }
     },
     "conflicts": {
       "type": "array",
-      "items": {
-        "$ref": "#/$defs/conflict"
-      }
+      "items": { "$ref": "#/$defs/conflict" }
     },
-    "consensus_readiness": {
-      "$ref": "#/$defs/consensusReadiness"
-    },
-    "meeting_gate": {
-      "$ref": "#/$defs/meetingGate"
-    },
-    "human_checkpoint": {
-      "$ref": "#/$defs/humanCheckpoint"
-    },
-    "workflow": {
-      "$ref": "#/$defs/workflow"
-    },
-    "provenance": {
-      "$ref": "#/$defs/provenance"
+    "readiness": { "$ref": "#/$defs/readiness" },
+    "meeting_gate": { "$ref": "#/$defs/meetingGate" },
+    "human_review": { "$ref": "#/$defs/humanReview" },
+    "errors": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/processingError" }
     }
   },
-  "allOf": [
-    {
-      "if": {
-        "properties": {
-          "workflow": {
-            "properties": {
-              "conditions": {
-                "contains": {
-                  "const": "NORMAL"
-                }
-              }
-            },
-            "required": [
-              "conditions"
-            ]
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "workflow": {
-            "properties": {
-              "conditions": {
-                "maxItems": 1
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "workflow": {
-            "properties": {
-              "state": {
-                "const": "HUMAN_REVIEW_REQUIRED"
-              }
-            },
-            "required": [
-              "state"
-            ]
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "workflow": {
-            "properties": {
-              "conditions": {
-                "contains": {
-                  "const": "HUMAN_ESCALATION"
-                }
-              }
-            }
-          },
-          "meeting_gate": {
-            "properties": {
-              "recommendation": {
-                "const": "ESCALATE_TO_HUMAN"
-              }
-            }
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "input": {
-            "properties": {
-              "risk_level": {
-                "enum": [
-                  "HIGH",
-                  "CRITICAL"
-                ]
-              }
-            },
-            "required": [
-              "risk_level"
-            ]
-          }
-        }
-      },
-      "then": {
-        "$ref": "#/$defs/highRiskRoute"
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "consensus_readiness": {
-            "properties": {
-              "status": {
-                "enum": [
-                  "NOT_READY",
-                  "READY_FOR_ASYNC_RESOLUTION",
-                  "READY_FOR_MEETING_GATE",
-                  "HUMAN_REVIEW_REQUIRED"
-                ]
-              },
-              "confidence": {
-                "exclusiveMaximum": 0.7
-              }
-            },
-            "required": [
-              "status",
-              "confidence"
-            ]
-          }
-        }
-      },
-      "then": {
-        "$ref": "#/$defs/lowConfidenceRoute"
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "workflow": {
-            "properties": {
-              "conditions": {
-                "contains": {
-                  "enum": [
-                    "AUTHORITY_UNCLEAR",
-                    "REQUIRED_ROLE_UNCERTAIN"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "conditions"
-            ]
-          }
-        }
-      },
-      "then": {
-        "$ref": "#/$defs/uncertainResponsibilityRoute"
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "workflow": {
-            "properties": {
-              "conditions": {
-                "contains": {
-                  "enum": [
-                    "HIGH_RISK",
-                    "LOW_CONFIDENCE",
-                    "AUTHORITY_UNCLEAR",
-                    "REQUIRED_ROLE_UNCERTAIN"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "conditions"
-            ]
-          },
-          "meeting_gate": {
-            "properties": {
-              "recommendation": {
-                "not": {
-                  "const": "NOT_EVALUATED"
-                }
-              }
-            },
-            "required": [
-              "recommendation"
-            ]
-          }
-        }
-      },
-      "then": {
-        "$ref": "#/$defs/humanRouteState"
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "workflow": {
-            "properties": {
-              "state": {
-                "enum": [
-                  "INTAKE",
-                  "EVIDENCE_REVIEW",
-                  "EVIDENCE_GAPS_OPEN",
-                  "ROLE_REVIEW",
-                  "ROLE_GAPS_OPEN",
-                  "ASYNC_CLARIFICATION",
-                  "CONFLICT_REVIEW",
-                  "CONSENSUS_ASSESSMENT",
-                  "MEETING_GATE_REVIEW"
-                ]
-              }
-            },
-            "required": [
-              "state"
-            ]
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "meeting_gate": {
-            "properties": {
-              "recommendation": {
-                "const": "NOT_EVALUATED"
-              }
-            }
-          },
-          "human_checkpoint": {
-            "properties": {
-              "status": {
-                "const": "NOT_REACHED"
-              }
-            },
-            "not": {
-              "required": [
-                "action"
-              ]
-            }
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "workflow": {
-            "properties": {
-              "state": {
-                "enum": [
-                  "HUMAN_REVIEW_REQUIRED",
-                  "AWAITING_HUMAN_CONFIRMATION"
-                ]
-              }
-            },
-            "required": [
-              "state"
-            ]
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "meeting_gate": {
-            "properties": {
-              "recommendation": {
-                "not": {
-                  "const": "NOT_EVALUATED"
-                }
-              }
-            }
-          },
-          "human_checkpoint": {
-            "properties": {
-              "status": {
-                "const": "PENDING"
-              }
-            },
-            "not": {
-              "required": [
-                "action"
-              ]
-            }
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "workflow": {
-            "properties": {
-              "state": {
-                "const": "COMPLETED_CONFIRMED"
-              }
-            },
-            "required": [
-              "state"
-            ]
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "meeting_gate": {
-            "properties": {
-              "recommendation": {
-                "not": {
-                  "const": "NOT_EVALUATED"
-                }
-              }
-            }
-          },
-          "human_checkpoint": {
-            "properties": {
-              "status": {
-                "const": "COMPLETED"
-              },
-              "action": {
-                "properties": {
-                  "action_type": {
-                    "const": "CONFIRM_RECOMMENDATION"
-                  }
-                },
-                "not": {
-                  "required": [
-                    "override"
-                  ]
-                }
-              }
-            },
-            "required": [
-              "action"
-            ]
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "workflow": {
-            "properties": {
-              "state": {
-                "const": "COMPLETED_OVERRIDDEN"
-              }
-            },
-            "required": [
-              "state"
-            ]
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "meeting_gate": {
-            "properties": {
-              "recommendation": {
-                "not": {
-                  "const": "NOT_EVALUATED"
-                }
-              }
-            }
-          },
-          "workflow": {
-            "properties": {
-              "conditions": {
-                "contains": {
-                  "const": "HUMAN_OVERRIDE"
-                }
-              }
-            }
-          },
-          "human_checkpoint": {
-            "properties": {
-              "status": {
-                "const": "COMPLETED"
-              },
-              "action": {
-                "properties": {
-                  "action_type": {
-                    "const": "OVERRIDE_RECOMMENDATION"
-                  }
-                },
-                "required": [
-                  "override"
-                ]
-              }
-            },
-            "required": [
-              "action"
-            ]
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "workflow": {
-            "properties": {
-              "state": {
-                "const": "FAILED"
-              }
-            },
-            "required": [
-              "state"
-            ]
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "workflow": {
-            "properties": {
-              "conditions": {
-                "allOf": [
-                  {
-                    "contains": {
-                      "const": "FAILURE"
-                    }
-                  },
-                  {
-                    "contains": {
-                      "const": "HUMAN_ESCALATION"
-                    }
-                  }
-                ]
-              },
-              "processing_errors": {
-                "minItems": 1
-              }
-            }
-          },
-          "meeting_gate": {
-            "properties": {
-              "recommendation": {
-                "const": "ESCALATE_TO_HUMAN"
-              }
-            }
-          },
-          "human_checkpoint": {
-            "properties": {
-              "status": {
-                "const": "PENDING"
-              },
-              "reason_codes": {
-                "contains": {
-                  "const": "PROCESSING_FAILURE"
-                }
-              }
-            },
-            "not": {
-              "required": [
-                "action"
-              ]
-            }
-          }
-        }
-      }
-    }
-  ],
   "$defs": {
     "identifier": {
       "type": "string",
       "pattern": "^[a-zA-Z][a-zA-Z0-9._:-]{2,127}$"
     },
-    "nonEmptyString": {
+    "text": {
       "type": "string",
       "minLength": 1
     },
-    "stringList": {
+    "idList": {
       "type": "array",
-      "items": {
-        "$ref": "#/$defs/nonEmptyString"
-      },
+      "items": { "$ref": "#/$defs/identifier" },
       "uniqueItems": true
     },
-    "humanActor": {
+    "textList": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/text" },
+      "uniqueItems": true
+    },
+    "stage": {
+      "enum": [
+        "INTAKE",
+        "EVIDENCE",
+        "ROLES",
+        "ASYNC",
+        "CONFLICTS",
+        "READINESS",
+        "GATE",
+        "HUMAN_REVIEW",
+        "COMPLETE",
+        "FAILED"
+      ]
+    },
+    "meta": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "actor_type",
-        "actor_id",
-        "display_role"
+        "schema_version",
+        "decision_id",
+        "title",
+        "generated_at",
+        "ruleset_version"
       ],
       "properties": {
-        "actor_type": {
-          "const": "HUMAN"
+        "schema_version": { "const": "1.0.0" },
+        "decision_id": { "$ref": "#/$defs/identifier" },
+        "title": { "$ref": "#/$defs/text" },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "ruleset_version": { "$ref": "#/$defs/text" }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from_stage", "to_stage", "at", "by", "reason"],
+      "properties": {
+        "from_stage": {
+          "anyOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/stage" }
+          ]
         },
-        "actor_id": {
-          "$ref": "#/$defs/identifier"
+        "to_stage": { "$ref": "#/$defs/stage" },
+        "at": { "type": "string", "format": "date-time" },
+        "by": { "enum": ["SYSTEM", "AGENT", "HUMAN"] },
+        "reason": { "$ref": "#/$defs/text" }
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "status", "flags", "history"],
+      "properties": {
+        "stage": { "$ref": "#/$defs/stage" },
+        "status": {
+          "enum": [
+            "ACTIVE",
+            "WAITING_FOR_INPUT",
+            "HUMAN_REVIEW_REQUIRED",
+            "AWAITING_HUMAN",
+            "CONFIRMED",
+            "OVERRIDDEN",
+            "FAILED"
+          ]
         },
-        "display_role": {
-          "$ref": "#/$defs/nonEmptyString"
+        "flags": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "MISSING_EVIDENCE",
+              "HIGH_RISK",
+              "LOW_CONFIDENCE",
+              "AUTHORITY_UNCLEAR",
+              "REQUIRED_ROLE_UNCERTAIN",
+              "UNRESOLVED_CONFLICT",
+              "PROCESSING_FAILURE",
+              "HUMAN_OVERRIDE"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "history": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/transition" },
+          "minItems": 1
         }
       }
     },
-    "decisionInput": {
+    "issue": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "issue_summary",
+        "summary",
         "decision_needed",
         "submitted_at",
-        "submitted_by",
         "desired_by",
+        "submitted_by_role_id",
         "risk_level",
         "constraints"
       ],
       "properties": {
-        "issue_summary": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "decision_needed": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "submitted_at": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "submitted_by": {
-          "$ref": "#/$defs/humanActor"
-        },
-        "desired_by": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "risk_level": {
-          "enum": [
-            "LOW",
-            "MEDIUM",
-            "HIGH",
-            "CRITICAL"
-          ]
-        },
-        "constraints": {
-          "$ref": "#/$defs/stringList"
-        }
+        "summary": { "$ref": "#/$defs/text" },
+        "decision_needed": { "$ref": "#/$defs/text" },
+        "submitted_at": { "type": "string", "format": "date-time" },
+        "desired_by": { "type": "string", "format": "date-time" },
+        "submitted_by_role_id": { "$ref": "#/$defs/identifier" },
+        "risk_level": { "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "constraints": { "$ref": "#/$defs/textList" }
       }
     },
-    "evidence": {
+    "evidenceItem": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "evidence_id",
-        "kind",
-        "title",
-        "locator",
-        "verification_status",
-        "captured_at"
-      ],
+      "required": ["evidence_id", "classification", "statement", "source_refs"],
       "properties": {
-        "evidence_id": {
-          "$ref": "#/$defs/identifier"
-        },
-        "kind": {
-          "enum": [
-            "DOCUMENT",
-            "DATA",
-            "POLICY",
-            "HUMAN_RESPONSE",
-            "SYSTEM_RECORD"
-          ]
-        },
-        "title": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "locator": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "verification_status": {
-          "enum": [
-            "VERIFIED",
-            "UNVERIFIED",
-            "STALE",
-            "CONFLICTING"
-          ]
-        },
-        "captured_at": {
-          "type": "string",
-          "format": "date-time"
-        }
-      }
-    },
-    "verifiedFact": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "fact_id",
-        "classification",
-        "statement",
-        "source_evidence_ids"
-      ],
-      "properties": {
-        "fact_id": {
-          "$ref": "#/$defs/identifier"
-        },
+        "evidence_id": { "$ref": "#/$defs/identifier" },
         "classification": {
-          "const": "VERIFIED_FACT"
+          "enum": ["VERIFIED_FACT", "ASSUMPTION", "TO_CONFIRM"]
         },
-        "statement": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "source_evidence_ids": {
-          "$ref": "#/$defs/stringList",
-          "minItems": 1
+        "statement": { "$ref": "#/$defs/text" },
+        "source_refs": { "$ref": "#/$defs/textList" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "classification": { "const": "VERIFIED_FACT" } }
+          },
+          "then": {
+            "properties": { "source_refs": { "minItems": 1 } }
+          }
         }
-      }
-    },
-    "assumption": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "assumption_id",
-        "classification",
-        "statement",
-        "rationale",
-        "validation_plan"
-      ],
-      "properties": {
-        "assumption_id": {
-          "$ref": "#/$defs/identifier"
-        },
-        "classification": {
-          "const": "ASSUMPTION"
-        },
-        "statement": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "rationale": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "validation_plan": {
-          "$ref": "#/$defs/nonEmptyString"
-        }
-      }
-    },
-    "openItem": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "open_item_id",
-        "classification",
-        "question",
-        "assigned_role_ids",
-        "status"
-      ],
-      "properties": {
-        "open_item_id": {
-          "$ref": "#/$defs/identifier"
-        },
-        "classification": {
-          "const": "TO_CONFIRM"
-        },
-        "question": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "assigned_role_ids": {
-          "$ref": "#/$defs/stringList",
-          "minItems": 1
-        },
-        "status": {
-          "enum": [
-            "OPEN",
-            "REQUESTED",
-            "RESOLVED",
-            "WAIVED_BY_HUMAN"
-          ]
-        },
-        "resolution": {
-          "$ref": "#/$defs/nonEmptyString"
-        }
-      }
+      ]
     },
     "evidenceGap": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "gap_id",
-        "description",
+        "question",
+        "owner_role_ids",
         "blocking",
-        "requested_from_role_ids",
         "status",
-        "resolution_evidence_ids"
+        "evidence_refs"
       ],
       "properties": {
-        "gap_id": {
-          "$ref": "#/$defs/identifier"
-        },
-        "description": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "blocking": {
-          "type": "boolean"
-        },
-        "requested_from_role_ids": {
-          "$ref": "#/$defs/stringList",
-          "minItems": 1
-        },
+        "gap_id": { "$ref": "#/$defs/identifier" },
+        "question": { "$ref": "#/$defs/text" },
+        "owner_role_ids": { "$ref": "#/$defs/idList", "minItems": 1 },
+        "blocking": { "type": "boolean" },
         "status": {
-          "enum": [
-            "OPEN",
-            "REQUESTED",
-            "RESOLVED",
-            "WAIVED_BY_HUMAN"
-          ]
+          "enum": ["OPEN", "REQUESTED", "RESOLVED", "WAIVED_BY_HUMAN"]
         },
-        "resolution_evidence_ids": {
-          "$ref": "#/$defs/stringList"
-        },
-        "waiver_reason": {
-          "$ref": "#/$defs/nonEmptyString"
-        }
+        "evidence_refs": { "$ref": "#/$defs/idList" },
+        "waiver_reason": { "$ref": "#/$defs/text" }
       },
       "allOf": [
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "RESOLVED"
-              }
-            },
-            "required": [
-              "status"
-            ]
-          },
-          "then": {
-            "properties": {
-              "resolution_evidence_ids": {
-                "minItems": 1
-              }
-            }
-          }
+          "if": { "properties": { "status": { "const": "RESOLVED" } } },
+          "then": { "properties": { "evidence_refs": { "minItems": 1 } } }
         },
         {
           "if": {
-            "properties": {
-              "status": {
-                "const": "WAIVED_BY_HUMAN"
-              }
-            },
-            "required": [
-              "status"
-            ]
+            "properties": { "status": { "const": "WAIVED_BY_HUMAN" } }
           },
-          "then": {
-            "required": [
-              "waiver_reason"
-            ]
-          }
+          "then": { "required": ["waiver_reason"] }
         }
       ]
     },
-    "knowledge": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "evidence",
-        "verified_facts",
-        "assumptions",
-        "open_items",
-        "evidence_gaps"
-      ],
-      "properties": {
-        "evidence": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/evidence"
-          }
-        },
-        "verified_facts": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/verifiedFact"
-          }
-        },
-        "assumptions": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/assumption"
-          }
-        },
-        "open_items": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/openItem"
-          }
-        },
-        "evidence_gaps": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/evidenceGap"
-          }
-        }
-      }
-    },
-    "stakeholder": {
+    "role": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "role_id",
-        "label",
+        "name",
         "responsibilities",
         "required",
-        "participation_status",
-        "authority_status"
+        "participation",
+        "authority"
       ],
       "properties": {
-        "role_id": {
-          "$ref": "#/$defs/identifier"
-        },
-        "label": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
+        "role_id": { "$ref": "#/$defs/identifier" },
+        "name": { "$ref": "#/$defs/text" },
         "responsibilities": {
           "type": "array",
           "items": {
@@ -885,100 +269,38 @@
           "minItems": 1,
           "uniqueItems": true
         },
-        "required": {
-          "type": "boolean"
+        "required": { "type": "boolean" },
+        "participation": {
+          "enum": ["CONFIRMED", "UNCERTAIN", "NOT_REQUIRED"]
         },
-        "participation_status": {
-          "enum": [
-            "CONFIRMED",
-            "UNCERTAIN",
-            "NOT_REQUIRED"
-          ]
-        },
-        "authority_status": {
-          "enum": [
-            "CONFIRMED",
-            "UNCLEAR",
-            "NOT_APPLICABLE"
-          ]
-        }
+        "authority": { "enum": ["CONFIRMED", "UNCLEAR", "NONE"] }
       }
     },
-    "directedInteraction": {
+    "request": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "interaction_id",
+        "request_id",
         "to_role_id",
-        "kind",
-        "prompt",
-        "reason",
+        "type",
+        "question",
         "status",
-        "response_evidence_ids"
+        "evidence_refs"
       ],
       "properties": {
-        "interaction_id": {
-          "$ref": "#/$defs/identifier"
-        },
-        "to_role_id": {
-          "$ref": "#/$defs/identifier"
-        },
-        "kind": {
-          "enum": [
-            "QUESTION",
-            "FEEDBACK_REQUEST",
-            "EVIDENCE_REQUEST",
-            "AUTHORITY_CONFIRMATION"
-          ]
-        },
-        "prompt": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "reason": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "status": {
-          "enum": [
-            "DRAFT",
-            "SENT",
-            "ANSWERED",
-            "DECLINED",
-            "EXPIRED"
-          ]
-        },
-        "response": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "response_classification": {
-          "enum": [
-            "VERIFIED_FACT",
-            "OPINION",
-            "ASSUMPTION",
-            "UNKNOWN"
-          ]
-        },
-        "response_evidence_ids": {
-          "$ref": "#/$defs/stringList"
-        }
+        "request_id": { "$ref": "#/$defs/identifier" },
+        "to_role_id": { "$ref": "#/$defs/identifier" },
+        "type": { "enum": ["QUESTION", "EVIDENCE", "FEEDBACK", "AUTHORITY"] },
+        "question": { "$ref": "#/$defs/text" },
+        "status": { "enum": ["OPEN", "ANSWERED", "NO_RESPONSE"] },
+        "response": { "$ref": "#/$defs/text" },
+        "evidence_refs": { "$ref": "#/$defs/idList" }
       },
       "allOf": [
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "ANSWERED"
-              }
-            },
-            "required": [
-              "status"
-            ]
-          },
-          "then": {
-            "required": [
-              "response",
-              "response_classification"
-            ]
-          }
+          "if": { "properties": { "status": { "const": "ANSWERED" } } },
+          "then": { "required": ["response"] },
+          "else": { "not": { "required": ["response"] } }
         }
       ]
     },
@@ -988,117 +310,42 @@
       "required": [
         "conflict_id",
         "type",
-        "description",
-        "involved_role_ids",
+        "summary",
+        "role_ids",
         "blocking",
         "status"
       ],
       "properties": {
-        "conflict_id": {
-          "$ref": "#/$defs/identifier"
-        },
+        "conflict_id": { "$ref": "#/$defs/identifier" },
         "type": {
-          "enum": [
-            "FACTUAL",
-            "SEMANTIC",
-            "PREFERENCE",
-            "RESOURCE",
-            "AUTHORITY",
-            "RISK"
-          ]
+          "enum": ["FACT", "MEANING", "PREFERENCE", "RESOURCE", "AUTHORITY", "RISK"]
         },
-        "description": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "involved_role_ids": {
-          "$ref": "#/$defs/stringList",
-          "minItems": 1
-        },
-        "blocking": {
-          "type": "boolean"
-        },
-        "status": {
-          "enum": [
-            "OPEN",
-            "RESOLVED_ASYNC",
-            "HUMAN_REVIEW_REQUIRED"
-          ]
-        },
-        "resolution": {
-          "$ref": "#/$defs/nonEmptyString"
-        }
+        "summary": { "$ref": "#/$defs/text" },
+        "role_ids": { "$ref": "#/$defs/idList", "minItems": 1 },
+        "blocking": { "type": "boolean" },
+        "status": { "enum": ["OPEN", "RESOLVED", "NEEDS_HUMAN"] },
+        "resolution": { "$ref": "#/$defs/text" }
       },
       "allOf": [
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "RESOLVED_ASYNC"
-              }
-            },
-            "required": [
-              "status"
-            ]
-          },
-          "then": {
-            "required": [
-              "resolution"
-            ]
-          }
+          "if": { "properties": { "status": { "const": "RESOLVED" } } },
+          "then": { "required": ["resolution"] }
         }
       ]
     },
-    "consensusReadiness": {
+    "readiness": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "status",
-        "confidence",
-        "basis",
-        "blocking_item_refs"
-      ],
+      "required": ["status", "score", "reasons", "blocker_refs"],
       "properties": {
-        "status": {
-          "enum": [
-            "NOT_ASSESSED",
-            "NOT_READY",
-            "READY_FOR_ASYNC_RESOLUTION",
-            "READY_FOR_MEETING_GATE",
-            "HUMAN_REVIEW_REQUIRED"
-          ]
-        },
-        "confidence": {
-          "type": "number",
+        "status": { "enum": ["NOT_ASSESSED", "NOT_READY", "READY"] },
+        "score": {
+          "type": ["number", "null"],
           "minimum": 0,
           "maximum": 1
         },
-        "basis": {
-          "$ref": "#/$defs/stringList",
-          "minItems": 1
-        },
-        "blocking_item_refs": {
-          "$ref": "#/$defs/stringList"
-        }
-      }
-    },
-    "agendaItem": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "topic",
-        "owner_role_id",
-        "desired_output"
-      ],
-      "properties": {
-        "topic": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "owner_role_id": {
-          "$ref": "#/$defs/identifier"
-        },
-        "desired_output": {
-          "$ref": "#/$defs/nonEmptyString"
-        }
+        "reasons": { "$ref": "#/$defs/textList", "minItems": 1 },
+        "blocker_refs": { "$ref": "#/$defs/idList" }
       }
     },
     "meetingGate": {
@@ -1106,552 +353,123 @@
       "additionalProperties": false,
       "required": [
         "recommendation",
-        "rationale",
-        "blocking_conflict_ids",
-        "minimum_attendee_role_ids",
+        "reason",
+        "attendee_role_ids",
         "agenda",
         "timebox_minutes",
-        "generated_by",
-        "generated_at",
         "is_final_decision"
       ],
       "properties": {
         "recommendation": {
-          "enum": [
-            "NOT_EVALUATED",
-            "NO_MEETING",
-            "MEETING",
-            "ESCALATE_TO_HUMAN"
-          ]
+          "enum": ["NOT_EVALUATED", "NO_MEETING", "MEETING", "HUMAN_REVIEW"]
         },
-        "rationale": {
-          "$ref": "#/$defs/stringList",
-          "minItems": 1
-        },
-        "blocking_conflict_ids": {
-          "$ref": "#/$defs/stringList"
-        },
-        "minimum_attendee_role_ids": {
-          "$ref": "#/$defs/stringList"
-        },
-        "agenda": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/agendaItem"
-          }
-        },
-        "timebox_minutes": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 120
-        },
-        "generated_by": {
-          "$ref": "#/$defs/identifier"
-        },
-        "generated_at": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "is_final_decision": {
-          "const": false
-        }
+        "reason": { "$ref": "#/$defs/text" },
+        "attendee_role_ids": { "$ref": "#/$defs/idList" },
+        "agenda": { "$ref": "#/$defs/textList" },
+        "timebox_minutes": { "type": "integer", "minimum": 0, "maximum": 120 },
+        "is_final_decision": { "const": false }
       },
       "allOf": [
         {
           "if": {
             "properties": {
-              "recommendation": {
-                "enum": [
-                  "NOT_EVALUATED",
-                  "NO_MEETING"
-                ]
-              }
-            },
-            "required": [
-              "recommendation"
-            ]
+              "recommendation": { "enum": ["NOT_EVALUATED", "NO_MEETING"] }
+            }
           },
           "then": {
             "properties": {
-              "minimum_attendee_role_ids": {
-                "maxItems": 0
-              },
-              "agenda": {
-                "maxItems": 0
-              },
-              "timebox_minutes": {
-                "const": 0
-              }
+              "attendee_role_ids": { "maxItems": 0 },
+              "agenda": { "maxItems": 0 },
+              "timebox_minutes": { "const": 0 }
             }
           }
         },
         {
-          "if": {
-            "properties": {
-              "recommendation": {
-                "const": "MEETING"
-              }
-            },
-            "required": [
-              "recommendation"
-            ]
-          },
+          "if": { "properties": { "recommendation": { "const": "MEETING" } } },
           "then": {
             "properties": {
-              "minimum_attendee_role_ids": {
-                "minItems": 1
-              },
-              "agenda": {
-                "minItems": 1
-              },
-              "timebox_minutes": {
-                "minimum": 5
-              }
+              "attendee_role_ids": { "minItems": 1 },
+              "agenda": { "minItems": 1 },
+              "timebox_minutes": { "minimum": 5 }
             }
           }
         }
       ]
     },
-    "humanOverride": {
+    "humanActor": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "selected_outcome",
-        "minimum_attendee_role_ids",
-        "agenda",
-        "timebox_minutes"
-      ],
+      "required": ["actor_type", "role_id"],
       "properties": {
-        "selected_outcome": {
-          "enum": [
-            "NO_MEETING",
-            "MEETING",
-            "DEFER",
-            "REJECT_PROCESS"
-          ]
-        },
-        "minimum_attendee_role_ids": {
-          "$ref": "#/$defs/stringList"
-        },
-        "agenda": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/agendaItem"
-          }
-        },
-        "timebox_minutes": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 120
-        }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "selected_outcome": {
-                "const": "MEETING"
-              }
-            },
-            "required": [
-              "selected_outcome"
-            ]
-          },
-          "then": {
-            "properties": {
-              "minimum_attendee_role_ids": {
-                "minItems": 1
-              },
-              "agenda": {
-                "minItems": 1
-              },
-              "timebox_minutes": {
-                "minimum": 5
-              }
-            }
-          },
-          "else": {
-            "properties": {
-              "minimum_attendee_role_ids": {
-                "maxItems": 0
-              },
-              "agenda": {
-                "maxItems": 0
-              },
-              "timebox_minutes": {
-                "const": 0
-              }
-            }
-          }
-        }
-      ]
+        "actor_type": { "const": "HUMAN" },
+        "role_id": { "$ref": "#/$defs/identifier" }
+      }
     },
     "humanAction": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "action_type",
-        "actor",
-        "recorded_at",
-        "reason"
-      ],
+      "required": ["type", "by", "at", "reason"],
       "properties": {
-        "action_type": {
-          "enum": [
-            "CONFIRM_RECOMMENDATION",
-            "OVERRIDE_RECOMMENDATION"
-          ]
-        },
-        "actor": {
-          "$ref": "#/$defs/humanActor"
-        },
-        "recorded_at": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "reason": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "override": {
-          "$ref": "#/$defs/humanOverride"
+        "type": { "enum": ["CONFIRM", "OVERRIDE"] },
+        "by": { "$ref": "#/$defs/humanActor" },
+        "at": { "type": "string", "format": "date-time" },
+        "reason": { "$ref": "#/$defs/text" },
+        "selected_outcome": {
+          "enum": ["NO_MEETING", "MEETING", "DEFER", "REJECT_PROCESS"]
         }
       },
       "allOf": [
         {
-          "if": {
-            "properties": {
-              "action_type": {
-                "const": "OVERRIDE_RECOMMENDATION"
-              }
-            },
-            "required": [
-              "action_type"
-            ]
-          },
-          "then": {
-            "required": [
-              "override"
-            ]
-          }
+          "if": { "properties": { "type": { "const": "OVERRIDE" } } },
+          "then": { "required": ["selected_outcome"] },
+          "else": { "not": { "required": ["selected_outcome"] } }
         }
       ]
     },
-    "humanCheckpoint": {
+    "humanReview": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "required",
-        "status",
-        "reason_codes"
-      ],
+      "required": ["required", "status", "reasons"],
       "properties": {
-        "required": {
-          "const": true
-        },
-        "status": {
-          "enum": [
-            "NOT_REACHED",
-            "PENDING",
-            "COMPLETED"
-          ]
-        },
-        "reason_codes": {
+        "required": { "const": true },
+        "status": { "enum": ["NOT_REACHED", "PENDING", "COMPLETED"] },
+        "reasons": {
           "type": "array",
           "items": {
             "enum": [
               "FINAL_AUTHORITY",
               "HIGH_RISK",
               "LOW_CONFIDENCE",
+              "MISSING_EVIDENCE",
               "AUTHORITY_UNCLEAR",
               "REQUIRED_ROLE_UNCERTAIN",
-              "PROCESSING_FAILURE",
-              "UNRESOLVED_BLOCKER"
+              "UNRESOLVED_CONFLICT",
+              "PROCESSING_FAILURE"
             ]
           },
           "minItems": 1,
           "uniqueItems": true,
-          "contains": {
-            "const": "FINAL_AUTHORITY"
-          }
+          "contains": { "const": "FINAL_AUTHORITY" }
         },
-        "action": {
-          "$ref": "#/$defs/humanAction"
-        }
+        "action": { "$ref": "#/$defs/humanAction" }
       },
       "allOf": [
         {
-          "if": {
-            "properties": {
-              "status": {
-                "const": "COMPLETED"
-              }
-            },
-            "required": [
-              "status"
-            ]
-          },
-          "then": {
-            "required": [
-              "action"
-            ]
-          },
-          "else": {
-            "not": {
-              "required": [
-                "action"
-              ]
-            }
-          }
+          "if": { "properties": { "status": { "const": "COMPLETED" } } },
+          "then": { "required": ["action"] },
+          "else": { "not": { "required": ["action"] } }
         }
       ]
     },
     "processingError": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "error_code",
-        "message",
-        "retryable",
-        "observed_at"
-      ],
+      "required": ["code", "message", "retryable", "at"],
       "properties": {
-        "error_code": {
-          "$ref": "#/$defs/identifier"
-        },
-        "message": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "retryable": {
-          "type": "boolean"
-        },
-        "observed_at": {
-          "type": "string",
-          "format": "date-time"
-        }
-      }
-    },
-    "transition": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "from_state",
-        "to_state",
-        "occurred_at",
-        "actor_type",
-        "reason"
-      ],
-      "properties": {
-        "from_state": {
-          "anyOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/workflowState"
-            }
-          ]
-        },
-        "to_state": {
-          "$ref": "#/$defs/workflowState"
-        },
-        "occurred_at": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "actor_type": {
-          "enum": [
-            "SYSTEM",
-            "AGENT",
-            "HUMAN"
-          ]
-        },
-        "reason": {
-          "$ref": "#/$defs/nonEmptyString"
-        }
-      }
-    },
-    "workflowState": {
-      "enum": [
-        "INTAKE",
-        "EVIDENCE_REVIEW",
-        "EVIDENCE_GAPS_OPEN",
-        "ROLE_REVIEW",
-        "ROLE_GAPS_OPEN",
-        "ASYNC_CLARIFICATION",
-        "CONFLICT_REVIEW",
-        "CONSENSUS_ASSESSMENT",
-        "MEETING_GATE_REVIEW",
-        "HUMAN_REVIEW_REQUIRED",
-        "AWAITING_HUMAN_CONFIRMATION",
-        "COMPLETED_CONFIRMED",
-        "COMPLETED_OVERRIDDEN",
-        "FAILED"
-      ]
-    },
-    "workflow": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "state",
-        "conditions",
-        "processing_errors",
-        "transition_history",
-        "updated_at"
-      ],
-      "properties": {
-        "state": {
-          "$ref": "#/$defs/workflowState"
-        },
-        "conditions": {
-          "type": "array",
-          "items": {
-            "enum": [
-              "NORMAL",
-              "MISSING_EVIDENCE",
-              "HIGH_RISK",
-              "LOW_CONFIDENCE",
-              "AUTHORITY_UNCLEAR",
-              "REQUIRED_ROLE_UNCERTAIN",
-              "HUMAN_ESCALATION",
-              "FAILURE",
-              "HUMAN_OVERRIDE",
-              "UNRESOLVED_CONFLICT"
-            ]
-          },
-          "minItems": 1,
-          "uniqueItems": true
-        },
-        "processing_errors": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/processingError"
-          }
-        },
-        "transition_history": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/transition"
-          },
-          "minItems": 1
-        },
-        "updated_at": {
-          "type": "string",
-          "format": "date-time"
-        }
-      }
-    },
-    "provenance": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "generated_by",
-        "generated_at",
-        "ruleset_version",
-        "agent_outputs_are_advisory"
-      ],
-      "properties": {
-        "generated_by": {
-          "$ref": "#/$defs/identifier"
-        },
-        "generated_at": {
-          "type": "string",
-          "format": "date-time"
-        },
-        "ruleset_version": {
-          "$ref": "#/$defs/nonEmptyString"
-        },
-        "agent_outputs_are_advisory": {
-          "const": true
-        }
-      }
-    },
-    "humanRouteState": {
-      "properties": {
-        "workflow": {
-          "properties": {
-            "state": {
-              "enum": [
-                "HUMAN_REVIEW_REQUIRED",
-                "AWAITING_HUMAN_CONFIRMATION",
-                "COMPLETED_CONFIRMED",
-                "COMPLETED_OVERRIDDEN",
-                "FAILED"
-              ]
-            },
-            "conditions": {
-              "contains": {
-                "const": "HUMAN_ESCALATION"
-              }
-            }
-          }
-        },
-        "meeting_gate": {
-          "properties": {
-            "recommendation": {
-              "const": "ESCALATE_TO_HUMAN"
-            }
-          }
-        }
-      }
-    },
-    "highRiskRoute": {
-      "properties": {
-        "workflow": {
-          "properties": {
-            "conditions": {
-              "contains": {
-                "const": "HIGH_RISK"
-              }
-            }
-          }
-        },
-        "human_checkpoint": {
-          "properties": {
-            "reason_codes": {
-              "contains": {
-                "const": "HIGH_RISK"
-              }
-            }
-          }
-        }
-      }
-    },
-    "lowConfidenceRoute": {
-      "properties": {
-        "workflow": {
-          "properties": {
-            "conditions": {
-              "contains": {
-                "const": "LOW_CONFIDENCE"
-              }
-            }
-          }
-        },
-        "human_checkpoint": {
-          "properties": {
-            "reason_codes": {
-              "contains": {
-                "const": "LOW_CONFIDENCE"
-              }
-            }
-          }
-        }
-      }
-    },
-    "uncertainResponsibilityRoute": {
-      "properties": {
-        "human_checkpoint": {
-          "properties": {
-            "reason_codes": {
-              "contains": {
-                "enum": [
-                  "AUTHORITY_UNCLEAR",
-                  "REQUIRED_ROLE_UNCERTAIN"
-                ]
-              }
-            }
-          }
-        }
+        "code": { "$ref": "#/$defs/identifier" },
+        "message": { "$ref": "#/$defs/text" },
+        "retryable": { "type": "boolean" },
+        "at": { "type": "string", "format": "date-time" }
       }
     }
   }

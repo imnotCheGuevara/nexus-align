@@ -1,4 +1,4 @@
-"""Regression tests for the Nexus Align Decision Object v1 contract."""
+"""Regression tests for the minimal Decision Object v1 contract."""
 
 from __future__ import annotations
 
@@ -25,13 +25,13 @@ class DecisionObjectSchemaTests(unittest.TestCase):
         cls.normal = load_json(EXAMPLE_DIR / "normal-no-meeting.json")
         cls.escalation = load_json(EXAMPLE_DIR / "human-escalation.json")
 
-    def assert_rejected(self, instance: dict, expected_fragment: str | None = None) -> None:
+    def assert_rejected(self, instance: dict, fragment: str | None = None) -> None:
         errors = validate_instance(instance, self.schema)
         self.assertTrue(errors, "expected the Decision Object to be rejected")
-        if expected_fragment:
+        if fragment:
             self.assertTrue(
-                any(expected_fragment in error for error in errors),
-                f"expected {expected_fragment!r} in errors:\n" + "\n".join(errors),
+                any(fragment in error for error in errors),
+                f"expected {fragment!r} in errors:\n" + "\n".join(errors),
             )
 
     def test_normal_example_is_valid(self) -> None:
@@ -40,85 +40,102 @@ class DecisionObjectSchemaTests(unittest.TestCase):
     def test_human_escalation_example_is_valid(self) -> None:
         self.assertEqual(validate_instance(self.escalation, self.schema), [])
 
-    def test_high_risk_cannot_bypass_human_escalation(self) -> None:
+    def test_low_confidence_below_point_seven_enters_human_review(self) -> None:
         instance = deepcopy(self.normal)
-        instance["input"]["risk_level"] = "HIGH"
-        self.assert_rejected(instance)
+        instance["readiness"]["score"] = 0.69
+        self.assert_rejected(instance, "0.70")
 
-    def test_low_confidence_cannot_bypass_human_escalation(self) -> None:
+    def test_point_seven_is_not_low_confidence(self) -> None:
         instance = deepcopy(self.normal)
-        instance["consensus_readiness"]["confidence"] = 0.2
-        self.assert_rejected(instance)
-
-    def test_failed_state_requires_failure_details(self) -> None:
-        instance = deepcopy(self.escalation)
-        instance["workflow"]["state"] = "FAILED"
-        instance["workflow"]["transition_history"][-1]["to_state"] = "FAILED"
-        self.assert_rejected(instance)
-
-    def test_complete_failed_state_is_valid(self) -> None:
-        instance = deepcopy(self.escalation)
-        instance["workflow"]["state"] = "FAILED"
-        instance["workflow"]["conditions"].append("FAILURE")
-        instance["workflow"]["processing_errors"] = [
-            {
-                "error_code": "error.evidence-service-unavailable",
-                "message": "The synthetic evidence service could not be queried.",
-                "retryable": True,
-                "observed_at": "2026-09-13T10:20:00Z"
-            }
-        ]
-        instance["workflow"]["transition_history"][-1]["to_state"] = "FAILED"
-        instance["human_checkpoint"]["reason_codes"].append("PROCESSING_FAILURE")
+        instance["readiness"]["score"] = 0.7
         self.assertEqual(validate_instance(instance, self.schema), [])
 
-    def test_agent_cannot_record_final_human_action(self) -> None:
+    def test_high_risk_cannot_bypass_human_review(self) -> None:
         instance = deepcopy(self.normal)
-        instance["human_checkpoint"]["action"]["actor"]["actor_type"] = "AGENT"
+        instance["issue"]["risk_level"] = "HIGH"
+        self.assert_rejected(instance, "HIGH_RISK")
+
+    def test_no_response_cannot_be_treated_as_consent(self) -> None:
+        instance = deepcopy(self.normal)
+        request = instance["requests"][1]
+        request["status"] = "NO_RESPONSE"
+        del request["response"]
+        self.assert_rejected(instance, "MISSING_EVIDENCE")
+
+    def test_no_response_cannot_include_a_response(self) -> None:
+        instance = deepcopy(self.normal)
+        instance["requests"][1]["status"] = "NO_RESPONSE"
+        self.assert_rejected(instance, "response")
+
+    def test_agent_cannot_record_final_action(self) -> None:
+        instance = deepcopy(self.normal)
+        instance["human_review"]["action"]["by"]["actor_type"] = "AGENT"
         self.assert_rejected(instance, "HUMAN")
 
-    def test_dangling_evidence_reference_is_rejected(self) -> None:
+    def test_dangling_role_reference_is_rejected(self) -> None:
         instance = deepcopy(self.normal)
-        instance["knowledge"]["verified_facts"][0]["source_evidence_ids"] = [
-            "evidence.does-not-exist"
-        ]
-        self.assert_rejected(instance, "unknown evidence reference")
+        instance["requests"][0]["to_role_id"] = "role.missing"
+        self.assert_rejected(instance, "unknown role reference")
 
-    def test_unclear_authority_requires_explicit_condition(self) -> None:
+    def test_required_role_cannot_be_marked_not_required(self) -> None:
         instance = deepcopy(self.normal)
-        instance["stakeholders"][0]["authority_status"] = "UNCLEAR"
-        self.assert_rejected(instance, "AUTHORITY_UNCLEAR")
+        instance["roles"][1]["participation"] = "NOT_REQUIRED"
+        self.assert_rejected(instance, "required role")
+
+    def test_final_actor_must_have_confirmed_authority(self) -> None:
+        instance = deepcopy(self.normal)
+        instance["roles"][0]["authority"] = "UNCLEAR"
+        instance["workflow"]["flags"] = ["AUTHORITY_UNCLEAR"]
+        instance["meeting_gate"]["recommendation"] = "HUMAN_REVIEW"
+        instance["human_review"]["reasons"].append("AUTHORITY_UNCLEAR")
+        self.assert_rejected(instance, "confirmed authority")
+
+    def test_ready_state_cannot_keep_blockers(self) -> None:
+        instance = deepcopy(self.normal)
+        instance["readiness"]["blocker_refs"] = ["evidence.capacity-plan"]
+        self.assert_rejected(instance, "blocker_refs")
+
+    def test_illegal_stage_transition_is_rejected(self) -> None:
+        instance = deepcopy(self.normal)
+        instance["workflow"]["history"][1]["to_stage"] = "COMPLETE"
+        instance["workflow"]["history"][2]["from_stage"] = "COMPLETE"
+        self.assert_rejected(instance, "illegal transition")
+
+    def test_failed_state_requires_error_details(self) -> None:
+        instance = self._failed_instance()
+        instance["errors"] = []
+        self.assert_rejected(instance, "processing error")
+
+    def test_complete_failed_state_is_valid(self) -> None:
+        self.assertEqual(validate_instance(self._failed_instance(), self.schema), [])
 
     def test_human_override_state_is_valid(self) -> None:
         instance = deepcopy(self.normal)
-        instance["workflow"]["state"] = "COMPLETED_OVERRIDDEN"
-        instance["workflow"]["conditions"] = ["HUMAN_OVERRIDE"]
-        instance["workflow"]["transition_history"][-1]["to_state"] = "COMPLETED_OVERRIDDEN"
-        action = instance["human_checkpoint"]["action"]
-        action["action_type"] = "OVERRIDE_RECOMMENDATION"
-        action["reason"] = "The authorized human requested a short coordination meeting."
-        action["override"] = {
-            "selected_outcome": "MEETING",
-            "minimum_attendee_role_ids": [
-                "role.project-lead",
-                "role.design-resource-owner"
-            ],
-            "agenda": [
-                {
-                    "topic": "Confirm the final split schedule",
-                    "owner_role_id": "role.project-lead",
-                    "desired_output": "A human-owned execution schedule"
-                }
-            ],
-            "timebox_minutes": 15
-        }
+        instance["workflow"]["status"] = "OVERRIDDEN"
+        instance["workflow"]["flags"] = ["HUMAN_OVERRIDE"]
+        action = instance["human_review"]["action"]
+        action["type"] = "OVERRIDE"
+        action["selected_outcome"] = "DEFER"
+        action["reason"] = "The authorized human chose to defer execution."
         self.assertEqual(validate_instance(instance, self.schema), [])
 
-    def test_illegal_workflow_transition_is_rejected(self) -> None:
-        instance = deepcopy(self.normal)
-        instance["workflow"]["transition_history"][1]["to_state"] = "COMPLETED_CONFIRMED"
-        instance["workflow"]["transition_history"][2]["from_state"] = "COMPLETED_CONFIRMED"
-        self.assert_rejected(instance, "illegal transition")
+    def _failed_instance(self) -> dict:
+        instance = deepcopy(self.escalation)
+        workflow = instance["workflow"]
+        workflow["stage"] = "FAILED"
+        workflow["status"] = "FAILED"
+        workflow["flags"].append("PROCESSING_FAILURE")
+        workflow["history"][-1]["to_stage"] = "FAILED"
+        instance["human_review"]["reasons"].append("PROCESSING_FAILURE")
+        instance["errors"] = [
+            {
+                "code": "error.evidence-service-unavailable",
+                "message": "The synthetic evidence service could not be queried.",
+                "retryable": True,
+                "at": "2026-09-14T03:47:00Z"
+            }
+        ]
+        return instance
 
 
 if __name__ == "__main__":
