@@ -4,7 +4,7 @@
 
 | ID | 任务 | 负责人 | 状态 | 验收产物 |
 | --- | --- | --- | --- | --- |
-| T-001 | [团队确认问题边界与目标用户](https://github.com/imnotCheGuevara/nexus-align/issues/1) | Yang / `@imnotCheGuevara` | REVIEW | `docs/PRODUCT_BOUNDARY.md`、Decision T-001、Wang 与 He 的确认记录 |
+| T-001 | [团队确认问题边界与目标用户](https://github.com/imnotCheGuevara/nexus-align/issues/1) | Yang / `@imnotCheGuevara` | DONE | `docs/PRODUCT_BOUNDARY.md`、Accepted Decision T-001、PR #9 的 Wang 与 He 审批记录 |
 | T-002 | 冻结 MVP 流程与 Decision Object Schema | 待认领 | TODO | Schema、状态流、失败状态、示例输入输出 |
 | T-003 | 准备四份可公开使用的模拟输入材料 | 待认领 | TODO | 可追溯的模拟数据包与来源说明 |
 | T-004 | 建立最小可运行工程骨架 | 待认领 | TODO | 本地启动命令、示例环境变量、健康检查 |

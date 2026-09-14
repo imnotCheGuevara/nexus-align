@@ -2,7 +2,7 @@
 
 Nexus Align 是 Nexus 团队正在评估的企业决策协作 Agent 项目。核心方向不是“把会议总结得更好”，而是先通过证据检索、信息路由、异步澄清和冲突识别，判断是否真的需要开会，并把必须由真人处理的阻塞项交回真人。
 
-> 当前状态：项目方向与 12-Agent 架构为候选 V1.0，仍需团队共同确认；仓库内容不代表赛题或功能已经最终冻结。
+> 当前状态：T-001 产品问题边界已获 Yang、Wang 与 He 确认；12-Agent 架构和后续功能仍是候选方案，不代表已全部冻结。
 
 ## 当前目标
 
@@ -16,7 +16,7 @@ Nexus Align 是 Nexus 团队正在评估的企业决策协作 Agent 项目。核
 ## 当前产物
 
 - `output/pdf/Nexus_Align_12Agent_Design_Map_V1.0.pdf`：12-Agent 设计地图与协作规范。
-- `docs/PRODUCT_BOUNDARY.md`：T-001 问题定义、目标用户、首个场景和明确不做范围，当前等待团队评审。
+- `docs/PRODUCT_BOUNDARY.md`：T-001 已确认的问题定义、目标用户、首个场景和明确不做范围。
 - `work/build_agent_design_map_pdf.py`：PDF 可重复生成脚本。
 - `TASKS.md`：共享任务清单。
 - `docs/HANDOFF.md`：项目当前交接摘要。

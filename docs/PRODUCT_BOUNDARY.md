@@ -4,8 +4,8 @@
 - GitHub Issue：[#1](https://github.com/imnotCheGuevara/nexus-align/issues/1)
 - Pull Request：[#9](https://github.com/imnotCheGuevara/nexus-align/pull/9)
 - 负责人：Yang / `@imnotCheGuevara`
-- 状态：REVIEW
-- 版本：候选 V1.0，等待 Wang 与 He 审批
+- 状态：ACCEPTED
+- 版本：V1.0，由 Yang、Wang 与 He 确认
 
 ## 一句话定义
 
@@ -69,12 +69,12 @@ T-001 的边界成立，需要同时满足：
 - Agent 负责信息理解、检索、路由、转译、澄清、冲突识别和门控建议。
 - 真人保留组织权力、风险责任、覆盖权和最终决策权。
 
-### 等待组员确认的候选项
+### 团队已确认项
 
-- 主要用户是否应进一步限定到某类组织或项目规模；
-- 共享资源冲突是否作为首个端到端 Demo 场景；
-- 当前五项“不做范围”是否完整；
-- Meeting Gate 是否需要除 `YES`、`NO` 和保守升级之外的状态。
+- V1.0 主要用户按跨职能角色定义，暂不限定具体行业或组织规模；
+- 共享资源冲突作为首个端到端 Demo 场景；
+- 本文件列出的五项“不做范围”作为当前产品边界；
+- Meeting Gate 的正式状态枚举和 Decision Object Schema 由 T-002 决定。
 
 ### 不属于 T-001 的后续决定
 
@@ -84,6 +84,9 @@ T-001 的边界成立，需要同时满足：
 - 端到端 Demo：T-005；
 - 评估指标和测试样例：T-006。
 
-## 团队审批方式
+## 团队审批记录
 
-Wang 与 He 分别在本任务的 Pull Request 中完成 Review：无异议时选择 **Approve**；有异议时选择 **Request changes** 并指出需要修改的段落。只有两人都批准后，Decision T-001 才改为 Accepted，T-001 才改为 DONE。
+- Yang / `@imnotCheGuevara`：PR #9 提案作者。
+- Wang / `@yehouwang-dev`：2026-09-13 在 PR #9 Approve。
+- He / `@evelyn00556`：2026-09-13 在 PR #9 Approve。
+- PR #9 于 2026-09-14 合并到 `main`。

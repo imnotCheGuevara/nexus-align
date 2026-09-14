@@ -1,8 +1,8 @@
 # Decision T-001: Product Boundary and Target Users
 
-- 状态：Proposed
+- 状态：Accepted
 - 日期：2026-09-13
-- 决策人：Yang、Wang、He；当前提案负责人为 Yang
+- 决策人：Yang、Wang、He
 - 关联 Issue / PR：Issue #1 / PR #9 / `TASKS.md` T-001
 
 ## 背景
@@ -15,9 +15,9 @@ Nexus Align 已有“减少不必要会议”和 12-Agent 候选架构，但团�
 2. 做决策前置协作 Agent：先补证据、定向路由和异步澄清，再判断是否需要最小会议，边界更窄且与当前架构一致。
 3. 做自动决策系统：减少人工参与，但会越过权责与风险边界，不适合当前项目。
 
-## 提议决定
+## 决定
 
-提议采用方案 2：以跨职能项目的项目负责人或议题发起人为主要用户，以共享资源冲突作为首个验证场景。系统负责形成可追溯的 Decision Object、异步消解信息缺口并给出 Meeting Gate 建议；真人保留批准、修改、否决和最终决策权。
+采用方案 2：以跨职能项目的项目负责人或议题发起人为主要用户，以共享资源冲突作为首个验证场景。系统负责形成可追溯的 Decision Object、异步消解信息缺口并给出 Meeting Gate 建议；真人保留批准、修改、否决和最终决策权。
 
 完整问题定义、用户、场景、不做范围和验收边界见 `docs/PRODUCT_BOUNDARY.md`。
 
@@ -40,11 +40,11 @@ Nexus Align 已有“减少不必要会议”和 12-Agent 候选架构，但团�
 
 | 成员 | GitHub | 状态 | 确认方式 |
 | --- | --- | --- | --- |
-| Yang | `@imnotCheGuevara` | 已提交评审 | T-001 Pull Request 作者 |
-| Wang | `@yehouwang-dev` | 待确认 | Pull Request Review |
-| He | `@evelyn00556` | 待确认 | Pull Request Review |
+| Yang | `@imnotCheGuevara` | 已确认 | PR #9 作者 |
+| Wang | `@yehouwang-dev` | 已确认 | [PR #9 Approve](https://github.com/imnotCheGuevara/nexus-align/pull/9#pullrequestreview-5190234633) |
+| He | `@evelyn00556` | 已确认 | [PR #9 Approve](https://github.com/imnotCheGuevara/nexus-align/pull/9#pullrequestreview-5191397851) |
 
-两位 Reviewer 都批准后，将状态从 `Proposed` 改为 `Accepted`，并在本表记录对应 Review。
+PR #9 的两位 Reviewer 均批准当前评审提交，PR 于 2026-09-14 合并；本决策据此改为 `Accepted`。
 
 ## 重新评估条件
 
