@@ -1,0 +1,142 @@
+{
+  "package_id": "synthetic.shared-design-capacity.v1",
+  "title": "Competing projects for shared design capacity",
+  "version": "1.0.0",
+  "language": "en",
+  "scenario": "Two fictional projects request the same design capacity in an overlapping delivery window.",
+  "decision_needed": "Choose a feasible allocation while preserving the regulatory deadline and evaluating the launch constraint.",
+  "desired_by": "2026-09-17T09:00:00Z",
+  "public_use": {
+    "allowed": true,
+    "license": "CC0-1.0",
+    "contains_real_personal_data": false,
+    "contains_customer_data": false,
+    "notice": "Entirely synthetic. Names, dates, costs, roles and events were invented for Nexus Align testing and demonstration."
+  },
+  "roles": [
+    {
+      "role_id": "role.orbit-lead",
+      "view": "Orbit delivery constraint and launch cost"
+    },
+    {
+      "role_id": "role.lantern-risk-owner",
+      "view": "Lantern regulatory deadline and minimum work block"
+    },
+    {
+      "role_id": "role.design-resource-owner",
+      "view": "Confirmed shared capacity and allocation limits"
+    },
+    {
+      "role_id": "role.portfolio-director",
+      "view": "Priority terminology, disclosure rule and decision authority"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "src.project-orbit-brief",
+      "path": "source.project-orbit.json"
+    },
+    {
+      "source_id": "src.project-lantern-brief",
+      "path": "source.project-lantern.json"
+    },
+    {
+      "source_id": "src.shared-design-capacity",
+      "path": "source.capacity-plan.json"
+    },
+    {
+      "source_id": "src.portfolio-priority-policy",
+      "path": "source.priority-policy.json"
+    }
+  ],
+  "traceable_claims": [
+    {
+      "claim_id": "claim.total-demand",
+      "classification": "SIMULATED_FACT",
+      "statement": "Demand in the shared window is 44 hours.",
+      "citations": [
+        {
+          "source_id": "src.project-orbit-brief",
+          "quote_span": "orbit.request"
+        },
+        {
+          "source_id": "src.project-lantern-brief",
+          "quote_span": "lantern.request"
+        }
+      ]
+    },
+    {
+      "claim_id": "claim.confirmed-capacity",
+      "classification": "SIMULATED_FACT",
+      "statement": "Only 36 hours are confirmed in the overlapping window.",
+      "citations": [
+        {
+          "source_id": "src.shared-design-capacity",
+          "quote_span": "capacity.window"
+        }
+      ]
+    },
+    {
+      "claim_id": "claim.regulatory-deadline",
+      "classification": "SIMULATED_FACT",
+      "statement": "Lantern has a fixed regulatory deadline in the requested window.",
+      "citations": [
+        {
+          "source_id": "src.project-lantern-brief",
+          "quote_span": "lantern.deadline"
+        }
+      ]
+    },
+    {
+      "claim_id": "claim.orbit-flexibility",
+      "classification": "SIMULATED_FACT",
+      "statement": "Orbit can move eight hours to the available early slot if its asset condition is met.",
+      "citations": [
+        {
+          "source_id": "src.project-orbit-brief",
+          "quote_span": "orbit.flexibility"
+        },
+        {
+          "source_id": "src.shared-design-capacity",
+          "quote_span": "capacity.early-slot"
+        }
+      ]
+    }
+  ],
+  "expected_conflicts": [
+    {
+      "conflict_id": "conflict.p0-meaning",
+      "type": "SEMANTIC",
+      "summary": "Orbit uses P0 to mean customer-visible, while the policy reserves P0 for regulatory deadlines or outages without an exception.",
+      "citations": [
+        {
+          "source_id": "src.project-orbit-brief",
+          "quote_span": "orbit.priority-wording"
+        },
+        {
+          "source_id": "src.portfolio-priority-policy",
+          "quote_span": "policy.p0-definition"
+        },
+        {
+          "source_id": "src.portfolio-priority-policy",
+          "quote_span": "policy.customer-launch"
+        }
+      ]
+    },
+    {
+      "conflict_id": "conflict.shared-capacity",
+      "type": "RESOURCE",
+      "summary": "The two projects request eight more hours than the shared team can provide in the same window, so an allocation choice or schedule change is required.",
+      "citations": [
+        {
+          "source_id": "src.shared-design-capacity",
+          "quote_span": "capacity.shortfall"
+        },
+        {
+          "source_id": "src.project-orbit-brief",
+          "quote_span": "orbit.flexibility"
+        }
+      ]
+    }
+  ]
+}
