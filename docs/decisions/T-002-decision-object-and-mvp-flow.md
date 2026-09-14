@@ -1,8 +1,8 @@
 # Decision T-002: Minimal Decision Object and Human-Gated MVP Flow
 
-- 状态：Proposed
+- 状态：Accepted（PR #10 已通过团队 Review 并合并）
 - 日期：2026-09-14
-- 决策人：Yang 提案；等待 Wang 与 He Review
+- 决策人：Yang、Wang、He
 - 关联 Issue / PR：Issue #2 / PR #10 / `TASKS.md` T-002
 - 依赖：Accepted Decision T-001；产品边界 PR #9 已批准并合并
 
@@ -16,9 +16,9 @@
 2. 只保留自然语言流程：最容易读，但无法自动拒绝越权、悬空引用和非法状态。
 3. 使用精简 JSON Schema 加小型语义校验器：核心字段清楚，安全规则可执行，也不绑定具体技术栈。
 
-## 提议决定
+## 决定
 
-采用方案 3，并继续使用 JSON Schema Draft 2020-12，Schema 版本保持 `1.0.0`。由于第一版从未 Accepted，本次简化不需要为未发布草案保留兼容层。
+采用方案 3，并继续使用 JSON Schema Draft 2020-12，Schema 版本保持 `1.0.0`。由于第一版从未 Accepted，本次简化不需要为未发布草案保留兼容层。PR #10 经 Wang 与 He 批准后合并，合并记录即为本决策的生效证据。
 
 - 用 10 个 `stage` 表示主流程、7 个 `status` 表示运行结果、8 个自动推导 `flags` 表示风险原因，删除重复的平铺状态。
 - 将事实、假设和待确认项合并为 `evidence_items`，但保留强制分类和事实来源要求。

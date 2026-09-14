@@ -1,19 +1,20 @@
 # Nexus Align Tasks
 
-状态使用：`TODO`、`IN PROGRESS`、`BLOCKED`、`REVIEW`、`DONE`。
+本文件只保存稳定路线图。负责人、状态、Review 和 CI 结果以对应 GitHub Issue/PR 为准。
 
-| ID | 任务 | 负责人 | 状态 | 验收产物 |
+| ID | GitHub Issue | 任务 | 依赖 | 验收产物 |
 | --- | --- | --- | --- | --- |
-| T-001 | [团队确认问题边界与目标用户](https://github.com/imnotCheGuevara/nexus-align/issues/1) | Yang / `@imnotCheGuevara` | REVIEW | `docs/PRODUCT_BOUNDARY.md`、Decision T-001、Wang 与 He 的确认记录 |
-| T-002 | 冻结 MVP 流程与 Decision Object Schema（[#2](https://github.com/imnotCheGuevara/nexus-align/issues/2) / [PR #10](https://github.com/imnotCheGuevara/nexus-align/pull/10)） | Yang | REVIEW | `schemas/decision-object.v1.schema.json`、`docs/MVP_FLOW.md`、两个完整示例与自动校验测试 |
-| T-003 | 准备四份可公开使用的模拟输入材料 | 待认领 | TODO | 可追溯的模拟数据包与来源说明 |
-| T-004 | 建立最小可运行工程骨架 | 待认领 | TODO | 本地启动命令、示例环境变量、健康检查 |
-| T-005 | 实现端到端最小 Demo | 待认领 | TODO | 从议题输入到 Meeting Gate 的可重复演示 |
-| T-006 | 建立评估与演示指标 | 待认领 | TODO | Meeting-hours saved、decision latency、安全门槛和测试样例 |
+| T-001 | [#1](https://github.com/imnotCheGuevara/nexus-align/issues/1) | 确认问题边界与目标用户 | — | `docs/PRODUCT_BOUNDARY.md`、Decision T-001、团队审批记录 |
+| T-002 | [#2](https://github.com/imnotCheGuevara/nexus-align/issues/2) | 冻结 MVP 流程与 Decision Object Schema | T-001 | Schema、MVP Flow、两个示例、语义校验器与自动测试 |
+| T-003 | [#3](https://github.com/imnotCheGuevara/nexus-align/issues/3) | 准备四份可公开使用的模拟输入材料 | T-001、T-002 | 可追溯的模拟数据包与来源说明 |
+| T-004 | [#4](https://github.com/imnotCheGuevara/nexus-align/issues/4) | 建立最小可运行工程骨架 | T-001、T-002 | 本地启动命令、示例环境变量、健康检查 |
+| T-005 | [#5](https://github.com/imnotCheGuevara/nexus-align/issues/5) | 实现端到端最小 Demo | T-003、T-004 | 从议题输入到 Meeting Gate 的可重复演示 |
+| T-006 | [#6](https://github.com/imnotCheGuevara/nexus-align/issues/6) | 建立评估与演示指标 | T-001、T-002；最终验证依赖 T-005 | Meeting-hours saved、decision latency、安全门槛和测试样例 |
+| T-007 | [#8](https://github.com/imnotCheGuevara/nexus-align/issues/8) | 确认三人开发流程与仓库治理 | — | 精简职责、阶段门、Codex 协作与仓库治理规则 |
 
-## 认领规则
+## 使用规则
 
-- 修改负责人和状态时同时关联 GitHub Issue 或 PR。
-- 一个人同时只保留一个主要 `IN PROGRESS` 任务。
-- 阻塞超过一天时改为 `BLOCKED`，写明原因、需要谁提供什么信息。
-- 新增功能前先确认是否属于 T-001/T-002 已定义的边界。
+- 开始任务时打开对应 Issue，实时确认负责人、状态、范围和验收条件。
+- 一个任务使用一个主要 Issue 和一个聚焦 PR；PR 使用 `Closes #<Issue>`。
+- PR 合并后由 GitHub 自动关闭 Issue，不回写本表的负责人或状态。
+- 依赖或验收产物发生长期变化时才修改本表。

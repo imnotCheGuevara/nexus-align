@@ -1,21 +1,21 @@
 # Nexus Align Codex Instructions
 
-Scope: entire repository. This is the single persistent Codex runbook. Keep it compact.
+Scope: entire repository. This is the only persistent Codex runbook; keep it compact.
 
-## 1. Context budget
+## 1. Sources and context
 
-- Do not read every project document at startup.
-- For each task, read only: the matching `TASKS.md` row, linked GitHub Issue/PR, relevant accepted decision, and latest task-specific handoff.
-- Use `rg` and narrow line ranges. Do not load all handoffs, all decisions, PDFs, or generated artifacts unless required.
-- Read `README.md` or `docs/HANDOFF.md` only for repository-wide status, architecture, integration/release work, or when targeted sources are insufficient.
-- Mutable GitHub facts must be checked live. Treat unmerged PRs and `Proposed` decisions as candidates, not accepted truth.
-- If sources conflict, report the conflict; do not silently choose one.
+- GitHub Issues and Pull Requests are the only source for mutable task status, assignee, review, and CI state.
+- `TASKS.md` is a stable roadmap: task ID, Issue, dependency, and acceptance artifact only.
+- A decision is `Proposed` until its linked PR passes required checks, receives human approval, and is merged. Merge makes it `Accepted`; do not open a status-only follow-up PR.
+- Handoffs are historical snapshots, not current status. Read one only when it matches the task and is needed to resume paused, transferred, integration, or release work.
+- For each task, load only the matching Issue/PR, `TASKS.md` row, relevant accepted decision, and necessary code. Use `rg` and narrow ranges.
+- Do not load all handoffs, decisions, PDFs, generated artifacts, README, or global handoff by default. If sources conflict, report the conflict.
 
 ## 2. GitHub bootstrap — once per environment
 
-Expected accounts: Yang `@imnotCheGuevara` (Admin), Wang `@yehouwang-dev` (Write), He `@evelyn00556` (Write). Recheck only when access is relevant or fails.
+Expected repository: `imnotCheGuevara/nexus-align`. Expected accounts: Yang `@imnotCheGuevara`, Wang `@yehouwang-dev`, He `@evelyn00556`.
 
-For a new machine/environment, authentication failure, or requested remote action, verify:
+For a new environment, authentication failure, or requested remote action, verify:
 
 ```bash
 gh auth status -h github.com
@@ -24,74 +24,48 @@ git ls-remote origin HEAD
 git fetch --prune origin
 ```
 
-Expected repository: `imnotCheGuevara/nexus-align`. Never expose tokens, passwords, private keys, or full authentication logs.
-
-Local Git credentials and Codex Cloud GitHub authorization are separate. In Cloud, the user must personally connect GitHub, authorize this repository, create/select its environment, and complete Passkey/2FA prompts. Do not claim connection success until Codex can read `README.md` and `AGENTS.md` from the selected repository. Do not repeat these checks on every task after the environment is verified unless access changes or fails.
-
-Optional GitHub review uses `@codex review`; it supplements but never replaces CI, branch protection, or human approval.
+Never expose credentials or full authentication logs. Local Git credentials and Codex Cloud GitHub authorization are separate. In Cloud, the user must personally authorize the repository and complete Passkey/2FA. After access works, do not repeat bootstrap checks unless access changes or fails.
 
 ## 3. Per-task startup
 
-1. Run `git status --short --branch`; preserve all unrelated or user-owned changes.
-2. Bind work to one GitHub Issue or `TASKS.md` item and extract its acceptance criteria.
-3. Load only the task-specific sources defined in section 1.
-4. Confirm dependencies, allowed files, excluded scope, and verification commands before editing.
-5. Never develop or push directly on `main`. Use `feat/<name>-<topic>`, `fix/<name>-<topic>`, `docs/<name>-<topic>`, or `chore/<name>-<topic>` from current `main`.
-6. One person keeps at most one primary `IN PROGRESS` task.
+1. Run `git status --short --branch`; preserve unrelated and user-owned changes.
+2. Bind the work to one GitHub Issue and extract scope, exclusions, dependencies, and acceptance criteria.
+3. Start a task branch from current `main`; never develop or push directly on `main`.
+4. Load only task-specific sources defined in section 1.
+5. One person keeps at most one primary in-progress task.
 
 ## 4. Product invariants
 
-- Nexus Align prepares decisions before meetings; it is not a generic recorder, transcript, or meeting-summary tool.
-- Agent output is advisory. Humans retain authority, responsibility, confirmation, override, and final decisions.
-- Separate verified facts, assumptions, and open items. Critical facts require traceable evidence.
-- Never treat silence as consent or missing evidence as consensus.
-- High risk, low confidence, unclear authority, or uncertain required roles must keep a human-review path.
-- Route information only to relevant roles; minimize disclosure.
-- Do not silently change the product boundary, 12-Agent split, Decision Object contract, or human authority. Record a `Proposed` decision first.
-- Do not invent a competing schema while T-002 or its successor contract is unresolved.
+- Nexus Align prepares decisions before meetings; it is not a recorder, transcript, or generic meeting-summary tool.
+- Agents advise and manage information flow. Humans retain authority, responsibility, override, and final decisions.
+- Separate verified facts, assumptions, and open items; critical facts require traceable evidence.
+- Silence is not consent, and missing evidence is not consensus.
+- High risk, low confidence, unclear authority, uncertain required roles, or processing failure must keep a human-review path.
+- Route information only to relevant roles and minimize disclosure.
+- Do not silently change the accepted product boundary, Decision Object contract, 12-Agent split, or human authority. Propose a decision first.
 - Never commit secrets, credentials, real personal/customer data, or restricted material.
 
-## 5. Implementation
+## 5. Implementation and verification
 
-- Make the smallest task-complete change; no opportunistic refactors.
-- Modify only files required by the task and preserve teammates' work.
-- Frontend must not hard-code Agent conclusions or KPI claims. Backend must not create private synonym fields outside the accepted contract.
-- Agent failures must be explicit; never convert failure or uncertainty into a confident recommendation.
+- Make the smallest task-complete change; no opportunistic refactors. Preserve teammates' work.
+- Frontend must not hard-code Agent conclusions or KPI claims. Backend must not invent fields outside the accepted contract.
+- Agent failure and uncertainty must remain explicit.
+- Run checks proportional to the change. Always run `python3 scripts/check_repo.py`, relevant tests, `git diff --check`, and `git status --short`.
+- Python change: run relevant tests and `python3 -m compileall -q scripts tests work`.
+- Schema/example change: run schema, semantic, example, and boundary validation.
+- PDF generator change: regenerate, render every page, and inspect cropping, overlap, glyphs, and page numbers.
+- Report only checks actually run.
+
+## 6. PR, decision, and handoff lifecycle
+
+- Use one Issue and one focused PR. Put `Closes #<issue>` in the PR so merge closes the Issue.
+- The PR records scope, exclusions, actual verification, risks, and any exceptional handoff.
+- At least one other human reviews the latest commit before merge. CI and optional `@codex review` do not replace human approval.
+- Never self-merge without explicit project-lead instruction. Resolve conflicts by understanding both sides; never overwrite teammates' work.
+- Do not create a PR only to change `REVIEW` to `DONE` or `Proposed` to `Accepted`; merged PR and closed Issue are the status evidence.
+- Create `docs/handoffs/YYYY-MM-DD-name-task.md` only for paused work, ownership transfer, complex integration, or release. Completed routine work stays in the PR.
 - External GitHub mutations—assignment, comments, review, push, PR creation, merge, issue closure, permissions—require explicit user authorization for that action.
 
-## 6. Verification
+## 7. Final response
 
-Run checks proportional to the change. Minimum repository checks:
-
-```bash
-python3 scripts/check_repo.py
-python3 -m compileall -q scripts work
-git diff --check
-git status --short
-```
-
-- Python change: run relevant tests and `compileall`.
-- Schema/example change: run schema, semantic, and example validation.
-- App change: run relevant lint, tests, build, and minimal launch/health check.
-- PDF generator change: regenerate, render every page, and inspect cropping, overlap, glyphs, and page numbers.
-- Report only checks actually run in the current task.
-
-## 7. Decisions, handoff, and PR
-
-- Major product/technical changes go in `docs/decisions/`; chat is not the source of record.
-- On completion or pause, add `docs/handoffs/YYYY-MM-DD-name-task.md` with goal, completed work, files, run steps, verification, unfinished items, risks, and next action.
-- Only the project lead updates global `docs/HANDOFF.md` unless explicitly assigned.
-- Before commit: inspect diff, run `git diff --check`, and confirm no unrelated or sensitive content.
-- PR must include Issue/task, scope and exclusions, actual verification, risks, and handoff path.
-- At least one other human reviews before merge. Never self-merge without explicit project-lead instruction.
-- Resolve conflicts by understanding both sides; never discard teammates' work with overwrite commands.
-
-## 8. Code review rules
-
-- Prioritize contract violations, unsafe human-gate bypasses, untraceable facts, silent failures, data exposure, and missing tests.
-- Distinguish actionable defects from candidate design disagreements.
-- Review guidance does not waive deterministic checks or human approval.
-
-## 9. Final response
-
-Concise sections: result; verification commands/results; important files; unresolved risks; GitHub actions still requiring a human.
+Concise sections: result; checks/results; important files; unresolved risks; GitHub actions still requiring a human.

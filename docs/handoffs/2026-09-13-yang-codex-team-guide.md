@@ -1,70 +1,73 @@
-# Handoff: Consolidated Codex Instructions
+# Handoff: Codex Instructions and Single-Source Workflow
 
-- 日期：2026-09-13；2026-09-14 补充 GitHub 连接流程
+- 日期：2026-09-13；2026-09-14 完成 GitHub 连接与流程去重
 - 负责人：Yang / `@imnotCheGuevara`
-- Issue：#8 / PR #12 / T-007 的协作补充材料（对应任务表改动尚未进入 `main`）
+- Issue / PR：Issue #8 / PR #12 / `TASKS.md` T-007
 - 分支：`docs/yang-codex-team-guide`
-- 状态：REVIEW
+- 交接原因：INTEGRATION
+- 当时状态：REVIEW
 
 ## 任务目标
 
-将原仓库规则与 GitHub 连接说明合并为一份直接供 Codex 自动加载的精简指令，减少每次任务重复读取 README、全局交接和长篇指南造成的上下文占用。
+建立一份由 Codex 自动加载的精简仓库指令，并取消 GitHub、`TASKS.md`、Decision 和 handoff 之间的重复状态维护。
 
 ## 已完成
 
-- 将协作规则、GitHub bootstrap、产品安全边界、开发、验证、交接、PR 和 Review 合并进根目录 `AGENTS.md`。
-- 把 GitHub 验证限定为新环境、认证失败或远端操作时执行，避免每个任务重复检查。
-- 把启动读取改为任务定向加载：只读目标任务、Issue/PR、相关决策和最新任务交接。
-- 明确默认不读取所有 handoff、所有 decision、PDF、README 或全局 HANDOFF。
-- 删除 320 行、面向人的 `docs/CODEX_TEAM_GUIDE.md`，避免维护重复规则。
-- 按项目负责人要求删除已被新版替代的远端分支 `docs/yang-development-process`；关闭的 PR #7 仅保留历史记录。
-- 更新 README，使其不再要求 Codex 每次完整读取多份项目文档。
-- 保留 GitHub 账号、安全、Cloud 授权和 `@codex review` 的必要规则。
+- 将 GitHub bootstrap、产品安全边界、实现、验证和 Review 规则集中到根目录 `AGENTS.md`。
+- 将 `AGENTS.md` 从 97 行、5822 bytes 压缩为 71 行、4833 bytes。
+- 将 GitHub Issue/PR 设为负责人、状态、Review 和 CI 的唯一实时来源。
+- 将 `TASKS.md` 改为只保存任务、Issue、依赖和验收产物的稳定路线图。
+- 规定原任务 PR 使用 `Closes #<Issue>`；合并即完成任务并关闭 Issue，不再创建状态同步 PR。
+- 决策使用条件式生效状态：关联 PR 已合并时为 Accepted，否则为 Proposed。
+- 正常完成记录保存在 PR；handoff 仅用于暂停、换人、复杂集成或发布。
+- 将 T-001 和 T-002 文档一次性校正为已由 PR #9/#10 批准并合并的事实。
+- 保留恢复后的 `docs/yang-development-process` 旧分支作为 T-007 内容来源，不再整分支合并或删除。
 
 ## 主要文件
 
-- `AGENTS.md`：唯一的仓库级 Codex 持久指令。
-- `README.md`：将 Codex 启动说明改为按任务定向加载。
-- `docs/handoffs/2026-09-13-yang-codex-team-guide.md`：本任务交接。
-- `docs/CODEX_TEAM_GUIDE.md`：已删除，其必要内容已压缩进 `AGENTS.md`。
+- `AGENTS.md`：唯一 Codex 持久指令。
+- `CONTRIBUTING.md`：单一 Issue/PR 生命周期。
+- `TASKS.md`：无负责人和状态列的稳定路线图。
+- `.github/PULL_REQUEST_TEMPLATE.md`：`Closes #` 与条件式 Decision 生效。
+- `docs/decisions/T-007-single-source-task-lifecycle.md`：流程去重决策。
+- `docs/HANDOFF.md`、`docs/handoffs/TEMPLATE.md`：按需恢复与特殊交接。
 
 ## 运行方法
 
 ```bash
 python3 scripts/check_repo.py
-python3 -m compileall -q scripts work
+python3 scripts/validate_decision_objects.py
+python3 -m unittest discover -s tests -v
+python3 -m compileall -q scripts tests work
 git diff --check
-git status --short
 ```
 
 ## 验证结果
 
-- `AGENTS.md` 精简度与关键口径检查：通过；97 行、5822 bytes，唯一持久指令中包含定向加载、GitHub、产品边界、开发、验证、交接和 Review 规则。
-- `python scripts/check_repo.py`：当前环境没有 `python` 命令，未执行。
 - `python3 scripts/check_repo.py`：通过，9 个必需文件完整。
-- `python3 -m compileall -q scripts work`：通过，无输出。
+- Decision Object 示例校验：通过，2 个示例有效。
+- 单元测试：通过，16 项全部成功。
+- Python 编译检查：通过。
 - `git diff --check`：通过，无空白错误。
-- GitHub 权限检查：通过；Yang 为 Admin，Wang 与 He 为 Write，待处理仓库邀请为 0。
-- OpenAI 官方文档核对：通过；Cloud 流程按“连接 GitHub、选择仓库、创建环境、运行任务、检查结果”编写，PR Review 入口与限制已记录。
-- GitHub：分支 `docs/yang-codex-team-guide` 已推送，PR #12 已创建，首轮 `validate` CI 通过。
-- 远端旧版检查：`docs/yang-development-process` 已删除；新版分支和 PR #12 保持存在。
+- 旧远端分支：已验证存在于提交 `b63e041`。
+- PR #9/#10：已验证均由 Wang 与 He Approve 后合并。
 
 ## 未完成与已知问题
 
-- PR #12 尚未经过其他组员 Review，也尚未合并到 `main`。
-- `AGENTS.md` 不保存易过期的 PR/Issue 状态；Codex 只在任务需要时实时读取目标记录。
-- 每位组员仍需在自己的电脑和 Codex/ChatGPT 账号内亲自完成 GitHub 授权；本任务无法代替他人完成登录、Passkey、Touch ID 或二次验证。
+- PR #12 需要非作者 Review 最新提交并合并后，新流程才正式生效。
+- Issue #1/#2 仍因旧流程保持打开；可由 PR #12 合并时一次性关闭。
+- PR #11 是旧流程产生的状态同步 PR；PR #12 合并后可关闭为 superseded。
+- 精简三人责任与阶段门文档仍需从旧分支选择性迁移，不能整分支合并。
 
 ## 风险与待确认项
 
-- 当前 `main` 已包含 T-001 评审稿，但 Decision T-001 仍应以仓库当前状态和目标 PR 为准；T-002 尚未合并。
-- 本地 Git 凭据与 Codex Cloud GitHub App 授权彼此独立，一边连接成功不能证明另一边可用。
-- 过度压缩可能丢失任务细节，因此 `AGENTS.md` 保留按任务读取 Issue、决策和 handoff 的要求，而不是禁止补充上下文。
-- 旧远端分支的提交仍可从本地同名分支或关闭的 PR #7 历史定位；如确有需要可重新推送恢复，`main` 未因此删除任何文件。
+- 历史 handoff 继续保留当时的 `REVIEW` 快照；它们不代表当前状态。
+- 本地 Git 凭据与 Codex Cloud GitHub 授权彼此独立，组员仍需在各自环境首次授权。
+- 不应为了减少审批而关闭最新提交 Review、Required checks 或管理员分支保护。
 
 ## 下一步
 
-1. Wang 或 He Review PR #12，检查根目录 `AGENTS.md` 的规则和上下文预算是否合适。
-2. Review 通过后，由项目负责人决定是否合并；作者不自行合并。
-3. 合并后，Wang 与 He 从最新 `main` clone/pull，并在新 Codex 会话中让 Codex 概述已加载指令。
-4. 两人仅在首次环境配置时完成 GitHub 连接验证，不在每项任务重复导入长文档。
+1. 推送 PR #12 的最新流程修改，并让 Wang 或 He Review。
+2. PR #12 合并后关闭 PR #11，并确认 Issue #1/#2 已关闭。
+3. 从最新 `main` 单独制作精简 T-007 人员职责与阶段门 PR。
+4. 再以独立治理 PR 选择性迁移 Dependabot、CI、Security 和 CODEOWNERS。

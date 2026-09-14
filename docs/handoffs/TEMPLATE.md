@@ -1,10 +1,13 @@
 # Handoff: <任务名称>
 
+> 仅用于任务暂停、负责人更换、复杂集成或发布。正常完成记录保存在 PR，不创建 handoff。
+
 - 日期：YYYY-MM-DD
 - 负责人：<姓名或 GitHub 用户名>
-- Issue：#<编号>
+- Issue / PR：#<编号>
 - 分支：`type/name-topic`
-- 状态：DONE / REVIEW / BLOCKED
+- 交接原因：PAUSED / TRANSFER / INTEGRATION / RELEASE
+- 当时状态：<历史快照，不要求后续回写>
 
 ## 任务目标
 

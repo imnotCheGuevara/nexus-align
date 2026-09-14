@@ -3,7 +3,7 @@
 - 任务：`TASKS.md` T-002
 - GitHub Issue：[#2](https://github.com/imnotCheGuevara/nexus-align/issues/2)
 - Pull Request：[#10](https://github.com/imnotCheGuevara/nexus-align/pull/10)
-- 状态：Proposed，等待团队 Review
+- 状态：Accepted（PR #10 经 Wang 与 He 审批后合并）
 - Schema：`schemas/decision-object.v1.schema.json`
 - Schema 版本：`1.0.0`
 
@@ -17,7 +17,7 @@ T-002 的目标不是设计完整平台数据库，而是给比赛 MVP 一份队
 4. 不绑定前端、模型、存储或 12-Agent 编排；
 5. 两份合成示例可以直接作为 T-003/T-005 的起点。
 
-T-001 的产品边界已由 Yang、Wang 与 He 批准，PR #9 已合并。T-001 状态同步由 PR #11 记录，不改变本契约的 Proposed 状态。
+T-001 的产品边界已由 Yang、Wang 与 He 批准，PR #9 已合并。T-002 随经团队批准的 PR #10 合并而生效，不需要额外状态同步 PR。
 
 ## 一条主流程
 
