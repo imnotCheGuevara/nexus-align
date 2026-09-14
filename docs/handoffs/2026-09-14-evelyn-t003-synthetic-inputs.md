@@ -17,8 +17,9 @@
 - 显式加入 `P0` 定义差异的语义冲突，以及 44 小时需求与 36 小时容量之间的资源决策冲突。
 - 保留异步化解候选：Orbit 可把 8 小时移至提前空档；不把该候选写成最终决定。
 - 说明全部名称、日期、金额、角色和事件均为虚构，不包含真实个人、客户或生产数据。
-- 新增校验脚本和 6 项回归测试，自动检查四份材料、角色隔离、公开数据声明及所有引用。
+- 新增校验脚本和 7 项回归测试，自动检查四份材料、角色隔离、公开数据声明及所有引用。
 - 根据 PR #13 Review 补充 `quote_span` 非空字符串约束，并覆盖缺失、空字符串和纯空白编号三类退化。
+- 根据第二轮 Review 恢复 `quote_span` 唯一性检查，并新增同一来源重复编号的反例测试。
 
 ## 主要文件
 
@@ -43,7 +44,7 @@ git diff --check
 
 - `.venv/bin/python scripts/validate_synthetic_inputs.py`：通过，4 份材料及全部引用有效。
 - `.venv/bin/python scripts/validate_decision_objects.py`：通过，既有 2 份 Decision Object 示例有效。
-- `.venv/bin/python -m unittest discover -s tests -v`：通过，22 项测试全部成功，其中 T-003 新增 6 项。
+- `.venv/bin/python -m unittest discover -s tests -v`：通过，23 项测试全部成功，其中 T-003 新增 7 项。
 - `python scripts/check_repo.py`：通过，9 个必需文件完整。
 - `.venv/bin/python -m compileall -q scripts work`：通过，无输出。
 - `git diff --check`：通过，无空白错误。

@@ -57,7 +57,7 @@ def validate_package(package_path: Path) -> list[str]:
         ]
         if not spans or len(valid_spans) != len(spans):
             errors.append(f"sources[{index}]: quote spans must be non-empty strings")
-        elif len(valid_spans) != len(spans):
+        elif len(valid_spans) != len(set(valid_spans)):
             errors.append(f"sources[{index}]: quote spans must be unique")
         if not all(excerpt.get("text", "").strip() for excerpt in source.get("excerpts", [])):
             errors.append(f"sources[{index}]: excerpt text cannot be empty")

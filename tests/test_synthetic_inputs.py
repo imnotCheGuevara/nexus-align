@@ -34,18 +34,27 @@ class SyntheticInputPackageTests(unittest.TestCase):
         self.assertTrue(any("unknown quote_span" in error for error in errors))
 
     def test_missing_quote_span_is_rejected(self) -> None:
-        self.assertTrue(
-            any("non-empty strings" in error for error in self._errors_with_lantern_span())
+        self.assertEqual(
+            self._errors_with_lantern_span(),
+            ["sources[1]: quote spans must be non-empty strings"],
         )
 
     def test_empty_quote_span_is_rejected(self) -> None:
-        self.assertTrue(
-            any("non-empty strings" in error for error in self._errors_with_lantern_span(""))
+        self.assertEqual(
+            self._errors_with_lantern_span(""),
+            ["sources[1]: quote spans must be non-empty strings"],
         )
 
     def test_whitespace_quote_span_is_rejected(self) -> None:
-        self.assertTrue(
-            any("non-empty strings" in error for error in self._errors_with_lantern_span("   "))
+        self.assertEqual(
+            self._errors_with_lantern_span("   "),
+            ["sources[1]: quote spans must be non-empty strings"],
+        )
+
+    def test_duplicate_quote_span_is_rejected(self) -> None:
+        self.assertEqual(
+            self._errors_with_lantern_span("lantern.request"),
+            ["sources[1]: quote spans must be unique"],
         )
 
     def test_package_declares_required_conflict_types(self) -> None:
