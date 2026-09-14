@@ -2,7 +2,7 @@
 
 - 日期：2026-09-13；2026-09-14 补充 GitHub 连接流程
 - 负责人：Yang / `@imnotCheGuevara`
-- Issue：#8 / T-007 的协作补充材料（对应任务表改动尚未进入 `main`）
+- Issue：#8 / PR #12 / T-007 的协作补充材料（对应任务表改动尚未进入 `main`）
 - 分支：`docs/yang-codex-team-guide`
 - 状态：REVIEW
 
@@ -45,10 +45,11 @@ git status --short
 - `git diff --check`：通过，无空白错误。
 - GitHub 权限检查：通过；Yang 为 Admin，Wang 与 He 为 Write，待处理仓库邀请为 0。
 - OpenAI 官方文档核对：通过；Cloud 流程按“连接 GitHub、选择仓库、创建环境、运行任务、检查结果”编写，PR Review 入口与限制已记录。
+- GitHub：分支 `docs/yang-codex-team-guide` 已推送，PR #12 已创建，首轮 `validate` CI 通过。
 
 ## 未完成与已知问题
 
-- 本分支尚未提交、推送或创建 Pull Request。
+- PR #12 尚未经过其他组员 Review，也尚未合并到 `main`。
 - `AGENTS.md` 不保存易过期的 PR/Issue 状态；Codex 只在任务需要时实时读取目标记录。
 - 每位组员仍需在自己的电脑和 Codex/ChatGPT 账号内亲自完成 GitHub 授权；本任务无法代替他人完成登录、Passkey、Touch ID 或二次验证。
 
@@ -60,7 +61,7 @@ git status --short
 
 ## 下一步
 
-1. 项目负责人检查根目录 `AGENTS.md` 的规则和上下文预算是否合适。
-2. 确认后提交并推送 `docs/yang-codex-team-guide`，为 Issue #8 创建新的文档 PR。
-3. Wang 与 He 在新 Codex 会话中让 Codex 概述已加载指令，确认只自动加载根目录 `AGENTS.md`。
+1. Wang 或 He Review PR #12，检查根目录 `AGENTS.md` 的规则和上下文预算是否合适。
+2. Review 通过后，由项目负责人决定是否合并；作者不自行合并。
+3. 合并后，Wang 与 He 从最新 `main` clone/pull，并在新 Codex 会话中让 Codex 概述已加载指令。
 4. 两人仅在首次环境配置时完成 GitHub 连接验证，不在每项任务重复导入长文档。
