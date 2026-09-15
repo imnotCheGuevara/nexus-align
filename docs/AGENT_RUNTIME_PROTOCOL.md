@@ -55,13 +55,15 @@ The orchestrator checks this Agent-to-section table, applies candidates to a cop
 
 Errors have a stable `code`, a category, a safe human-readable message, and `retryable`. Categories distinguish invalid input, model timeout, invalid output, dependency failure, retry exhaustion, and internal failure. Messages must not contain secrets, raw credentials, private prompts, or full source documents.
 
-The response reports whether a single failure is retryable. Retry count, timeout, backoff, and clarification limits belong to the orchestrator configuration in the next implementation step. Exhaustion produces `RETRY_EXHAUSTED`, records a processing failure, and returns control to a human.
+The response reports whether a single failure is retryable. `OrchestratorConfig` sets the attempt, timeout, and clarification limits. Exhaustion produces `RETRY_EXHAUSTED`, records a processing failure, and returns control to a human.
 
 ## Run record
 
 One `RUN_RECORD` belongs to one `decision_id` and records calls in execution order. Each call records its Agent, attempt, deterministic/model/mock/replay mode, model identity when applicable, status, message IDs, artifact IDs, timestamps, duration, and error. Mock and replay are explicit and cannot be presented as real-model acceptance runs.
 
 The run record intentionally stores references and operational metadata rather than credentials or complete prompts. Decision Object snapshots and artifacts are stored separately and linked by stable IDs. Future storage must enforce access control and retention on those records.
+
+When a human corrects an input after a Gate result, the implementation starts a clean successor run and records `supersedes_run_id`. This keeps the old audit record intact while recalculating all downstream output.
 
 ## Versioning
 

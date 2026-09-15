@@ -68,6 +68,14 @@ class AgentRuntimeProtocolTests(unittest.TestCase):
         response["candidate_updates"][0]["section"] = "human_review"
         self.assertNotEqual(validate_runtime_document(response), [])
 
+    def test_agent_cannot_update_another_agents_section(self) -> None:
+        response = deepcopy(self.success)
+        response["candidate_updates"][0]["section"] = "roles"
+        self.assertIn(
+            "response.candidate_updates[0].section is not allowed for A02",
+            validate_exchange(self.request, response),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

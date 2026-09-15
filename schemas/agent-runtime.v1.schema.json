@@ -49,6 +49,7 @@
           "enum": [
             "ISSUE_INPUT",
             "SOURCE_MATERIAL",
+            "DECISION_VIEW",
             "CONTEXT_SUMMARY",
             "EVIDENCE_CANDIDATES",
             "ISSUE_GRAPH",
@@ -324,6 +325,12 @@
         "protocol_version": { "const": "1.0.0" },
         "run_id": { "$ref": "#/$defs/identifier" },
         "decision_id": { "$ref": "#/$defs/identifier" },
+        "supersedes_run_id": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/identifier" }
+          ]
+        },
         "status": { "enum": ["ACTIVE", "WAITING_FOR_INPUT", "AWAITING_HUMAN", "COMPLETED", "FAILED"] },
         "started_at": { "type": "string", "format": "date-time" },
         "completed_at": {

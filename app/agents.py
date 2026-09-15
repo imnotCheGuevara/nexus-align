@@ -1,0 +1,536 @@
+"""Deterministic A01-A12 baseline used by the repeatable local demo."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from typing import Any
+
+
+def _artifacts(request: dict[str, Any], artifact_type: str) -> list[dict[str, Any]]:
+    return [item for item in request["input_artifacts"] if item["artifact_type"] == artifact_type]
+
+
+def _view(request: dict[str, Any]) -> dict[str, Any]:
+    matches = _artifacts(request, "DECISION_VIEW")
+    return matches[-1]["content"] if matches else {}
+
+
+def _refs(artifact: dict[str, Any]) -> list[dict[str, str]]:
+    return deepcopy(artifact.get("evidence_refs", []))
+
+
+def _update(section: str, value: Any, reason: str, evidence_refs=None) -> dict[str, Any]:
+    return {
+        "section": section,
+        "operation": "REPLACE",
+        "value": value,
+        "reason": reason,
+        "evidence_refs": evidence_refs or [],
+    }
+
+
+class BaseAgent:
+    mode = "DETERMINISTIC"
+    model_info = None
+    input_types: tuple[str, ...] = ()
+    decision_sections: tuple[str, ...] = ()
+    required_input_types: tuple[str, ...] = ()
+    agent_id = ""
+
+    def __call__(self, request: dict[str, Any]) -> dict[str, Any]:
+        missing = [
+            artifact_type
+            for artifact_type in self.required_input_types
+            if not _artifacts(request, artifact_type)
+        ]
+        if missing:
+            return self._envelope(
+                request,
+                "FAILED",
+                [],
+                [],
+                [],
+                {
+                    "code": "agent.missing-input",
+                    "category": "INVALID_INPUT",
+                    "message": f"Required input artifacts are missing: {', '.join(missing)}.",
+                    "retryable": False,
+                },
+            )
+        try:
+            status, updates, outputs, refs = self.process(request)
+        except (KeyError, TypeError, ValueError):
+            return self._envelope(
+                request,
+                "FAILED",
+                [],
+                [],
+                [],
+                {
+                    "code": "agent.invalid-input",
+                    "category": "INVALID_INPUT",
+                    "message": "Agent input did not match the module contract.",
+                    "retryable": False,
+                },
+            )
+        return self._envelope(request, status, updates, outputs, refs, None)
+
+    @staticmethod
+    def _envelope(request, status, updates, outputs, refs, error):
+        return {
+            "document_type": "AGENT_RESPONSE",
+            "protocol_version": "1.0.0",
+            "message_id": f"msg.{request['call_id']}.{request['attempt']:02d}.response",
+            "parent_message_id": request["message_id"],
+            "run_id": request["run_id"],
+            "call_id": request["call_id"],
+            "decision_ref": deepcopy(request["decision_ref"]),
+            "agent_id": request["agent_id"],
+            "attempt": request["attempt"],
+            "created_at": request["created_at"],
+            "status": status,
+            "candidate_updates": updates,
+            "output_artifacts": outputs,
+            "evidence_refs": refs,
+            "error": error,
+        }
+
+    def process(self, request: dict[str, Any]):
+        raise NotImplementedError
+
+    def artifact(
+        self,
+        request: dict[str, Any],
+        artifact_type: str,
+        content: dict[str, Any],
+        refs=None,
+    ) -> dict[str, Any]:
+        return {
+            "artifact_id": f"artifact.{request['call_id']}.{artifact_type.lower()}",
+            "artifact_type": artifact_type,
+            "content": content,
+            "evidence_refs": refs or [],
+        }
+
+
+class ContextIntakeAgent(BaseAgent):
+    agent_id = "A01"
+    input_types = ("ISSUE_INPUT", "SOURCE_MATERIAL")
+    decision_sections = ("issue",)
+
+    def process(self, request):
+        issues = _artifacts(request, "ISSUE_INPUT")
+        if not issues:
+            return "NEEDS_INPUT", [], [], []
+        issue = issues[-1]["content"]
+        update_value = {
+            key: issue[key]
+            for key in (
+                "summary", "decision_needed", "submitted_at", "desired_by",
+                "submitted_by_role_id", "risk_level", "constraints",
+            )
+        }
+        output = self.artifact(
+            request,
+            "CONTEXT_SUMMARY",
+            {
+                "title": issue["title"],
+                "source_count": len(_artifacts(request, "SOURCE_MATERIAL")),
+                "missing_fields": [],
+            },
+        )
+        return "SUCCEEDED", [_update("issue", update_value, "Normalize the submitted issue.")], [output], []
+
+
+class EvidenceRetrievalAgent(BaseAgent):
+    agent_id = "A02"
+    input_types = ("SOURCE_MATERIAL", "HUMAN_INPUT", "CLARIFICATION")
+    decision_sections = ("evidence_items", "evidence_gaps", "requests")
+
+    def process(self, request):
+        evidence = []
+        refs = []
+        for source_artifact in _artifacts(request, "SOURCE_MATERIAL"):
+            source = source_artifact["content"]
+            source_id = source["source_id"]
+            for excerpt in source.get("excerpts", []):
+                quote_span = excerpt["quote_span"]
+                reference = {"source_id": source_id, "quote_span": quote_span}
+                refs.append(reference)
+                evidence.append(
+                    {
+                        "evidence_id": f"evidence.{source_id[4:]}.{quote_span}",
+                        "classification": "VERIFIED_FACT",
+                        "statement": excerpt["text"],
+                        "source_refs": [f"{source_id}#{quote_span}"],
+                    }
+                )
+        for human in _artifacts(request, "HUMAN_INPUT"):
+            for answer in human["content"].get("answers", {}).values():
+                if answer.get("evidence_id") and answer.get("statement"):
+                    evidence.append(
+                        {
+                            "evidence_id": answer["evidence_id"],
+                            "classification": "TO_CONFIRM" if not answer.get("confirmed") else "VERIFIED_FACT",
+                            "statement": answer["statement"],
+                            "source_refs": answer.get("source_refs", []),
+                        }
+                    )
+        if not evidence:
+            gaps = deepcopy(_view(request).get("evidence_gaps", []))
+            return "NEEDS_INPUT", [_update("evidence_gaps", gaps, "No source material was available.")], [], []
+        output = self.artifact(request, "EVIDENCE_CANDIDATES", {"items": evidence}, refs)
+        return "SUCCEEDED", [_update("evidence_items", evidence, "Retrieve traceable source excerpts.", refs)], [output], refs
+
+
+class IssueDecompositionAgent(BaseAgent):
+    agent_id = "A03"
+    input_types = ("ISSUE_INPUT", "EVIDENCE_CANDIDATES")
+    decision_sections = ("issue", "requests", "evidence_items")
+    required_input_types = ("EVIDENCE_CANDIDATES",)
+
+    def process(self, request):
+        view = _view(request)
+        issue = deepcopy(view["issue"])
+        statements = [item["statement"] for item in view.get("evidence_items", [])]
+        dependencies = []
+        if any("if final assets are approved" in text.lower() for text in statements):
+            dependencies.append("request.orbit.asset-approval")
+        output = self.artifact(
+            request,
+            "ISSUE_GRAPH",
+            {
+                "decision": issue["decision_needed"],
+                "constraints": issue["constraints"],
+                "dependencies": dependencies,
+            },
+        )
+        return "SUCCEEDED", [], [output], []
+
+
+class StakeholderMappingAgent(BaseAgent):
+    agent_id = "A04"
+    input_types = ("SOURCE_MATERIAL", "HUMAN_INPUT")
+    decision_sections = ("roles", "issue")
+    required_input_types = ("SOURCE_MATERIAL",)
+    RESPONSIBILITIES = {
+        "role.orbit-lead": ["INFORMATION_HOLDER", "AFFECTED_PARTY"],
+        "role.lantern-risk-owner": ["INFORMATION_HOLDER", "RISK_OWNER"],
+        "role.design-resource-owner": ["INFORMATION_HOLDER", "RESOURCE_OWNER"],
+        "role.portfolio-director": ["DECISION_AUTHORITY"],
+    }
+
+    def process(self, request):
+        confirmations = {}
+        for human in _artifacts(request, "HUMAN_INPUT"):
+            confirmations.update(human["content"].get("role_confirmations", {}))
+        role_ids = []
+        for source in _artifacts(request, "SOURCE_MATERIAL"):
+            role_id = source["content"]["provided_by_role_id"]
+            if role_id not in role_ids:
+                role_ids.append(role_id)
+        roles = []
+        for role_id in role_ids:
+            confirmed = confirmations.get(role_id, False)
+            responsibilities = self.RESPONSIBILITIES.get(role_id, ["AFFECTED_PARTY"])
+            roles.append(
+                {
+                    "role_id": role_id,
+                    "name": role_id.removeprefix("role.").replace("-", " ").title(),
+                    "responsibilities": responsibilities,
+                    "required": True,
+                    "participation": "CONFIRMED" if confirmed else "UNCERTAIN",
+                    "authority": "CONFIRMED" if confirmed and "DECISION_AUTHORITY" in responsibilities else ("NONE" if "DECISION_AUTHORITY" not in responsibilities else "UNCLEAR"),
+                }
+            )
+        output = self.artifact(request, "STAKEHOLDER_MAP", {"roles": roles, "uncertainty_preserved": True})
+        return "SUCCEEDED", [_update("roles", roles, "Map source providers to explicit decision responsibilities.")], [output], []
+
+
+class CognitiveProfileAgent(BaseAgent):
+    agent_id = "A05"
+    input_types = ("STAKEHOLDER_MAP", "SOURCE_MATERIAL")
+    decision_sections = ("roles",)
+    required_input_types = ("STAKEHOLDER_MAP",)
+
+    def process(self, request):
+        roles = _view(request).get("roles", [])
+        profiles = [
+            {
+                "role_id": role["role_id"],
+                "known": {"responsibilities": role["responsibilities"]},
+                "unknown": ["preferred_format", "domain_familiarity", "accessibility_needs"],
+            }
+            for role in roles
+        ]
+        output = self.artifact(request, "COGNITIVE_PROFILE", {"profiles": profiles, "inferences": []})
+        return "SUCCEEDED", [], [output], []
+
+
+class RelevanceRoutingAgent(BaseAgent):
+    agent_id = "A06"
+    input_types = ("SOURCE_MATERIAL", "ISSUE_GRAPH", "STAKEHOLDER_MAP")
+    decision_sections = ("roles", "requests")
+    required_input_types = ("STAKEHOLDER_MAP", "ISSUE_GRAPH")
+
+    def process(self, request):
+        routes = []
+        requests = deepcopy(_view(request).get("requests", []))
+        issue_graphs = _artifacts(request, "ISSUE_GRAPH")
+        dependencies = issue_graphs[-1]["content"].get("dependencies", []) if issue_graphs else []
+        if "request.orbit.asset-approval" in dependencies and not any(
+            item["request_id"] == "request.orbit.asset-approval" for item in requests
+        ):
+            requests.append(
+                {
+                    "request_id": "request.orbit.asset-approval",
+                    "to_role_id": "role.orbit-lead",
+                    "type": "EVIDENCE",
+                    "question": "Were Orbit final assets approved by 17 September?",
+                    "status": "OPEN",
+                    "evidence_refs": [],
+                }
+            )
+        sources = _artifacts(request, "SOURCE_MATERIAL")
+        for role in _view(request).get("roles", []):
+            role_id = role["role_id"]
+            own_sources = [
+                item for item in sources if item["content"]["provided_by_role_id"] == role_id
+            ]
+            targeted = [item for item in requests if item["to_role_id"] == role_id]
+            facts = [
+                {
+                    "text": excerpt["text"],
+                    "evidence_refs": [
+                        {
+                            "source_id": source["content"]["source_id"],
+                            "quote_span": excerpt["quote_span"],
+                        }
+                    ],
+                }
+                for source in own_sources
+                for excerpt in source["content"].get("excerpts", [])
+            ]
+            routes.append(
+                {
+                    "role_id": role_id,
+                    "artifact_ids": [item["artifact_id"] for item in own_sources],
+                    "facts": facts,
+                    "request_ids": [item["request_id"] for item in targeted],
+                    "reason": "Role receives its own source and questions tied to its responsibility.",
+                }
+            )
+        routed_refs = [reference for route in routes for fact in route["facts"] for reference in fact["evidence_refs"]]
+        output = self.artifact(request, "ROUTING_PLAN", {"routes": routes, "broadcast": False}, routed_refs)
+        return "SUCCEEDED", [_update("requests", requests, "Create only role-targeted clarification requests.")], [output], []
+
+
+class CognitiveTranslationAgent(BaseAgent):
+    agent_id = "A07"
+    input_types = ("ROUTING_PLAN",)
+    decision_sections = ("requests",)
+    required_input_types = ("ROUTING_PLAN",)
+
+    def process(self, request):
+        plans = _artifacts(request, "ROUTING_PLAN")
+        routes = plans[-1]["content"]["routes"] if plans else []
+        packets = [
+            {
+                "role_id": route["role_id"],
+                "facts": route["facts"],
+                "questions": route["request_ids"],
+                "constraints_preserved": True,
+            }
+            for route in routes
+        ]
+        refs = [reference for packet in packets for fact in packet["facts"] for reference in fact["evidence_refs"]]
+        output = self.artifact(request, "ROLE_PACKET", {"packets": packets}, refs)
+        return "SUCCEEDED", [], [output], refs
+
+
+class ClarificationAgent(BaseAgent):
+    agent_id = "A08"
+    input_types = ("HUMAN_INPUT", "ROLE_PACKET")
+    decision_sections = ("requests", "evidence_gaps")
+    required_input_types = ("ROLE_PACKET",)
+
+    def process(self, request):
+        view = _view(request)
+        requests = deepcopy(view.get("requests", []))
+        answers = {}
+        explicit_no_response = set()
+        for human in _artifacts(request, "HUMAN_INPUT"):
+            answers.update(human["content"].get("answers", {}))
+            explicit_no_response.update(human["content"].get("no_response", []))
+        changed = []
+        for item in requests:
+            if item["status"] == "ANSWERED":
+                continue
+            if item["request_id"] in answers:
+                value = answers[item["request_id"]]
+                item["status"] = "ANSWERED"
+                item["response"] = value["response"]
+                item["evidence_refs"] = value.get("evidence_refs", [])
+                changed.append(item["request_id"])
+            elif item["request_id"] in explicit_no_response:
+                item["status"] = "NO_RESPONSE"
+        open_requests = [item for item in requests if item["status"] != "ANSWERED"]
+        output = self.artifact(request, "CLARIFICATION", {"answered_request_ids": changed, "open_request_ids": [item["request_id"] for item in open_requests]})
+        status = "NEEDS_INPUT" if open_requests else "SUCCEEDED"
+        return status, [_update("requests", requests, "Apply explicit human replies; preserve missing replies.")], [output], []
+
+
+class ConflictDetectionAgent(BaseAgent):
+    agent_id = "A09"
+    input_types = ("EVIDENCE_CANDIDATES", "CLARIFICATION", "HUMAN_INPUT")
+    decision_sections = ("evidence_items", "requests", "roles", "conflicts")
+    required_input_types = ("EVIDENCE_CANDIDATES",)
+
+    def process(self, request):
+        view = _view(request)
+        evidence = view.get("evidence_items", [])
+        statements = " ".join(item["statement"] for item in evidence).lower()
+        role_ids = {item["role_id"] for item in view.get("roles", [])}
+        conflicts = []
+        if "customer-visible" in statements and "p1 by default" in statements:
+            conflicts.append(
+                {
+                    "conflict_id": "conflict.priority-meaning",
+                    "type": "MEANING",
+                    "summary": "Orbit calls a customer-visible launch P0 while policy classifies it as P1 by default.",
+                    "role_ids": [role for role in ("role.orbit-lead", "role.portfolio-director") if role in role_ids],
+                    "blocking": False,
+                    "status": "OPEN",
+                }
+            )
+        asset_answer = next((item.get("response", "") for item in view.get("requests", []) if item["request_id"] == "request.orbit.asset-approval" and item["status"] == "ANSWERED"), "")
+        allocation_answer = next((item.get("response", "") for item in view.get("requests", []) if item["request_id"] == "request.conflict.allocation" and item["status"] == "ANSWERED"), "")
+        if "44 hours" in statements and "36 allocatable hours" in statements:
+            conflict = {
+                "conflict_id": "conflict.shared-capacity",
+                "type": "RESOURCE",
+                "summary": "Confirmed demand exceeds shared design capacity by eight hours.",
+                "role_ids": [role for role in ("role.orbit-lead", "role.lantern-risk-owner", "role.design-resource-owner", "role.portfolio-director") if role in role_ids],
+                "blocking": True,
+                "status": "OPEN",
+            }
+            if "approved" in asset_answer.lower() and "not approved" not in asset_answer.lower():
+                conflict.update(status="RESOLVED", resolution="Move eight Orbit hours to the confirmed early slot after explicit asset approval.")
+            elif allocation_answer:
+                conflict.update(status="RESOLVED", resolution=allocation_answer)
+            conflicts.append(conflict)
+        output = self.artifact(request, "CONFLICT_CANDIDATES", {"conflicts": conflicts})
+        return "SUCCEEDED", [_update("conflicts", conflicts, "Detect conflicts from source statements and explicit replies.")], [output], []
+
+
+class ConflictClassificationAgent(BaseAgent):
+    agent_id = "A10"
+    input_types = ("CONFLICT_CANDIDATES",)
+    decision_sections = ("conflicts", "requests")
+    required_input_types = ("CONFLICT_CANDIDATES",)
+
+    def process(self, request):
+        view = _view(request)
+        conflicts = deepcopy(view.get("conflicts", []))
+        requests = deepcopy(view.get("requests", []))
+        if any(item["type"] == "RESOURCE" and item["status"] != "RESOLVED" for item in conflicts):
+            if not any(item["request_id"] == "request.conflict.allocation" for item in requests):
+                requests.append(
+                    {
+                        "request_id": "request.conflict.allocation",
+                        "to_role_id": "role.portfolio-director",
+                        "type": "FEEDBACK",
+                        "question": "Which allocation should resolve the remaining eight-hour shortfall?",
+                        "status": "OPEN",
+                        "evidence_refs": [],
+                    }
+                )
+        output = self.artifact(request, "CLASSIFIED_CONFLICTS", {"conflicts": conflicts})
+        return "SUCCEEDED", [
+            _update("conflicts", conflicts, "Preserve supported V1 conflict classifications."),
+            _update("requests", requests, "Request a human trade-off for unresolved resource conflicts."),
+        ], [output], []
+
+
+class ConsensusReadinessAgent(BaseAgent):
+    agent_id = "A11"
+    input_types = ("CLASSIFIED_CONFLICTS", "CLARIFICATION")
+    decision_sections = ("conflicts", "requests", "roles", "evidence_gaps", "issue")
+    required_input_types = ("CLASSIFIED_CONFLICTS",)
+
+    def process(self, request):
+        view = _view(request)
+        blockers = [item["gap_id"] for item in view.get("evidence_gaps", []) if item["blocking"] and item["status"] in {"OPEN", "REQUESTED"}]
+        blockers.extend(item["conflict_id"] for item in view.get("conflicts", []) if item["blocking"] and item["status"] != "RESOLVED")
+        unanswered = [item["request_id"] for item in view.get("requests", []) if item["status"] != "ANSWERED" and any(role["role_id"] == item["to_role_id"] and role["required"] for role in view.get("roles", []))]
+        uncertain = any(role["required"] and (role["participation"] == "UNCERTAIN" or role["authority"] == "UNCLEAR") for role in view.get("roles", []))
+        score = 0.69 if blockers or unanswered or uncertain else 0.82
+        readiness = {
+            "status": "NOT_READY" if blockers or unanswered or uncertain else "READY",
+            "score": score,
+            "reasons": ["Blocking items, unanswered requests or role uncertainty remain." if blockers or unanswered or uncertain else "Required evidence, roles and blocking conflicts are resolved."],
+            "blocker_refs": blockers,
+        }
+        output = self.artifact(request, "READINESS_ASSESSMENT", readiness)
+        return "SUCCEEDED", [_update("readiness", readiness, "Assess readiness from explicit blockers and role state.")], [output], []
+
+
+class MeetingGatekeeperAgent(BaseAgent):
+    agent_id = "A12"
+    input_types = ("READINESS_ASSESSMENT", "CLASSIFIED_CONFLICTS", "STAKEHOLDER_MAP")
+    decision_sections = ("readiness", "conflicts", "roles", "issue", "workflow")
+    required_input_types = ("READINESS_ASSESSMENT",)
+
+    def process(self, request):
+        view = _view(request)
+        flags = set(view.get("workflow", {}).get("flags", []))
+        readiness = view["readiness"]
+        if flags & {"HIGH_RISK", "LOW_CONFIDENCE", "AUTHORITY_UNCLEAR", "REQUIRED_ROLE_UNCERTAIN", "MISSING_EVIDENCE"}:
+            gate = {
+                "recommendation": "HUMAN_REVIEW",
+                "reason": "Safety conditions require direct human review.",
+                "attendee_role_ids": [],
+                "agenda": [],
+                "timebox_minutes": 0,
+                "is_final_decision": False,
+            }
+        elif any(item["blocking"] and item["status"] != "RESOLVED" for item in view.get("conflicts", [])):
+            attendees = [role["role_id"] for role in view.get("roles", []) if role["required"] and role["participation"] == "CONFIRMED"]
+            gate = {
+                "recommendation": "MEETING",
+                "reason": "A blocking resource trade-off remains.",
+                "attendee_role_ids": attendees,
+                "agenda": ["Resolve the remaining shared-capacity allocation."],
+                "timebox_minutes": 30,
+                "is_final_decision": False,
+            }
+        elif readiness["status"] == "READY":
+            gate = {
+                "recommendation": "NO_MEETING",
+                "reason": "The blocking resource conflict was resolved asynchronously.",
+                "attendee_role_ids": [],
+                "agenda": [],
+                "timebox_minutes": 0,
+                "is_final_decision": False,
+            }
+        else:
+            gate = {
+                "recommendation": "HUMAN_REVIEW",
+                "reason": "The run is not ready for a safe meeting recommendation.",
+                "attendee_role_ids": [],
+                "agenda": [],
+                "timebox_minutes": 0,
+                "is_final_decision": False,
+            }
+        output = self.artifact(request, "GATE_RECOMMENDATION", gate)
+        return "SUCCEEDED", [_update("meeting_gate", gate, "Apply the Meeting Gate safety rules.")], [output], []
+
+
+def default_agents() -> dict[str, BaseAgent]:
+    agents = [
+        ContextIntakeAgent(), EvidenceRetrievalAgent(), IssueDecompositionAgent(),
+        StakeholderMappingAgent(), CognitiveProfileAgent(), RelevanceRoutingAgent(),
+        CognitiveTranslationAgent(), ClarificationAgent(), ConflictDetectionAgent(),
+        ConflictClassificationAgent(), ConsensusReadinessAgent(), MeetingGatekeeperAgent(),
+    ]
+    return {agent.agent_id: agent for agent in agents}

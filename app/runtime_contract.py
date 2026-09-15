@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,21 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_RUNTIME_SCHEMA = ROOT / "schemas" / "agent-runtime.v1.schema.json"
+
+AGENT_UPDATE_SECTIONS = {
+    "A01": {"issue", "evidence_gaps"},
+    "A02": {"evidence_items", "evidence_gaps"},
+    "A03": {"issue", "requests"},
+    "A04": {"roles"},
+    "A05": set(),
+    "A06": {"requests"},
+    "A07": set(),
+    "A08": {"requests", "evidence_gaps"},
+    "A09": {"conflicts"},
+    "A10": {"conflicts", "requests"},
+    "A11": {"readiness"},
+    "A12": {"meeting_gate"},
+}
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -21,6 +37,7 @@ def load_json(path: Path) -> dict[str, Any]:
     return value
 
 
+@lru_cache(maxsize=4)
 def runtime_validator(
     schema_path: Path = DEFAULT_RUNTIME_SCHEMA,
 ) -> Draft202012Validator:
@@ -60,6 +77,13 @@ def validate_exchange(
         errors.append("response.decision_ref must match request.decision_ref")
     if response["parent_message_id"] != request["message_id"]:
         errors.append("response.parent_message_id must reference request.message_id")
+    allowed_sections = AGENT_UPDATE_SECTIONS[request["agent_id"]]
+    for index, update in enumerate(response["candidate_updates"]):
+        if update["section"] not in allowed_sections:
+            errors.append(
+                f"response.candidate_updates[{index}].section is not allowed for "
+                f"{request['agent_id']}"
+            )
     return errors
 
 
@@ -68,4 +92,3 @@ def _json_path(parts: Any) -> str:
     for part in parts:
         result += f"[{part}]" if isinstance(part, int) else f".{part}"
     return result
-

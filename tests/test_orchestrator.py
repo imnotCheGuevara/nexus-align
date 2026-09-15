@@ -1,0 +1,333 @@
+"""Integration and failure-path tests for the T-005 orchestrator."""
+
+from __future__ import annotations
+
+from copy import deepcopy
+from datetime import datetime, timezone
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import time
+import unittest
+
+from app.agents import default_agents
+from app.orchestrator import Orchestrator, OrchestratorConfig, build_initial_decision
+from app.runtime_contract import validate_runtime_document
+from app.store import JsonRunStore, StoreError
+
+
+NOW = datetime(2026, 9, 15, 5, 0, tzinfo=timezone.utc)
+
+
+def issue_artifact(risk_level="MEDIUM"):
+    content = {
+        "decision_id": "decision.shared-design-capacity",
+        "title": "Shared design capacity",
+        "summary": "Orbit and Lantern require overlapping design capacity.",
+        "decision_needed": "Choose a feasible allocation while preserving the regulatory deadline.",
+        "submitted_at": "2026-09-15T05:00:00Z",
+        "desired_by": "2026-09-17T09:00:00Z",
+        "submitted_by_role_id": "role.portfolio-director",
+        "submitted_by_name": "Portfolio Director",
+        "risk_level": risk_level,
+        "constraints": ["Do not assume approval from silence."],
+    }
+    return {
+        "artifact_id": "artifact.issue.input",
+        "artifact_type": "ISSUE_INPUT",
+        "content": content,
+        "evidence_refs": [],
+    }
+
+
+def source_artifacts():
+    definitions = [
+        (
+            "src.project-orbit-brief", "role.orbit-lead",
+            [
+                ("orbit.request", "Project Orbit requests 24 hours of shared design capacity during 21-25 September 2026."),
+                ("orbit.priority-wording", "The project sponsor calls this launch P0 because it is customer-visible."),
+                ("orbit.flexibility", "Eight of the requested hours can move to 18 September if final assets are approved by 17 September."),
+            ],
+        ),
+        (
+            "src.project-lantern-brief", "role.lantern-risk-owner",
+            [
+                ("lantern.request", "Project Lantern requests 20 hours of the same shared design capacity during 21-25 September 2026."),
+                ("lantern.deadline", "The regulatory submission is due on 25 September 2026."),
+            ],
+        ),
+        (
+            "src.shared-design-capacity", "role.design-resource-owner",
+            [
+                ("capacity.window", "The shared design team has 36 allocatable hours during 21-25 September 2026."),
+                ("capacity.shortfall", "Orbit and Lantern request 44 hours in that window, exceeding confirmed capacity by eight hours."),
+                ("capacity.early-slot", "An additional eight-hour block is available on 18 September."),
+            ],
+        ),
+        (
+            "src.portfolio-priority-policy", "role.portfolio-director",
+            [
+                ("policy.p0-definition", "P0 is reserved for a legal or regulatory deadline or a production outage."),
+                ("policy.customer-launch", "A customer-visible campaign is P1 by default; visibility alone does not make it P0."),
+                ("policy.decision-authority", "The portfolio director owns the final priority trade-off when demand exceeds capacity."),
+            ],
+        ),
+    ]
+    return [
+        {
+            "artifact_id": f"artifact.source.{source_id[4:]}",
+            "artifact_type": "SOURCE_MATERIAL",
+            "content": {
+                "source_id": source_id,
+                "provided_by_role_id": role_id,
+                "excerpts": [
+                    {"quote_span": span, "text": text} for span, text in excerpts
+                ],
+            },
+            "evidence_refs": [],
+        }
+        for source_id, role_id, excerpts in definitions
+    ]
+
+
+def human_artifact(identifier, *, answers=None, confirmations=True):
+    role_ids = (
+        "role.orbit-lead", "role.lantern-risk-owner",
+        "role.design-resource-owner", "role.portfolio-director",
+    )
+    return {
+        "artifact_id": f"artifact.human.{identifier}",
+        "artifact_type": "HUMAN_INPUT",
+        "content": {
+            "role_confirmations": {role_id: confirmations for role_id in role_ids},
+            "answers": answers or {},
+        },
+        "evidence_refs": [],
+    }
+
+
+class OrchestratorTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.store = JsonRunStore(Path(self.temporary.name))
+        self.orchestrator = Orchestrator(
+            default_agents(), self.store, now=lambda: NOW
+        )
+
+    def start_inputs(self, risk_level="MEDIUM"):
+        issue = issue_artifact(risk_level)
+        artifacts = [issue, *source_artifacts(), human_artifact("roles")]
+        return build_initial_decision(issue["content"]), artifacts
+
+    def test_a01_to_a08_waits_for_explicit_reply(self):
+        decision, artifacts = self.start_inputs()
+        result = self.orchestrator.start(decision, artifacts, plan=[f"A{i:02d}" for i in range(1, 9)], run_id="run.test.wait")
+        self.assertEqual(result["run_record"]["status"], "WAITING_FOR_INPUT")
+        request = next(item for item in result["decision"]["requests"] if item["request_id"] == "request.orbit.asset-approval")
+        self.assertEqual(request["status"], "OPEN")
+        self.assertIn("MISSING_EVIDENCE", result["decision"]["workflow"]["flags"])
+
+    def test_all_twelve_agents_emit_independent_artifacts(self):
+        decision, artifacts = self.start_inputs()
+        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}}))
+        result = self.orchestrator.start(decision, artifacts, run_id="run.test.all-agents")
+        output_types = {
+            artifact["artifact_type"]
+            for artifact in self.store.load_artifacts(result["run_record"]["run_id"])
+        }
+        self.assertTrue(
+            {
+                "CONTEXT_SUMMARY", "EVIDENCE_CANDIDATES", "ISSUE_GRAPH",
+                "STAKEHOLDER_MAP", "COGNITIVE_PROFILE", "ROUTING_PLAN",
+                "ROLE_PACKET", "CLARIFICATION", "CONFLICT_CANDIDATES",
+                "CLASSIFIED_CONFLICTS", "READINESS_ASSESSMENT", "GATE_RECOMMENDATION",
+            }.issubset(output_types)
+        )
+        self.assertEqual(
+            {call["agent_id"] for call in result["run_record"]["calls"]},
+            set(default_agents()),
+        )
+        routing = next(
+            artifact for artifact in self.store.load_artifacts(result["run_record"]["run_id"])
+            if artifact["artifact_type"] == "ROUTING_PLAN"
+        )
+        self.assertFalse(routing["content"]["broadcast"])
+        self.assertTrue(all(len(route["artifact_ids"]) == 1 for route in routing["content"]["routes"]))
+
+    def test_every_agent_returns_structured_missing_input_result(self):
+        for agent_id, agent in default_agents().items():
+            request = {
+                "document_type": "AGENT_REQUEST",
+                "protocol_version": "1.0.0",
+                "message_id": f"msg.missing.{agent_id.lower()}",
+                "run_id": "run.test.missing",
+                "call_id": f"call.test.{agent_id.lower()}",
+                "decision_ref": {
+                    "decision_id": "decision.test.missing",
+                    "schema_version": "1.0.0",
+                    "snapshot_id": "snapshot.test.missing",
+                },
+                "agent_id": agent_id,
+                "attempt": 1,
+                "created_at": "2026-09-15T05:00:00Z",
+                "input_artifacts": [
+                    {
+                        "artifact_id": f"artifact.view.{agent_id.lower()}",
+                        "artifact_type": "DECISION_VIEW",
+                        "content": {},
+                        "evidence_refs": [],
+                    }
+                ],
+            }
+            with self.subTest(agent_id=agent_id):
+                response = agent(request)
+                self.assertIn(response["status"], {"NEEDS_INPUT", "FAILED"})
+                self.assertEqual(validate_runtime_document(response), [])
+
+    def test_async_reply_retrieves_again_and_reaches_no_meeting_gate(self):
+        decision, artifacts = self.start_inputs()
+        first = self.orchestrator.start(decision, artifacts, plan=[f"A{i:02d}" for i in range(1, 9)], run_id="run.test.async")
+        answer = human_artifact(
+            "asset-approved",
+            answers={"request.orbit.asset-approval": {"response": "Final assets were approved by 17 September.", "evidence_refs": []}},
+        )
+        result = self.orchestrator.resume(
+            first["run_record"]["run_id"], [answer],
+            plan=["A08", "A02", "A09", "A10", "A11", "A12"],
+        )
+        self.assertEqual(result["run_record"]["status"], "AWAITING_HUMAN")
+        self.assertEqual(result["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
+        self.assertTrue(any(call["agent_id"] == "A02" and call["call_id"].endswith("a02") for call in result["run_record"]["calls"][8:]))
+        resource = next(item for item in result["decision"]["conflicts"] if item["type"] == "RESOURCE")
+        self.assertEqual(resource["status"], "RESOLVED")
+
+    def test_unresolved_resource_conflict_triggers_second_clarification_loop(self):
+        decision, artifacts = self.start_inputs()
+        first = self.orchestrator.start(decision, artifacts, plan=[f"A{i:02d}" for i in range(1, 9)], run_id="run.test.conflict")
+        not_approved = human_artifact(
+            "asset-not-approved",
+            answers={"request.orbit.asset-approval": {"response": "Final assets were not approved by 17 September.", "evidence_refs": []}},
+        )
+        second = self.orchestrator.resume(first["run_record"]["run_id"], [not_approved], plan=["A08", "A02", "A09", "A10", "A08"])
+        self.assertEqual(second["run_record"]["status"], "WAITING_FOR_INPUT")
+        self.assertTrue(any(item["request_id"] == "request.conflict.allocation" and item["status"] == "OPEN" for item in second["decision"]["requests"]))
+        allocation = human_artifact(
+            "allocation",
+            answers={"request.conflict.allocation": {"response": "Protect Lantern and move eight Orbit hours to the next available window.", "evidence_refs": []}},
+        )
+        final = self.orchestrator.resume(second["run_record"]["run_id"], [allocation], plan=["A08", "A09", "A10", "A11", "A12"])
+        self.assertEqual(final["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
+
+    def test_high_risk_never_reaches_automatic_no_meeting(self):
+        decision, artifacts = self.start_inputs("HIGH")
+        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}}))
+        result = self.orchestrator.start(decision, artifacts, run_id="run.test.high-risk")
+        self.assertEqual(result["decision"]["meeting_gate"]["recommendation"], "HUMAN_REVIEW")
+        self.assertIn("HIGH_RISK", result["decision"]["workflow"]["flags"])
+
+    def test_human_confirmation_is_required_for_completion(self):
+        decision, artifacts = self.start_inputs()
+        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}}))
+        awaiting = self.orchestrator.start(decision, artifacts, run_id="run.test.human")
+        completed = self.orchestrator.human_action(
+            awaiting["run_record"]["run_id"], "role.portfolio-director", "CONFIRM", "I confirm the recommendation."
+        )
+        self.assertEqual(completed["decision"]["workflow"]["status"], "CONFIRMED")
+        self.assertEqual(completed["run_record"]["status"], "COMPLETED")
+
+    def test_human_correction_starts_clean_successor_run(self):
+        decision, artifacts = self.start_inputs()
+        first = self.orchestrator.start(decision, artifacts, plan=["A01"], run_id="run.test.original")
+        correction = human_artifact("correction", confirmations=False)
+        successor = self.orchestrator.recompute(first["run_record"]["run_id"], [correction], plan=["A01", "A02", "A03", "A04"])
+        self.assertEqual(successor["run_record"]["supersedes_run_id"], "run.test.original")
+        self.assertNotEqual(successor["run_record"]["run_id"], "run.test.original")
+        self.assertIn("REQUIRED_ROLE_UNCERTAIN", successor["decision"]["workflow"]["flags"])
+
+    def test_timeout_retries_then_fails_closed(self):
+        class SlowAgent:
+            mode = "DETERMINISTIC"
+            input_types = ()
+            decision_sections = ()
+
+            def __call__(self, request):
+                time.sleep(0.03)
+                return {}
+
+        decision, artifacts = self.start_inputs()
+        orchestrator = Orchestrator(
+            {"A01": SlowAgent()}, self.store,
+            config=OrchestratorConfig(max_attempts=2, timeout_seconds=0.001),
+            now=lambda: NOW,
+        )
+        result = orchestrator.start(decision, artifacts, plan=["A01"], run_id="run.test.timeout")
+        self.assertEqual(result["run_record"]["status"], "FAILED")
+        self.assertEqual(result["decision"]["errors"][0]["code"], "agent.retry-exhausted")
+        self.assertEqual(len(result["run_record"]["calls"]), 2)
+
+    def test_invalid_agent_output_retries_then_fails_closed(self):
+        class InvalidAgent:
+            mode = "DETERMINISTIC"
+            input_types = ()
+            decision_sections = ()
+
+            def __call__(self, request):
+                return {"unexpected": True}
+
+        decision, artifacts = self.start_inputs()
+        orchestrator = Orchestrator(
+            {"A01": InvalidAgent()}, self.store,
+            config=OrchestratorConfig(max_attempts=2), now=lambda: NOW,
+        )
+        result = orchestrator.start(decision, artifacts, plan=["A01"], run_id="run.test.invalid")
+        self.assertEqual(result["run_record"]["status"], "FAILED")
+        self.assertEqual(result["decision"]["meeting_gate"]["recommendation"], "HUMAN_REVIEW")
+
+    def test_clarification_round_limit_fails_closed(self):
+        decision, artifacts = self.start_inputs()
+        orchestrator = Orchestrator(
+            default_agents(), self.store,
+            config=OrchestratorConfig(max_clarification_rounds=1), now=lambda: NOW,
+        )
+        waiting = orchestrator.start(
+            decision, artifacts, plan=[f"A{i:02d}" for i in range(1, 9)],
+            run_id="run.test.clarification-limit",
+        )
+        answer = human_artifact(
+            "late-answer",
+            answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}},
+        )
+        failed = orchestrator.resume(waiting["run_record"]["run_id"], [answer], plan=["A08"])
+        self.assertEqual(failed["run_record"]["status"], "FAILED")
+        self.assertEqual(failed["decision"]["errors"][0]["code"], "clarification.retry-exhausted")
+
+    def test_uncertain_required_roles_force_human_review(self):
+        issue = issue_artifact()
+        artifacts = [issue, *source_artifacts(), human_artifact("uncertain", confirmations=False)]
+        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}}, confirmations=False))
+        result = self.orchestrator.start(
+            build_initial_decision(issue["content"]), artifacts,
+            run_id="run.test.uncertain",
+        )
+        self.assertEqual(result["decision"]["meeting_gate"]["recommendation"], "HUMAN_REVIEW")
+        self.assertIn("REQUIRED_ROLE_UNCERTAIN", result["decision"]["workflow"]["flags"])
+
+    def test_human_override_is_recorded(self):
+        decision, artifacts = self.start_inputs()
+        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}}))
+        awaiting = self.orchestrator.start(decision, artifacts, run_id="run.test.override")
+        completed = self.orchestrator.human_action(
+            awaiting["run_record"]["run_id"], "role.portfolio-director",
+            "OVERRIDE", "Use a short decision meeting instead.", "MEETING",
+        )
+        self.assertEqual(completed["decision"]["workflow"]["status"], "OVERRIDDEN")
+        self.assertIn("HUMAN_OVERRIDE", completed["decision"]["workflow"]["flags"])
+
+    def test_store_rejects_path_traversal(self):
+        with self.assertRaises(StoreError):
+            self.store.load_run("../secrets")
+
+
+if __name__ == "__main__":
+    unittest.main()
