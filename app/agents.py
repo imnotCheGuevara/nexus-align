@@ -55,9 +55,9 @@ def _resource_numbers(statements: list[str]) -> dict[str, Any] | None:
     capacity: float | None = None
     movable_early: float | None = None
     early_capacity: float | None = None
-    movable_early_date: tuple[int, int] | None = None
-    early_capacity_date: tuple[int, int] | None = None
-    delivery_window: tuple[tuple[int, int], tuple[int, int]] | None = None
+    movable_early_date: tuple[int | None, int, int] | None = None
+    early_capacity_date: tuple[int | None, int, int] | None = None
+    delivery_window: tuple[tuple[int, int, int], tuple[int, int, int]] | None = None
     has_resource_signal = False
     for statement in statements:
         text = statement.lower()
@@ -91,9 +91,16 @@ def _resource_numbers(statements: list[str]) -> dict[str, Any] | None:
             )
             if matches:
                 movable_early = matches[0]
-            date_match = re.search(r"\bcan\s+move\s+to\s+(\d{1,2})\s+([a-z]+)", text)
+            date_match = re.search(
+                r"\bcan\s+move\s+to\s+(\d{1,2})\s+([a-z]+)(?:\s+(\d{4}))?",
+                text,
+            )
             if date_match and date_match.group(2) in MONTHS:
-                movable_early_date = (MONTHS[date_match.group(2)], int(date_match.group(1)))
+                movable_early_date = (
+                    int(date_match.group(3)) if date_match.group(3) else None,
+                    MONTHS[date_match.group(2)],
+                    int(date_match.group(1)),
+                )
         if early_capacity is None and "additional" in text and "available" in text:
             matches = _hour_values(
                 rf"\badditional\s+({_NUMBER_PATTERN})(?:[-\s]+hour)\s+(?:block|slot)\b",
@@ -101,19 +108,27 @@ def _resource_numbers(statements: list[str]) -> dict[str, Any] | None:
             )
             if matches:
                 early_capacity = matches[0]
-            date_match = re.search(r"\bavailable\s+on\s+(\d{1,2})\s+([a-z]+)", text)
+            date_match = re.search(
+                r"\bavailable\s+on\s+(\d{1,2})\s+([a-z]+)(?:\s+(\d{4}))?",
+                text,
+            )
             if date_match and date_match.group(2) in MONTHS:
-                early_capacity_date = (MONTHS[date_match.group(2)], int(date_match.group(1)))
+                early_capacity_date = (
+                    int(date_match.group(3)) if date_match.group(3) else None,
+                    MONTHS[date_match.group(2)],
+                    int(date_match.group(1)),
+                )
         if delivery_window is None:
             window_match = re.search(
-                r"\bduring\s+(\d{1,2})\s*[-–]\s*(\d{1,2})\s+([a-z]+)",
+                r"\bduring\s+(\d{1,2})\s*[-–]\s*(\d{1,2})\s+([a-z]+)\s+(\d{4})",
                 text,
             )
             if window_match and window_match.group(3) in MONTHS:
                 month = MONTHS[window_match.group(3)]
+                year = int(window_match.group(4))
                 delivery_window = (
-                    (month, int(window_match.group(1))),
-                    (month, int(window_match.group(2))),
+                    (year, month, int(window_match.group(1))),
+                    (year, month, int(window_match.group(2))),
                 )
     demand_values = demand_parts + aggregate_demands
     demand = (
@@ -124,8 +139,6 @@ def _resource_numbers(statements: list[str]) -> dict[str, Any] | None:
     if not has_resource_signal:
         return None
     if capacity is not None and demand is not None and demand <= capacity:
-        return None
-    if demand is None and capacity is None:
         return None
     return {
         "demand": demand,
@@ -143,13 +156,12 @@ def _valid_early_slot(resource_numbers: dict[str, Any]) -> bool:
     movable_date = resource_numbers["movable_early_date"]
     slot_date = resource_numbers["early_capacity_date"]
     delivery_window = resource_numbers["delivery_window"]
-    return bool(
-        movable_date
-        and slot_date
-        and delivery_window
-        and movable_date == slot_date
-        and slot_date < delivery_window[0]
-    )
+    if not movable_date or not slot_date or not delivery_window:
+        return False
+    context_year = delivery_window[0][0]
+    normalized_movable = (movable_date[0] or context_year, *movable_date[1:])
+    normalized_slot = (slot_date[0] or context_year, *slot_date[1:])
+    return normalized_movable == normalized_slot and normalized_slot < delivery_window[0]
 
 
 def _approval_deadline(statements: list[str]) -> tuple[int, int] | None:
@@ -180,7 +192,22 @@ def _feasible_allocation(answer: str, shortfall: float) -> bool:
     text = answer.lower().strip()
     if not text or re.search(r"\b(not|no|cannot|pending|unapproved)\b", text):
         return False
+    if "?" in text or re.search(
+        r"\b(could|might|maybe|consider|whether)\b|please\s+confirm|"
+        r"confirm\s+feasibility|before\s+deciding|if\s+feasible",
+        text,
+    ):
+        return False
     if not any(action in text for action in ("move", "reallocate", "shift", "defer")):
+        return False
+    decisive = bool(
+        re.match(r"\s*(protect|move|reallocate|shift|defer)\b", text)
+        or re.search(r"\b(will|shall|approved|confirmed|committed)\b", text)
+    )
+    if not decisive or not (
+        "window" in text
+        or re.search(r"\b\d{1,2}\s+(?:" + "|".join(MONTHS) + r")\b", text)
+    ):
         return False
     quantities = [float(value) for value in re.findall(r"\b(\d+(?:\.\d+)?)\s+hours?", text)]
     quantities.extend(

@@ -363,6 +363,33 @@ class OrchestratorTests(unittest.TestCase):
         self.assertIn("demand cannot be proven", resource["summary"])
         self.assertNotEqual(result["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
 
+    def test_unparsed_demand_and_capacity_stay_blocking(self):
+        decision, artifacts = self.start_inputs()
+        for artifact in artifacts:
+            for excerpt in artifact.get("content", {}).get("excerpts", []):
+                excerpt["text"] = excerpt["text"].replace("requests 24 hours", "needs 24 hours")
+                excerpt["text"] = excerpt["text"].replace("requests 20 hours", "needs 20 hours")
+                excerpt["text"] = excerpt["text"].replace("request 44 hours", "need 44 hours")
+                excerpt["text"] = excerpt["text"].replace("36 allocatable hours", "36 hours available")
+        artifacts.append(human_artifact(
+            "not-approved-unknown-resource-numbers",
+            answers={
+                "request.orbit.asset-approval": {
+                    "response": "Not approved.",
+                    "evidence_refs": [],
+                }
+            },
+        ))
+        result = self.orchestrator.start(
+            decision,
+            artifacts,
+            run_id="run.test.unknown-resource-numbers",
+        )
+        resource = next(item for item in result["decision"]["conflicts"] if item["type"] == "RESOURCE")
+        self.assertEqual(resource["status"], "OPEN")
+        self.assertIn("cannot be proven", resource["summary"])
+        self.assertNotEqual(result["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
+
     def test_early_slot_date_must_match_and_precede_delivery_window(self):
         for identifier, replacement in (("mismatch", "19 September"), ("late", "28 September")):
             with self.subTest(slot_date=replacement):
@@ -397,6 +424,63 @@ class OrchestratorTests(unittest.TestCase):
                     result["decision"]["meeting_gate"]["recommendation"],
                     "NO_MEETING",
                 )
+
+    def test_early_slot_year_must_match_delivery_context(self):
+        decision, artifacts = self.start_inputs()
+        for artifact in artifacts:
+            for excerpt in artifact.get("content", {}).get("excerpts", []):
+                if excerpt["quote_span"] == "orbit.flexibility":
+                    excerpt["text"] = excerpt["text"].replace("18 September", "18 September 2026")
+                elif excerpt["quote_span"] == "capacity.early-slot":
+                    excerpt["text"] = excerpt["text"].replace("18 September", "18 September 2027")
+        artifacts.append(human_artifact(
+            "approved-cross-year",
+            answers={
+                "request.orbit.asset-approval": {
+                    "response": "Approved on 16 September.",
+                    "evidence_refs": [],
+                }
+            },
+        ))
+        result = self.orchestrator.start(decision, artifacts, run_id="run.test.cross-year-slot")
+        resource = next(item for item in result["decision"]["conflicts"] if item["type"] == "RESOURCE")
+        self.assertEqual(resource["status"], "OPEN")
+        self.assertNotEqual(result["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
+
+    def test_tentative_allocation_question_stays_blocking(self):
+        decision, artifacts = self.start_inputs()
+        artifacts.append(human_artifact(
+            "not-approved-before-tentative-allocation",
+            answers={
+                "request.orbit.asset-approval": {
+                    "response": "Not approved.",
+                    "evidence_refs": [],
+                }
+            },
+        ))
+        first = self.orchestrator.start(
+            decision,
+            artifacts,
+            plan=[f"A{i:02d}" for i in range(1, 11)] + ["A08"],
+            run_id="run.test.tentative-allocation",
+        )
+        tentative = human_artifact(
+            "tentative-allocation",
+            answers={
+                "request.conflict.allocation": {
+                    "response": "Could we move eight hours? Please confirm feasibility before deciding.",
+                    "evidence_refs": [],
+                }
+            },
+        )
+        result = self.orchestrator.resume(
+            first["run_record"]["run_id"],
+            [tentative],
+            plan=["A08", "A09", "A10", "A11", "A12"],
+        )
+        resource = next(item for item in result["decision"]["conflicts"] if item["type"] == "RESOURCE")
+        self.assertEqual(resource["status"], "OPEN")
+        self.assertNotEqual(result["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
 
     def test_high_risk_never_reaches_automatic_no_meeting(self):
         decision, artifacts = self.start_inputs("HIGH")
