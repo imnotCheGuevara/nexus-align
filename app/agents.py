@@ -17,38 +17,98 @@ NUMBER_WORDS = {
     "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
     "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
     "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18,
-    "nineteen": 19, "twenty": 20,
+    "nineteen": 19, "twenty": 20, "thirty": 30, "forty": 40,
+    "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80,
+    "ninety": 90,
 }
+_ONES_PATTERN = (
+    "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+    "thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen"
+)
+_TENS_PATTERN = "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety"
+_NUMBER_PATTERN = (
+    rf"\d+(?:\.\d+)?|(?:{_TENS_PATTERN})(?:[-\s]+(?:one|two|three|four|five|six|seven|eight|nine))?|"
+    rf"{_ONES_PATTERN}"
+)
 
 
 def _format_hours(hours: float) -> str:
     return str(int(hours)) if hours.is_integer() else str(hours)
 
 
-def _resource_numbers(statements: list[str]) -> tuple[float, float] | None:
-    """Derive requested and confirmed hours from submitted source statements."""
+def _parse_number(value: str) -> float:
+    if re.fullmatch(r"\d+(?:\.\d+)?", value):
+        return float(value)
+    parts = re.split(r"[-\s]+", value)
+    return float(sum(NUMBER_WORDS[part] for part in parts))
+
+
+def _hour_values(pattern: str, text: str) -> list[float]:
+    return [_parse_number(value) for value in re.findall(pattern, text)]
+
+
+def _resource_numbers(statements: list[str]) -> dict[str, float | None] | None:
+    """Derive resource quantities from submitted source statements."""
 
     demand_parts: list[float] = []
     aggregate_demands: list[float] = []
     capacity: float | None = None
+    movable_early: float | None = None
+    early_capacity: float | None = None
+    has_resource_signal = False
     for statement in statements:
         text = statement.lower()
-        request_matches = [float(value) for value in re.findall(
-            r"\brequest(?:s|ed)?\s+(\d+(?:\.\d+)?)\s+hours?", text
-        )]
+        if "capacity" in text or "hours" in text or "hour" in text:
+            has_resource_signal = True
+        request_matches = _hour_values(
+            rf"\brequest(?:s|ed)?\s+({_NUMBER_PATTERN})(?:[-\s]+hours?)",
+            text,
+        )
         if request_matches:
             if " and " in text[:text.find("request") + 1] or "total" in text:
                 aggregate_demands.extend(request_matches)
             else:
                 demand_parts.extend(request_matches)
-        if capacity is None and ("allocatable" in text or "confirmed capacity" in text):
-            match = re.search(r"\b(\d+(?:\.\d+)?)\s+(?:allocatable\s+)?hours?", text)
-            if match:
-                capacity = float(match.group(1))
+        if capacity is None and "allocatable" in text:
+            matches = _hour_values(
+                rf"\b({_NUMBER_PATTERN})(?:[-\s]+allocatable\s+hours?)",
+                text,
+            )
+            if not matches:
+                matches = _hour_values(
+                    rf"\bhas\s+({_NUMBER_PATTERN})(?:[-\s]+hours?)\b[^.]*\ballocatable\b",
+                    text,
+                )
+            if matches:
+                capacity = matches[0]
+        if movable_early is None and "can move" in text:
+            matches = _hour_values(
+                rf"\b({_NUMBER_PATTERN})\s+of\s+the\s+requested\s+hours\s+can\s+move\b",
+                text,
+            )
+            if matches:
+                movable_early = matches[0]
+        if early_capacity is None and "additional" in text and "available" in text:
+            matches = _hour_values(
+                rf"\badditional\s+({_NUMBER_PATTERN})(?:[-\s]+hour)\s+(?:block|slot)\b",
+                text,
+            )
+            if matches:
+                early_capacity = matches[0]
     demand = sum(demand_parts) if len(demand_parts) >= 2 else max(demand_parts + aggregate_demands, default=0)
-    if capacity is None or demand <= capacity:
+    if not has_resource_signal:
         return None
-    return demand, capacity
+    if capacity is not None and demand <= capacity:
+        return None
+    if demand <= 0 and capacity is None:
+        return None
+    return {
+        "demand": demand or None,
+        "capacity": capacity,
+        "shortfall": demand - capacity if capacity is not None and demand > capacity else None,
+        "movable_early": movable_early,
+        "early_capacity": early_capacity,
+    }
 
 
 def _approval_deadline(statements: list[str]) -> tuple[int, int] | None:
@@ -491,21 +551,39 @@ class ConflictDetectionAgent(BaseAgent):
         allocation_answer = next((item.get("response", "") for item in view.get("requests", []) if item["request_id"] == "request.conflict.allocation" and item["status"] == "ANSWERED"), "")
         resource_numbers = _resource_numbers([item["statement"] for item in evidence])
         if resource_numbers:
-            demand, capacity = resource_numbers
-            shortfall = demand - capacity
-            shortfall_text = _format_hours(shortfall)
+            demand = resource_numbers["demand"]
+            capacity = resource_numbers["capacity"]
+            shortfall = resource_numbers["shortfall"]
+            shortfall_text = _format_hours(shortfall) if shortfall is not None else "unknown"
+            if demand is not None and capacity is not None:
+                summary = (
+                    f"Confirmed demand ({_format_hours(demand)} hours) exceeds shared "
+                    f"design capacity ({_format_hours(capacity)} hours) by {shortfall_text} hours."
+                )
+            elif demand is not None:
+                summary = (
+                    f"Confirmed demand ({_format_hours(demand)} hours) cannot be proven "
+                    "within shared design capacity because the capacity statement was not parsed."
+                )
+            else:
+                summary = "Shared design capacity cannot be proven from the submitted source statements."
             conflict = {
                 "conflict_id": "conflict.shared-capacity",
                 "type": "RESOURCE",
-                "summary": (
-                    f"Confirmed demand ({_format_hours(demand)} hours) exceeds shared "
-                    f"design capacity ({_format_hours(capacity)} hours) by {shortfall_text} hours."
-                ),
+                "summary": summary,
                 "role_ids": [role for role in ("role.orbit-lead", "role.lantern-risk-owner", "role.design-resource-owner", "role.portfolio-director") if role in role_ids],
                 "blocking": True,
                 "status": "OPEN",
             }
-            if _timely_asset_approval(asset_answer, _approval_deadline([item["statement"] for item in evidence])):
+            early_cover = min(
+                resource_numbers["movable_early"] or 0,
+                resource_numbers["early_capacity"] or 0,
+            )
+            if (
+                shortfall is not None
+                and _timely_asset_approval(asset_answer, _approval_deadline([item["statement"] for item in evidence]))
+                and early_cover >= shortfall
+            ):
                 conflict.update(
                     status="RESOLVED",
                     resolution=(
@@ -513,7 +591,7 @@ class ConflictDetectionAgent(BaseAgent):
                         "timely explicit asset approval."
                     ),
                 )
-            elif _feasible_allocation(allocation_answer, shortfall):
+            elif shortfall is not None and _feasible_allocation(allocation_answer, shortfall):
                 conflict.update(status="RESOLVED", resolution=allocation_answer)
             conflicts.append(conflict)
         output = self.artifact(request, "CONFLICT_CANDIDATES", {"conflicts": conflicts})

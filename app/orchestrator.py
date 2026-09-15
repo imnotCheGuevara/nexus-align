@@ -305,10 +305,42 @@ class Orchestrator:
                         record, decision, error["code"], error["message"], error["retryable"]
                     )
             assert response is not None
+            previous_decision = decision
             try:
                 decision = self._apply_response(
                     decision, response, agent_id, validate=agent_id not in {"A11", "A12"}
                 )
+                for artifact in response["output_artifacts"]:
+                    artifacts = self._save_new_artifacts(record["run_id"], artifacts, [artifact])
+                if response["status"] == "NEEDS_INPUT":
+                    decision["workflow"]["status"] = "WAITING_FOR_INPUT"
+                    decision["workflow"]["flags"] = sorted(_derived_flags(decision))
+                    self._refresh_review_reasons(decision)
+                    self._assert_decision(decision)
+                    self._save_snapshot(record, decision)
+                    record["status"] = "WAITING_FOR_INPUT"
+                    self._save_record(record)
+                    return {"run_record": record, "decision": decision}
+                if agent_id == "A11" and "LOW_CONFIDENCE" in decision["workflow"]["flags"]:
+                    decision["meeting_gate"] = self._human_review_gate("Low readiness confidence requires human review.")
+                    self._transition(decision, "HUMAN_REVIEW", "SYSTEM", "Low confidence safety route")
+                    self._set_pending_human(decision)
+                    self._assert_decision(decision)
+                    self._save_snapshot(record, decision)
+                    record["status"] = "AWAITING_HUMAN"
+                    self._save_record(record)
+                    return {"run_record": record, "decision": decision}
+                if agent_id == "A12":
+                    self._transition(decision, "HUMAN_REVIEW", "SYSTEM", "Gate requires human review")
+                    self._set_pending_human(decision)
+                    self._assert_decision(decision)
+                    self._save_snapshot(record, decision)
+                    record["status"] = "AWAITING_HUMAN"
+                    self._save_record(record)
+                    return {"run_record": record, "decision": decision}
+                if agent_id == "A11":
+                    self._assert_decision(decision)
+                self._save_snapshot(record, decision)
             except (KeyError, TypeError, ValueError, OrchestrationError) as error:
                 LOGGER.warning(
                     "agent_invalid_decision_update agent_id=%s call_id=%s error=%s",
@@ -318,42 +350,11 @@ class Orchestrator:
                 )
                 return self._terminal_failure(
                     record,
-                    decision,
+                    previous_decision,
                     "agent.invalid-decision-update",
                     "Agent output could not be applied to a valid Decision Object.",
                     False,
                 )
-            for artifact in response["output_artifacts"]:
-                artifacts = self._save_new_artifacts(record["run_id"], artifacts, [artifact])
-            if response["status"] == "NEEDS_INPUT":
-                decision["workflow"]["status"] = "WAITING_FOR_INPUT"
-                decision["workflow"]["flags"] = sorted(_derived_flags(decision))
-                self._refresh_review_reasons(decision)
-                self._assert_decision(decision)
-                self._save_snapshot(record, decision)
-                record["status"] = "WAITING_FOR_INPUT"
-                self._save_record(record)
-                return {"run_record": record, "decision": decision}
-            if agent_id == "A11" and "LOW_CONFIDENCE" in decision["workflow"]["flags"]:
-                decision["meeting_gate"] = self._human_review_gate("Low readiness confidence requires human review.")
-                self._transition(decision, "HUMAN_REVIEW", "SYSTEM", "Low confidence safety route")
-                self._set_pending_human(decision)
-                self._assert_decision(decision)
-                self._save_snapshot(record, decision)
-                record["status"] = "AWAITING_HUMAN"
-                self._save_record(record)
-                return {"run_record": record, "decision": decision}
-            if agent_id == "A12":
-                self._transition(decision, "HUMAN_REVIEW", "SYSTEM", "Gate requires human review")
-                self._set_pending_human(decision)
-                self._assert_decision(decision)
-                self._save_snapshot(record, decision)
-                record["status"] = "AWAITING_HUMAN"
-                self._save_record(record)
-                return {"run_record": record, "decision": decision}
-            if agent_id == "A11":
-                self._assert_decision(decision)
-            self._save_snapshot(record, decision)
         record["status"] = "ACTIVE"
         self._save_record(record)
         return {"run_record": record, "decision": decision}
