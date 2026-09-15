@@ -1,0 +1,31 @@
+{
+  "document_type": "RUN_RECORD",
+  "protocol_version": "1.0.0",
+  "run_id": "run.demo.001",
+  "decision_id": "decision.shared-design-capacity",
+  "status": "ACTIVE",
+  "started_at": "2026-09-15T00:00:00Z",
+  "completed_at": null,
+  "calls": [
+    {
+      "call_id": "call.a02.001",
+      "agent_id": "A02",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.a02.request.001",
+      "response_message_id": "msg.a02.response.001",
+      "started_at": "2026-09-15T00:00:01Z",
+      "completed_at": "2026-09-15T00:00:02Z",
+      "duration_ms": 1000,
+      "input_artifact_ids": ["artifact.source.capacity.001"],
+      "output_artifact_ids": ["artifact.evidence.capacity.001"],
+      "error": null
+    }
+  ],
+  "decision_snapshot_ids": [
+    "snapshot.intake.001",
+    "snapshot.evidence.001"
+  ]
+}

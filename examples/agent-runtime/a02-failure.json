@@ -1,0 +1,26 @@
+{
+  "document_type": "AGENT_RESPONSE",
+  "protocol_version": "1.0.0",
+  "message_id": "msg.a02.response.002",
+  "parent_message_id": "msg.a02.request.001",
+  "run_id": "run.demo.001",
+  "call_id": "call.a02.001",
+  "decision_ref": {
+    "decision_id": "decision.shared-design-capacity",
+    "schema_version": "1.0.0",
+    "snapshot_id": "snapshot.intake.001"
+  },
+  "agent_id": "A02",
+  "attempt": 1,
+  "created_at": "2026-09-15T00:00:06Z",
+  "status": "FAILED",
+  "candidate_updates": [],
+  "output_artifacts": [],
+  "evidence_refs": [],
+  "error": {
+    "code": "evidence.source-unavailable",
+    "category": "DEPENDENCY_FAILURE",
+    "message": "The requested source material was unavailable.",
+    "retryable": true
+  }
+}

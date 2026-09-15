@@ -1,0 +1,58 @@
+{
+  "document_type": "AGENT_RESPONSE",
+  "protocol_version": "1.0.0",
+  "message_id": "msg.a02.response.001",
+  "parent_message_id": "msg.a02.request.001",
+  "run_id": "run.demo.001",
+  "call_id": "call.a02.001",
+  "decision_ref": {
+    "decision_id": "decision.shared-design-capacity",
+    "schema_version": "1.0.0",
+    "snapshot_id": "snapshot.intake.001"
+  },
+  "agent_id": "A02",
+  "attempt": 1,
+  "created_at": "2026-09-15T00:00:02Z",
+  "status": "SUCCEEDED",
+  "candidate_updates": [
+    {
+      "section": "evidence_items",
+      "operation": "APPEND",
+      "value": {
+        "evidence_id": "evidence.capacity.001",
+        "classification": "VERIFIED_FACT",
+        "statement": "The shared design team has 36 hours available.",
+        "source_refs": ["src.design-capacity-plan#capacity.available-hours"]
+      },
+      "reason": "The source directly states available capacity.",
+      "evidence_refs": [
+        {
+          "source_id": "src.design-capacity-plan",
+          "quote_span": "capacity.available-hours"
+        }
+      ]
+    }
+  ],
+  "output_artifacts": [
+    {
+      "artifact_id": "artifact.evidence.capacity.001",
+      "artifact_type": "EVIDENCE_CANDIDATES",
+      "content": {
+        "count": 1
+      },
+      "evidence_refs": [
+        {
+          "source_id": "src.design-capacity-plan",
+          "quote_span": "capacity.available-hours"
+        }
+      ]
+    }
+  ],
+  "evidence_refs": [
+    {
+      "source_id": "src.design-capacity-plan",
+      "quote_span": "capacity.available-hours"
+    }
+  ],
+  "error": null
+}
