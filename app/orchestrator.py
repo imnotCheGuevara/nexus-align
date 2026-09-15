@@ -305,9 +305,24 @@ class Orchestrator:
                         record, decision, error["code"], error["message"], error["retryable"]
                     )
             assert response is not None
-            decision = self._apply_response(
-                decision, response, agent_id, validate=agent_id not in {"A11", "A12"}
-            )
+            try:
+                decision = self._apply_response(
+                    decision, response, agent_id, validate=agent_id not in {"A11", "A12"}
+                )
+            except (KeyError, TypeError, ValueError, OrchestrationError) as error:
+                LOGGER.warning(
+                    "agent_invalid_decision_update agent_id=%s call_id=%s error=%s",
+                    agent_id,
+                    call_id,
+                    error,
+                )
+                return self._terminal_failure(
+                    record,
+                    decision,
+                    "agent.invalid-decision-update",
+                    "Agent output could not be applied to a valid Decision Object.",
+                    False,
+                )
             for artifact in response["output_artifacts"]:
                 artifacts = self._save_new_artifacts(record["run_id"], artifacts, [artifact])
             if response["status"] == "NEEDS_INPUT":

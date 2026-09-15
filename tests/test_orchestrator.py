@@ -130,7 +130,7 @@ class OrchestratorTests(unittest.TestCase):
 
     def test_all_twelve_agents_emit_independent_artifacts(self):
         decision, artifacts = self.start_inputs()
-        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}}))
+        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved by 17 September.", "evidence_refs": []}}))
         result = self.orchestrator.start(decision, artifacts, run_id="run.test.all-agents")
         output_types = {
             artifact["artifact_type"]
@@ -219,16 +219,70 @@ class OrchestratorTests(unittest.TestCase):
         final = self.orchestrator.resume(second["run_record"]["run_id"], [allocation], plan=["A08", "A09", "A10", "A11", "A12"])
         self.assertEqual(final["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
 
+    def test_unproven_allocation_does_not_resolve_resource_conflict(self):
+        decision, artifacts = self.start_inputs()
+        first = self.orchestrator.start(decision, artifacts, plan=[f"A{i:02d}" for i in range(1, 9)], run_id="run.test.unproven-allocation")
+        not_approved = human_artifact(
+            "asset-not-approved",
+            answers={"request.orbit.asset-approval": {"response": "Not approved.", "evidence_refs": []}},
+        )
+        second = self.orchestrator.resume(first["run_record"]["run_id"], [not_approved], plan=["A08", "A02", "A09", "A10", "A08"])
+        unproven = human_artifact(
+            "unproven-allocation",
+            answers={"request.conflict.allocation": {"response": "We have not approved an allocation yet.", "evidence_refs": []}},
+        )
+        final = self.orchestrator.resume(second["run_record"]["run_id"], [unproven], plan=["A08", "A09", "A10", "A11", "A12"])
+        resource = next(item for item in final["decision"]["conflicts"] if item["type"] == "RESOURCE")
+        self.assertEqual(resource["status"], "OPEN")
+        self.assertNotEqual(final["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
+
+    def test_unapproved_or_late_assets_keep_resource_conflict_blocking(self):
+        for identifier, response in (
+            ("not-approved", "Not yet approved."),
+            ("late-approved", "Approved on 20 September, after the deadline."),
+        ):
+            with self.subTest(response=response):
+                decision, artifacts = self.start_inputs()
+                artifacts.append(human_artifact(
+                    identifier,
+                    answers={"request.orbit.asset-approval": {"response": response, "evidence_refs": []}},
+                ))
+                result = self.orchestrator.start(decision, artifacts, run_id=f"run.test.{identifier}")
+                resource = next(item for item in result["decision"]["conflicts"] if item["type"] == "RESOURCE")
+                self.assertNotEqual(resource["status"], "RESOLVED")
+                self.assertNotEqual(result["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
+
+    def test_resource_conflict_uses_changed_source_numbers(self):
+        decision, artifacts = self.start_inputs()
+        changed = next(
+            artifact for artifact in artifacts
+            if artifact.get("content", {}).get("source_id") == "src.shared-design-capacity"
+        )
+        for excerpt in changed["content"]["excerpts"]:
+            excerpt["text"] = excerpt["text"].replace("36 allocatable hours", "30 allocatable hours")
+            excerpt["text"] = excerpt["text"].replace("eight hours", "fourteen hours")
+        artifacts.append(human_artifact(
+            "not-approved",
+            answers={"request.orbit.asset-approval": {"response": "Not approved.", "evidence_refs": []}},
+        ))
+        result = self.orchestrator.start(decision, artifacts, run_id="run.test.changed-capacity")
+        resource = next(item for item in result["decision"]["conflicts"] if item["type"] == "RESOURCE")
+        self.assertEqual(resource["status"], "OPEN")
+        self.assertIn("44 hours", resource["summary"])
+        self.assertIn("30 hours", resource["summary"])
+        self.assertIn("14 hours", resource["summary"])
+        self.assertNotEqual(result["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
+
     def test_high_risk_never_reaches_automatic_no_meeting(self):
         decision, artifacts = self.start_inputs("HIGH")
-        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}}))
+        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved by 17 September.", "evidence_refs": []}}))
         result = self.orchestrator.start(decision, artifacts, run_id="run.test.high-risk")
         self.assertEqual(result["decision"]["meeting_gate"]["recommendation"], "HUMAN_REVIEW")
         self.assertIn("HIGH_RISK", result["decision"]["workflow"]["flags"])
 
     def test_human_confirmation_is_required_for_completion(self):
         decision, artifacts = self.start_inputs()
-        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}}))
+        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved by 17 September.", "evidence_refs": []}}))
         awaiting = self.orchestrator.start(decision, artifacts, run_id="run.test.human")
         completed = self.orchestrator.human_action(
             awaiting["run_record"]["run_id"], "role.portfolio-director", "CONFIRM", "I confirm the recommendation."
@@ -284,6 +338,42 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(result["run_record"]["status"], "FAILED")
         self.assertEqual(result["decision"]["meeting_gate"]["recommendation"], "HUMAN_REVIEW")
 
+    def test_invalid_candidate_update_fails_closed_and_preserves_snapshot(self):
+        class InvalidCandidateAgent:
+            mode = "DETERMINISTIC"
+            input_types = ()
+            decision_sections = ()
+
+            def __call__(self, request):
+                return {
+                    "document_type": "AGENT_RESPONSE",
+                    "protocol_version": "1.0.0",
+                    "message_id": f"msg.{request['call_id']}.response",
+                    "parent_message_id": request["message_id"],
+                    "run_id": request["run_id"],
+                    "call_id": request["call_id"],
+                    "decision_ref": deepcopy(request["decision_ref"]),
+                    "agent_id": "A01",
+                    "attempt": request["attempt"],
+                    "created_at": request["created_at"],
+                    "status": "SUCCEEDED",
+                    "candidate_updates": [{
+                        "section": "issue", "operation": "REPLACE", "value": {},
+                        "reason": "Invalid but protocol-shaped update.", "evidence_refs": [],
+                    }],
+                    "output_artifacts": [],
+                    "evidence_refs": [],
+                    "error": None,
+                }
+
+        decision, artifacts = self.start_inputs()
+        orchestrator = Orchestrator({"A01": InvalidCandidateAgent()}, self.store, now=lambda: NOW)
+        result = orchestrator.start(decision, artifacts, plan=["A01"], run_id="run.test.invalid-candidate")
+        self.assertEqual(result["run_record"]["status"], "FAILED")
+        self.assertEqual(result["decision"]["errors"][0]["code"], "agent.invalid-decision-update")
+        self.assertEqual(result["decision"]["meeting_gate"]["recommendation"], "HUMAN_REVIEW")
+        self.assertEqual(len(result["run_record"]["decision_snapshot_ids"]), 2)
+
     def test_clarification_round_limit_fails_closed(self):
         decision, artifacts = self.start_inputs()
         orchestrator = Orchestrator(
@@ -296,7 +386,7 @@ class OrchestratorTests(unittest.TestCase):
         )
         answer = human_artifact(
             "late-answer",
-            answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}},
+            answers={"request.orbit.asset-approval": {"response": "Approved by 17 September.", "evidence_refs": []}},
         )
         failed = orchestrator.resume(waiting["run_record"]["run_id"], [answer], plan=["A08"])
         self.assertEqual(failed["run_record"]["status"], "FAILED")
@@ -305,7 +395,7 @@ class OrchestratorTests(unittest.TestCase):
     def test_uncertain_required_roles_force_human_review(self):
         issue = issue_artifact()
         artifacts = [issue, *source_artifacts(), human_artifact("uncertain", confirmations=False)]
-        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}}, confirmations=False))
+        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved by 17 September.", "evidence_refs": []}}, confirmations=False))
         result = self.orchestrator.start(
             build_initial_decision(issue["content"]), artifacts,
             run_id="run.test.uncertain",
@@ -315,7 +405,7 @@ class OrchestratorTests(unittest.TestCase):
 
     def test_human_override_is_recorded(self):
         decision, artifacts = self.start_inputs()
-        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}}))
+        artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved by 17 September.", "evidence_refs": []}}))
         awaiting = self.orchestrator.start(decision, artifacts, run_id="run.test.override")
         completed = self.orchestrator.human_action(
             awaiting["run_record"]["run_id"], "role.portfolio-director",

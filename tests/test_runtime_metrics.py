@@ -26,7 +26,7 @@ class RuntimeMetricsTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             issue = issue_artifact()
             artifacts = [issue, *source_artifacts(), human_artifact("roles")]
-            artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}}))
+            artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved by 17 September.", "evidence_refs": []}}))
             from app.orchestrator import build_initial_decision
             result = Orchestrator(default_agents(), JsonRunStore(Path(directory))).start(
                 build_initial_decision(issue["content"]), artifacts,
@@ -42,7 +42,7 @@ class RuntimeMetricsTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             issue = issue_artifact("HIGH")
             artifacts = [issue, *source_artifacts(), human_artifact("roles")]
-            artifacts.append(human_artifact("approved-high-risk", answers={"request.orbit.asset-approval": {"response": "Approved.", "evidence_refs": []}}))
+            artifacts.append(human_artifact("approved-high-risk", answers={"request.orbit.asset-approval": {"response": "Approved by 17 September.", "evidence_refs": []}}))
             from app.orchestrator import build_initial_decision
             result = Orchestrator(default_agents(), JsonRunStore(Path(directory))).start(
                 build_initial_decision(issue["content"]), artifacts,

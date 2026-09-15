@@ -3,7 +3,91 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import re
 from typing import Any
+
+
+MONTHS = {
+    "january": 1, "february": 2, "march": 3, "april": 4,
+    "may": 5, "june": 6, "july": 7, "august": 8,
+    "september": 9, "october": 10, "november": 11, "december": 12,
+}
+NUMBER_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14,
+    "fifteen": 15, "sixteen": 16, "seventeen": 17, "eighteen": 18,
+    "nineteen": 19, "twenty": 20,
+}
+
+
+def _format_hours(hours: float) -> str:
+    return str(int(hours)) if hours.is_integer() else str(hours)
+
+
+def _resource_numbers(statements: list[str]) -> tuple[float, float] | None:
+    """Derive requested and confirmed hours from submitted source statements."""
+
+    demand_parts: list[float] = []
+    aggregate_demands: list[float] = []
+    capacity: float | None = None
+    for statement in statements:
+        text = statement.lower()
+        request_matches = [float(value) for value in re.findall(
+            r"\brequest(?:s|ed)?\s+(\d+(?:\.\d+)?)\s+hours?", text
+        )]
+        if request_matches:
+            if " and " in text[:text.find("request") + 1] or "total" in text:
+                aggregate_demands.extend(request_matches)
+            else:
+                demand_parts.extend(request_matches)
+        if capacity is None and ("allocatable" in text or "confirmed capacity" in text):
+            match = re.search(r"\b(\d+(?:\.\d+)?)\s+(?:allocatable\s+)?hours?", text)
+            if match:
+                capacity = float(match.group(1))
+    demand = sum(demand_parts) if len(demand_parts) >= 2 else max(demand_parts + aggregate_demands, default=0)
+    if capacity is None or demand <= capacity:
+        return None
+    return demand, capacity
+
+
+def _approval_deadline(statements: list[str]) -> tuple[int, int] | None:
+    for statement in statements:
+        match = re.search(
+            r"assets?\s+(?:are\s+)?approved\s+by\s+(\d{1,2})\s+([a-z]+)",
+            statement.lower(),
+        )
+        if match and match.group(2) in MONTHS:
+            return MONTHS[match.group(2)], int(match.group(1))
+    return None
+
+
+def _timely_asset_approval(answer: str, deadline: tuple[int, int] | None) -> bool:
+    text = answer.lower().strip()
+    if not deadline or not text or re.search(r"\b(not|no|pending|unapproved)\b[^.]{0,24}\bapproved\b|\bnot yet\b", text):
+        return False
+    if "approved" not in text:
+        return False
+    match = re.search(r"\b(?:approved\s+)?(?:on|by|before)\s+(\d{1,2})\s+([a-z]+)", text)
+    if not match or match.group(2) not in MONTHS:
+        return False
+    approved_on = (MONTHS[match.group(2)], int(match.group(1)))
+    return approved_on <= deadline
+
+
+def _feasible_allocation(answer: str, shortfall: float) -> bool:
+    text = answer.lower().strip()
+    if not text or re.search(r"\b(not|no|cannot|pending|unapproved)\b", text):
+        return False
+    if not any(action in text for action in ("move", "reallocate", "shift", "defer")):
+        return False
+    quantities = [float(value) for value in re.findall(r"\b(\d+(?:\.\d+)?)\s+hours?", text)]
+    quantities.extend(
+        float(value)
+        for word, value in NUMBER_WORDS.items()
+        if re.search(rf"\b{word}\b(?:\s+[a-z]+){{0,2}}\s+hours?", text)
+    )
+    return any(quantity >= shortfall for quantity in quantities)
 
 
 def _artifacts(request: dict[str, Any], artifact_type: str) -> list[dict[str, Any]]:
@@ -405,18 +489,31 @@ class ConflictDetectionAgent(BaseAgent):
             )
         asset_answer = next((item.get("response", "") for item in view.get("requests", []) if item["request_id"] == "request.orbit.asset-approval" and item["status"] == "ANSWERED"), "")
         allocation_answer = next((item.get("response", "") for item in view.get("requests", []) if item["request_id"] == "request.conflict.allocation" and item["status"] == "ANSWERED"), "")
-        if "44 hours" in statements and "36 allocatable hours" in statements:
+        resource_numbers = _resource_numbers([item["statement"] for item in evidence])
+        if resource_numbers:
+            demand, capacity = resource_numbers
+            shortfall = demand - capacity
+            shortfall_text = _format_hours(shortfall)
             conflict = {
                 "conflict_id": "conflict.shared-capacity",
                 "type": "RESOURCE",
-                "summary": "Confirmed demand exceeds shared design capacity by eight hours.",
+                "summary": (
+                    f"Confirmed demand ({_format_hours(demand)} hours) exceeds shared "
+                    f"design capacity ({_format_hours(capacity)} hours) by {shortfall_text} hours."
+                ),
                 "role_ids": [role for role in ("role.orbit-lead", "role.lantern-risk-owner", "role.design-resource-owner", "role.portfolio-director") if role in role_ids],
                 "blocking": True,
                 "status": "OPEN",
             }
-            if "approved" in asset_answer.lower() and "not approved" not in asset_answer.lower():
-                conflict.update(status="RESOLVED", resolution="Move eight Orbit hours to the confirmed early slot after explicit asset approval.")
-            elif allocation_answer:
+            if _timely_asset_approval(asset_answer, _approval_deadline([item["statement"] for item in evidence])):
+                conflict.update(
+                    status="RESOLVED",
+                    resolution=(
+                        f"Move {shortfall_text} Orbit hours to the confirmed early slot after "
+                        "timely explicit asset approval."
+                    ),
+                )
+            elif _feasible_allocation(allocation_answer, shortfall):
                 conflict.update(status="RESOLVED", resolution=allocation_answer)
             conflicts.append(conflict)
         output = self.artifact(request, "CONFLICT_CANDIDATES", {"conflicts": conflicts})
@@ -440,7 +537,7 @@ class ConflictClassificationAgent(BaseAgent):
                         "request_id": "request.conflict.allocation",
                         "to_role_id": "role.portfolio-director",
                         "type": "FEEDBACK",
-                        "question": "Which allocation should resolve the remaining eight-hour shortfall?",
+                        "question": "Which allocation should resolve the remaining resource shortfall?",
                         "status": "OPEN",
                         "evidence_refs": [],
                     }
