@@ -341,6 +341,63 @@ class OrchestratorTests(unittest.TestCase):
         self.assertIn("cannot be proven", resource["summary"])
         self.assertNotEqual(result["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
 
+    def test_unparsed_demand_stays_blocking(self):
+        decision, artifacts = self.start_inputs()
+        for artifact in artifacts:
+            for excerpt in artifact.get("content", {}).get("excerpts", []):
+                excerpt["text"] = excerpt["text"].replace("requests 24 hours", "needs 24 hours")
+                excerpt["text"] = excerpt["text"].replace("requests 20 hours", "needs 20 hours")
+                excerpt["text"] = excerpt["text"].replace("request 44 hours", "need 44 hours")
+        artifacts.append(human_artifact(
+            "not-approved-unparsed-demand",
+            answers={
+                "request.orbit.asset-approval": {
+                    "response": "Not approved.",
+                    "evidence_refs": [],
+                }
+            },
+        ))
+        result = self.orchestrator.start(decision, artifacts, run_id="run.test.unparsed-demand")
+        resource = next(item for item in result["decision"]["conflicts"] if item["type"] == "RESOURCE")
+        self.assertEqual(resource["status"], "OPEN")
+        self.assertIn("demand cannot be proven", resource["summary"])
+        self.assertNotEqual(result["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
+
+    def test_early_slot_date_must_match_and_precede_delivery_window(self):
+        for identifier, replacement in (("mismatch", "19 September"), ("late", "28 September")):
+            with self.subTest(slot_date=replacement):
+                decision, artifacts = self.start_inputs()
+                capacity = next(
+                    artifact for artifact in artifacts
+                    if artifact.get("content", {}).get("source_id") == "src.shared-design-capacity"
+                )
+                for excerpt in capacity["content"]["excerpts"]:
+                    if excerpt["quote_span"] == "capacity.early-slot":
+                        excerpt["text"] = excerpt["text"].replace("18 September", replacement)
+                artifacts.append(human_artifact(
+                    f"approved-{identifier}",
+                    answers={
+                        "request.orbit.asset-approval": {
+                            "response": "Final assets were approved by 17 September.",
+                            "evidence_refs": [],
+                        }
+                    },
+                ))
+                result = self.orchestrator.start(
+                    decision,
+                    artifacts,
+                    run_id=f"run.test.early-slot-{identifier}",
+                )
+                resource = next(
+                    item for item in result["decision"]["conflicts"]
+                    if item["type"] == "RESOURCE"
+                )
+                self.assertEqual(resource["status"], "OPEN")
+                self.assertNotEqual(
+                    result["decision"]["meeting_gate"]["recommendation"],
+                    "NO_MEETING",
+                )
+
     def test_high_risk_never_reaches_automatic_no_meeting(self):
         decision, artifacts = self.start_inputs("HIGH")
         artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved by 17 September.", "evidence_refs": []}}))

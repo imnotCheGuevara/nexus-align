@@ -47,7 +47,7 @@ def _hour_values(pattern: str, text: str) -> list[float]:
     return [_parse_number(value) for value in re.findall(pattern, text)]
 
 
-def _resource_numbers(statements: list[str]) -> dict[str, float | None] | None:
+def _resource_numbers(statements: list[str]) -> dict[str, Any] | None:
     """Derive resource quantities from submitted source statements."""
 
     demand_parts: list[float] = []
@@ -55,6 +55,9 @@ def _resource_numbers(statements: list[str]) -> dict[str, float | None] | None:
     capacity: float | None = None
     movable_early: float | None = None
     early_capacity: float | None = None
+    movable_early_date: tuple[int, int] | None = None
+    early_capacity_date: tuple[int, int] | None = None
+    delivery_window: tuple[tuple[int, int], tuple[int, int]] | None = None
     has_resource_signal = False
     for statement in statements:
         text = statement.lower()
@@ -88,6 +91,9 @@ def _resource_numbers(statements: list[str]) -> dict[str, float | None] | None:
             )
             if matches:
                 movable_early = matches[0]
+            date_match = re.search(r"\bcan\s+move\s+to\s+(\d{1,2})\s+([a-z]+)", text)
+            if date_match and date_match.group(2) in MONTHS:
+                movable_early_date = (MONTHS[date_match.group(2)], int(date_match.group(1)))
         if early_capacity is None and "additional" in text and "available" in text:
             matches = _hour_values(
                 rf"\badditional\s+({_NUMBER_PATTERN})(?:[-\s]+hour)\s+(?:block|slot)\b",
@@ -95,20 +101,55 @@ def _resource_numbers(statements: list[str]) -> dict[str, float | None] | None:
             )
             if matches:
                 early_capacity = matches[0]
-    demand = sum(demand_parts) if len(demand_parts) >= 2 else max(demand_parts + aggregate_demands, default=0)
+            date_match = re.search(r"\bavailable\s+on\s+(\d{1,2})\s+([a-z]+)", text)
+            if date_match and date_match.group(2) in MONTHS:
+                early_capacity_date = (MONTHS[date_match.group(2)], int(date_match.group(1)))
+        if delivery_window is None:
+            window_match = re.search(
+                r"\bduring\s+(\d{1,2})\s*[-–]\s*(\d{1,2})\s+([a-z]+)",
+                text,
+            )
+            if window_match and window_match.group(3) in MONTHS:
+                month = MONTHS[window_match.group(3)]
+                delivery_window = (
+                    (month, int(window_match.group(1))),
+                    (month, int(window_match.group(2))),
+                )
+    demand_values = demand_parts + aggregate_demands
+    demand = (
+        sum(demand_parts)
+        if len(demand_parts) >= 2
+        else max(demand_values) if demand_values else None
+    )
     if not has_resource_signal:
         return None
-    if capacity is not None and demand <= capacity:
+    if capacity is not None and demand is not None and demand <= capacity:
         return None
-    if demand <= 0 and capacity is None:
+    if demand is None and capacity is None:
         return None
     return {
-        "demand": demand or None,
+        "demand": demand,
         "capacity": capacity,
-        "shortfall": demand - capacity if capacity is not None and demand > capacity else None,
+        "shortfall": demand - capacity if demand is not None and capacity is not None and demand > capacity else None,
         "movable_early": movable_early,
         "early_capacity": early_capacity,
+        "movable_early_date": movable_early_date,
+        "early_capacity_date": early_capacity_date,
+        "delivery_window": delivery_window,
     }
+
+
+def _valid_early_slot(resource_numbers: dict[str, Any]) -> bool:
+    movable_date = resource_numbers["movable_early_date"]
+    slot_date = resource_numbers["early_capacity_date"]
+    delivery_window = resource_numbers["delivery_window"]
+    return bool(
+        movable_date
+        and slot_date
+        and delivery_window
+        and movable_date == slot_date
+        and slot_date < delivery_window[0]
+    )
 
 
 def _approval_deadline(statements: list[str]) -> tuple[int, int] | None:
@@ -565,6 +606,11 @@ class ConflictDetectionAgent(BaseAgent):
                     f"Confirmed demand ({_format_hours(demand)} hours) cannot be proven "
                     "within shared design capacity because the capacity statement was not parsed."
                 )
+            elif capacity is not None:
+                summary = (
+                    "Shared resource demand cannot be proven from the submitted source "
+                    "statements because the demand statements were not parsed."
+                )
             else:
                 summary = "Shared design capacity cannot be proven from the submitted source statements."
             conflict = {
@@ -583,6 +629,7 @@ class ConflictDetectionAgent(BaseAgent):
                 shortfall is not None
                 and _timely_asset_approval(asset_answer, _approval_deadline([item["statement"] for item in evidence]))
                 and early_cover >= shortfall
+                and _valid_early_slot(resource_numbers)
             ):
                 conflict.update(
                     status="RESOLVED",
