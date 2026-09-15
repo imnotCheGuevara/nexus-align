@@ -23,12 +23,30 @@ python -m app.demo answer RUN_ID request.orbit.asset-approval \
   "Final assets were approved by 17 September."
 ```
 
-If the assets were not approved, A09/A10 keep the resource conflict open and A08 requests a portfolio allocation. Submit the explicit decision:
+If the assets were not approved, A09/A10 keep the resource conflict open and A08 requests a portfolio allocation. Allocation text alone cannot clear the conflict. Save the confirmed, machine-checkable allocation as `allocation.json`:
+
+```json
+{
+  "kind": "ALLOCATION",
+  "status": "CONFIRMED",
+  "action": "MOVE",
+  "project_id": "ORBIT",
+  "hours": 8,
+  "source_window": {"start": "2026-09-21", "end": "2026-09-25"},
+  "target_window": {"start": "2026-09-28", "end": "2026-09-28"},
+  "target_capacity_hours": 8
+}
+```
+
+Then submit the explanation and structured facts together:
 
 ```bash
 python -m app.demo answer RUN_ID request.conflict.allocation \
-  "Protect Lantern and move eight Orbit hours to the next available window."
+  "Move eight Orbit hours to the confirmed 28 September capacity." \
+  --response-data allocation.json
 ```
+
+A08 stores the normalized response data. A09 verifies that the source window matches the constrained window, the target does not overlap it, target capacity covers the moved hours, and Lantern never moves past its regulatory deadline. Missing or unstructured facts remain blocked.
 
 Every Gate result waits for a human. Confirm or override it with a role that has confirmed decision or risk authority:
 

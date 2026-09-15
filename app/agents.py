@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from datetime import date
 import re
 from typing import Any
 
@@ -58,6 +59,7 @@ def _resource_numbers(statements: list[str]) -> dict[str, Any] | None:
     movable_early_date: tuple[int | None, int, int] | None = None
     early_capacity_date: tuple[int | None, int, int] | None = None
     delivery_window: tuple[tuple[int, int, int], tuple[int, int, int]] | None = None
+    regulatory_deadline: tuple[int, int, int] | None = None
     has_resource_signal = False
     for statement in statements:
         text = statement.lower()
@@ -130,6 +132,18 @@ def _resource_numbers(statements: list[str]) -> dict[str, Any] | None:
                     (year, month, int(window_match.group(1))),
                     (year, month, int(window_match.group(2))),
                 )
+        if regulatory_deadline is None:
+            deadline_match = re.search(
+                r"regulatory\s+submission\s+is\s+due\s+on\s+"
+                r"(\d{1,2})\s+([a-z]+)\s+(\d{4})",
+                text,
+            )
+            if deadline_match and deadline_match.group(2) in MONTHS:
+                regulatory_deadline = (
+                    int(deadline_match.group(3)),
+                    MONTHS[deadline_match.group(2)],
+                    int(deadline_match.group(1)),
+                )
     demand_values = demand_parts + aggregate_demands
     demand = (
         sum(demand_parts)
@@ -138,9 +152,11 @@ def _resource_numbers(statements: list[str]) -> dict[str, Any] | None:
     )
     if not has_resource_signal:
         return None
-    if capacity is not None and demand is not None and demand <= capacity:
-        return None
+    status = "UNKNOWN"
+    if demand is not None and capacity is not None:
+        status = "CONFLICT" if demand > capacity else "NO_CONFLICT"
     return {
+        "status": status,
         "demand": demand,
         "capacity": capacity,
         "shortfall": demand - capacity if demand is not None and capacity is not None and demand > capacity else None,
@@ -149,6 +165,7 @@ def _resource_numbers(statements: list[str]) -> dict[str, Any] | None:
         "movable_early_date": movable_early_date,
         "early_capacity_date": early_capacity_date,
         "delivery_window": delivery_window,
+        "regulatory_deadline": regulatory_deadline,
     }
 
 
@@ -161,61 +178,127 @@ def _valid_early_slot(resource_numbers: dict[str, Any]) -> bool:
     context_year = delivery_window[0][0]
     normalized_movable = (movable_date[0] or context_year, *movable_date[1:])
     normalized_slot = (slot_date[0] or context_year, *slot_date[1:])
-    return normalized_movable == normalized_slot and normalized_slot < delivery_window[0]
+    return (
+        normalized_movable == normalized_slot
+        and normalized_slot < tuple(delivery_window[0])
+    )
 
 
-def _approval_deadline(statements: list[str]) -> tuple[int, int] | None:
+def _context_year(resource_numbers: dict[str, Any] | None) -> int | None:
+    window = resource_numbers.get("delivery_window") if resource_numbers else None
+    return window[0][0] if window else None
+
+
+def _source_date(match: re.Match[str], fallback_year: int | None) -> date | None:
+    month_name = match.group(2)
+    year = int(match.group(3)) if match.group(3) else fallback_year
+    if month_name not in MONTHS or year is None:
+        return None
+    try:
+        return date(year, MONTHS[month_name], int(match.group(1)))
+    except ValueError:
+        return None
+
+
+def _approval_deadline(statements: list[str], context_year: int | None) -> date | None:
     for statement in statements:
         match = re.search(
-            r"assets?\s+(?:are\s+)?approved\s+by\s+(\d{1,2})\s+([a-z]+)",
+            r"assets?\s+(?:are\s+)?approved\s+by\s+(\d{1,2})\s+([a-z]+)(?:\s+(\d{4}))?",
             statement.lower(),
         )
-        if match and match.group(2) in MONTHS:
-            return MONTHS[match.group(2)], int(match.group(1))
+        if match:
+            return _source_date(match, context_year)
     return None
 
 
-def _timely_asset_approval(answer: str, deadline: tuple[int, int] | None) -> bool:
-    text = answer.lower().strip()
-    if not deadline or not text or re.search(r"\b(not|no|pending|unapproved)\b[^.]{0,24}\bapproved\b|\bnot yet\b", text):
+def _timely_asset_approval(response_data: dict[str, Any], deadline: date | None) -> bool:
+    if (
+        not deadline
+        or response_data.get("kind") != "ASSET_APPROVAL"
+        or response_data.get("status") != "CONFIRMED"
+    ):
         return False
-    if "approved" not in text:
+    try:
+        approved_on = date.fromisoformat(response_data["approved_on"])
+    except (KeyError, TypeError, ValueError):
         return False
-    match = re.search(r"\b(?:approved\s+)?(?:on|by|before)\s+(\d{1,2})\s+([a-z]+)", text)
-    if not match or match.group(2) not in MONTHS:
-        return False
-    approved_on = (MONTHS[match.group(2)], int(match.group(1)))
     return approved_on <= deadline
 
 
-def _feasible_allocation(answer: str, shortfall: float) -> bool:
-    text = answer.lower().strip()
-    if not text or re.search(r"\b(not|no|cannot|pending|unapproved)\b", text):
+def _date_window(value: Any) -> tuple[date, date] | None:
+    if not isinstance(value, dict):
+        return None
+    try:
+        start = date.fromisoformat(value["start"])
+        end = date.fromisoformat(value["end"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return (start, end) if start <= end else None
+
+
+def _feasible_allocation(
+    response_data: dict[str, Any],
+    shortfall: float,
+    resource_numbers: dict[str, Any],
+) -> bool:
+    if (
+        response_data.get("kind") != "ALLOCATION"
+        or response_data.get("status") != "CONFIRMED"
+        or response_data.get("action") not in {"MOVE", "DEFER", "REALLOCATE"}
+    ):
         return False
-    if "?" in text or re.search(
-        r"\b(could|might|maybe|consider|whether)\b|please\s+confirm|"
-        r"confirm\s+feasibility|before\s+deciding|if\s+feasible",
+    try:
+        hours = float(response_data["hours"])
+        target_capacity = float(response_data["target_capacity_hours"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    source_window = _date_window(response_data.get("source_window"))
+    target_window = _date_window(response_data.get("target_window"))
+    delivery_window = resource_numbers.get("delivery_window")
+    if not source_window or not target_window or not delivery_window:
+        return False
+    confirmed_window = (date(*delivery_window[0]), date(*delivery_window[1]))
+    overlaps_target = not (
+        target_window[1] < confirmed_window[0]
+        or target_window[0] > confirmed_window[1]
+    )
+    if source_window != confirmed_window or overlaps_target:
+        return False
+    if hours < shortfall or target_capacity < hours:
+        return False
+    if response_data.get("project_id") == "LANTERN":
+        deadline_value = resource_numbers.get("regulatory_deadline")
+        deadline = date(*deadline_value) if deadline_value else None
+        if not deadline or target_window[1] > deadline:
+            return False
+    return True
+
+
+def _normalize_answer(
+    request_id: str,
+    value: dict[str, Any],
+    resource_numbers: dict[str, Any] | None,
+) -> dict[str, Any]:
+    supplied = value.get("response_data")
+    if isinstance(supplied, dict):
+        return deepcopy(supplied)
+    text = value.get("response", "").lower().strip()
+    if request_id != "request.orbit.asset-approval":
+        return {"kind": "ALLOCATION", "status": "UNKNOWN"}
+    if re.search(r"\b(not|no|pending|unapproved)\b[^.]{0,24}\bapproved\b|\bnot yet\b", text):
+        return {"kind": "ASSET_APPROVAL", "status": "REJECTED"}
+    match = re.search(
+        r"\b(?:approved\s+)?(?:on|by|before)\s+(\d{1,2})\s+([a-z]+)(?:\s+(\d{4}))?",
         text,
-    ):
-        return False
-    if not any(action in text for action in ("move", "reallocate", "shift", "defer")):
-        return False
-    decisive = bool(
-        re.match(r"\s*(protect|move|reallocate|shift|defer)\b", text)
-        or re.search(r"\b(will|shall|approved|confirmed|committed)\b", text)
     )
-    if not decisive or not (
-        "window" in text
-        or re.search(r"\b\d{1,2}\s+(?:" + "|".join(MONTHS) + r")\b", text)
-    ):
-        return False
-    quantities = [float(value) for value in re.findall(r"\b(\d+(?:\.\d+)?)\s+hours?", text)]
-    quantities.extend(
-        float(value)
-        for word, value in NUMBER_WORDS.items()
-        if re.search(rf"\b{word}\b(?:\s+[a-z]+){{0,2}}\s+hours?", text)
-    )
-    return any(quantity >= shortfall for quantity in quantities)
+    approved_on = _source_date(match, _context_year(resource_numbers)) if match else None
+    if "approved" in text and approved_on:
+        return {
+            "kind": "ASSET_APPROVAL",
+            "status": "CONFIRMED",
+            "approved_on": approved_on.isoformat(),
+        }
+    return {"kind": "ASSET_APPROVAL", "status": "UNKNOWN"}
 
 
 def _artifacts(request: dict[str, Any], artifact_type: str) -> list[dict[str, Any]]:
@@ -405,6 +488,7 @@ class IssueDecompositionAgent(BaseAgent):
         view = _view(request)
         issue = deepcopy(view["issue"])
         statements = [item["statement"] for item in view.get("evidence_items", [])]
+        resource_facts = _resource_numbers(statements)
         dependencies = []
         if any("if final assets are approved" in text.lower() for text in statements):
             dependencies.append("request.orbit.asset-approval")
@@ -415,7 +499,9 @@ class IssueDecompositionAgent(BaseAgent):
                 "decision": issue["decision_needed"],
                 "constraints": issue["constraints"],
                 "dependencies": dependencies,
+                "resource_facts": resource_facts,
             },
+            _refs(_artifacts(request, "EVIDENCE_CANDIDATES")[-1]),
         )
         return "SUCCEEDED", [], [output], []
 
@@ -562,13 +648,18 @@ class CognitiveTranslationAgent(BaseAgent):
 
 class ClarificationAgent(BaseAgent):
     agent_id = "A08"
-    input_types = ("HUMAN_INPUT", "ROLE_PACKET")
+    input_types = ("HUMAN_INPUT", "ROLE_PACKET", "ISSUE_GRAPH")
     decision_sections = ("requests", "evidence_gaps")
     required_input_types = ("ROLE_PACKET",)
 
     def process(self, request):
         view = _view(request)
         requests = deepcopy(view.get("requests", []))
+        issue_graphs = _artifacts(request, "ISSUE_GRAPH")
+        resource_facts = (
+            issue_graphs[-1]["content"].get("resource_facts")
+            if issue_graphs else None
+        )
         answers = {}
         explicit_no_response = set()
         for human in _artifacts(request, "HUMAN_INPUT"):
@@ -582,6 +673,9 @@ class ClarificationAgent(BaseAgent):
                 value = answers[item["request_id"]]
                 item["status"] = "ANSWERED"
                 item["response"] = value["response"]
+                item["response_data"] = _normalize_answer(
+                    item["request_id"], value, resource_facts
+                )
                 item["evidence_refs"] = value.get("evidence_refs", [])
                 changed.append(item["request_id"])
             elif item["request_id"] in explicit_no_response:
@@ -594,9 +688,9 @@ class ClarificationAgent(BaseAgent):
 
 class ConflictDetectionAgent(BaseAgent):
     agent_id = "A09"
-    input_types = ("EVIDENCE_CANDIDATES", "CLARIFICATION", "HUMAN_INPUT")
+    input_types = ("EVIDENCE_CANDIDATES", "ISSUE_GRAPH", "CLARIFICATION", "HUMAN_INPUT")
     decision_sections = ("evidence_items", "requests", "roles", "conflicts")
-    required_input_types = ("EVIDENCE_CANDIDATES",)
+    required_input_types = ("EVIDENCE_CANDIDATES", "ISSUE_GRAPH")
 
     def process(self, request):
         view = _view(request)
@@ -615,10 +709,11 @@ class ConflictDetectionAgent(BaseAgent):
                     "status": "OPEN",
                 }
             )
-        asset_answer = next((item.get("response", "") for item in view.get("requests", []) if item["request_id"] == "request.orbit.asset-approval" and item["status"] == "ANSWERED"), "")
-        allocation_answer = next((item.get("response", "") for item in view.get("requests", []) if item["request_id"] == "request.conflict.allocation" and item["status"] == "ANSWERED"), "")
-        resource_numbers = _resource_numbers([item["statement"] for item in evidence])
-        if resource_numbers:
+        asset_response = next((item.get("response_data", {}) for item in view.get("requests", []) if item["request_id"] == "request.orbit.asset-approval" and item["status"] == "ANSWERED"), {})
+        allocation_response = next((item.get("response_data", {}) for item in view.get("requests", []) if item["request_id"] == "request.conflict.allocation" and item["status"] == "ANSWERED"), {})
+        issue_graphs = _artifacts(request, "ISSUE_GRAPH")
+        resource_numbers = deepcopy(issue_graphs[-1]["content"].get("resource_facts"))
+        if resource_numbers and resource_numbers.get("status") != "NO_CONFLICT":
             demand = resource_numbers["demand"]
             capacity = resource_numbers["capacity"]
             shortfall = resource_numbers["shortfall"]
@@ -654,7 +749,13 @@ class ConflictDetectionAgent(BaseAgent):
             )
             if (
                 shortfall is not None
-                and _timely_asset_approval(asset_answer, _approval_deadline([item["statement"] for item in evidence]))
+                and _timely_asset_approval(
+                    asset_response,
+                    _approval_deadline(
+                        [item["statement"] for item in evidence],
+                        _context_year(resource_numbers),
+                    ),
+                )
                 and early_cover >= shortfall
                 and _valid_early_slot(resource_numbers)
             ):
@@ -665,8 +766,16 @@ class ConflictDetectionAgent(BaseAgent):
                         "timely explicit asset approval."
                     ),
                 )
-            elif shortfall is not None and _feasible_allocation(allocation_answer, shortfall):
-                conflict.update(status="RESOLVED", resolution=allocation_answer)
+            elif shortfall is not None and _feasible_allocation(
+                allocation_response,
+                shortfall,
+                resource_numbers,
+            ):
+                allocation_text = next(
+                    (item.get("response", "Confirmed resource allocation.") for item in view.get("requests", []) if item["request_id"] == "request.conflict.allocation"),
+                    "Confirmed resource allocation.",
+                )
+                conflict.update(status="RESOLVED", resolution=allocation_text)
             conflicts.append(conflict)
         output = self.artifact(request, "CONFLICT_CANDIDATES", {"conflicts": conflicts})
         return "SUCCEEDED", [_update("conflicts", conflicts, "Detect conflicts from source statements and explicit replies.")], [output], []

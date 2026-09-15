@@ -128,6 +128,11 @@ def main(argv=None) -> int:
     answer.add_argument("run_id")
     answer.add_argument("request_id")
     answer.add_argument("response")
+    answer.add_argument(
+        "--response-data",
+        type=Path,
+        help="JSON file containing a structured approval or allocation response.",
+    )
 
     review = commands.add_parser("review")
     review.add_argument("run_id")
@@ -149,9 +154,12 @@ def main(argv=None) -> int:
         decision, artifacts = load_demo_inputs(args.package, args.confirm_roles)
         result = orchestrator.start(decision, artifacts)
     elif args.command == "answer":
+        answer_value = {"response": args.response, "evidence_refs": []}
+        if args.response_data:
+            answer_value["response_data"] = _load_json(args.response_data)
         artifact = human_input(
             f"answer.{args.request_id}",
-            answers={args.request_id: {"response": args.response, "evidence_refs": []}},
+            answers={args.request_id: answer_value},
         )
         plan = (
             ("A08", "A02", "A09", "A10", "A08", "A11", "A12")

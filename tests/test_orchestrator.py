@@ -214,7 +214,22 @@ class OrchestratorTests(unittest.TestCase):
         self.assertTrue(any(item["request_id"] == "request.conflict.allocation" and item["status"] == "OPEN" for item in second["decision"]["requests"]))
         allocation = human_artifact(
             "allocation",
-            answers={"request.conflict.allocation": {"response": "Protect Lantern and move eight Orbit hours to the next available window.", "evidence_refs": []}},
+            answers={
+                "request.conflict.allocation": {
+                    "response": "Move eight Orbit hours to the confirmed 28 September capacity.",
+                    "response_data": {
+                        "kind": "ALLOCATION",
+                        "status": "CONFIRMED",
+                        "action": "MOVE",
+                        "project_id": "ORBIT",
+                        "hours": 8,
+                        "source_window": {"start": "2026-09-21", "end": "2026-09-25"},
+                        "target_window": {"start": "2026-09-28", "end": "2026-09-28"},
+                        "target_capacity_hours": 8,
+                    },
+                    "evidence_refs": [],
+                }
+            },
         )
         final = self.orchestrator.resume(second["run_record"]["run_id"], [allocation], plan=["A08", "A09", "A10", "A11", "A12"])
         self.assertEqual(final["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
@@ -446,6 +461,90 @@ class OrchestratorTests(unittest.TestCase):
         resource = next(item for item in result["decision"]["conflicts"] if item["type"] == "RESOURCE")
         self.assertEqual(resource["status"], "OPEN")
         self.assertNotEqual(result["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
+
+    def test_next_year_approval_cannot_satisfy_current_year_deadline(self):
+        decision, artifacts = self.start_inputs()
+        artifacts.append(human_artifact(
+            "approved-next-year",
+            answers={
+                "request.orbit.asset-approval": {
+                    "response": "Approved on 16 September 2027.",
+                    "evidence_refs": [],
+                }
+            },
+        ))
+        result = self.orchestrator.start(decision, artifacts, run_id="run.test.next-year-approval")
+        resource = next(item for item in result["decision"]["conflicts"] if item["type"] == "RESOURCE")
+        self.assertEqual(resource["status"], "OPEN")
+        self.assertNotEqual(result["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
+
+    def test_allocation_must_remove_demand_without_breaking_deadline(self):
+        cases = (
+            (
+                "same-window",
+                "Move eight Orbit hours from 21 September to 22 September within the same delivery window.",
+                {
+                    "kind": "ALLOCATION", "status": "CONFIRMED", "action": "MOVE",
+                    "project_id": "ORBIT", "hours": 8,
+                    "source_window": {"start": "2026-09-21", "end": "2026-09-25"},
+                    "target_window": {"start": "2026-09-22", "end": "2026-09-22"},
+                    "target_capacity_hours": 8,
+                },
+            ),
+            (
+                "late-lantern",
+                "Defer eight Lantern hours to 28 September 2026.",
+                {
+                    "kind": "ALLOCATION", "status": "CONFIRMED", "action": "DEFER",
+                    "project_id": "LANTERN", "hours": 8,
+                    "source_window": {"start": "2026-09-21", "end": "2026-09-25"},
+                    "target_window": {"start": "2026-09-28", "end": "2026-09-28"},
+                    "target_capacity_hours": 8,
+                },
+            ),
+        )
+        for identifier, response, response_data in cases:
+            with self.subTest(case=identifier):
+                decision, artifacts = self.start_inputs()
+                artifacts.append(human_artifact(
+                    f"not-approved-{identifier}",
+                    answers={
+                        "request.orbit.asset-approval": {
+                            "response": "Not approved.",
+                            "evidence_refs": [],
+                        }
+                    },
+                ))
+                first = self.orchestrator.start(
+                    decision,
+                    artifacts,
+                    plan=[f"A{i:02d}" for i in range(1, 11)] + ["A08"],
+                    run_id=f"run.test.allocation-{identifier}",
+                )
+                answer = human_artifact(
+                    f"allocation-{identifier}",
+                    answers={
+                        "request.conflict.allocation": {
+                            "response": response,
+                            "response_data": response_data,
+                            "evidence_refs": [],
+                        }
+                    },
+                )
+                result = self.orchestrator.resume(
+                    first["run_record"]["run_id"],
+                    [answer],
+                    plan=["A08", "A09", "A10", "A11", "A12"],
+                )
+                resource = next(
+                    item for item in result["decision"]["conflicts"]
+                    if item["type"] == "RESOURCE"
+                )
+                self.assertEqual(resource["status"], "OPEN")
+                self.assertNotEqual(
+                    result["decision"]["meeting_gate"]["recommendation"],
+                    "NO_MEETING",
+                )
 
     def test_tentative_allocation_question_stays_blocking(self):
         decision, artifacts = self.start_inputs()
