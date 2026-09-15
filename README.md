@@ -2,7 +2,7 @@
 
 Nexus Align 是 Nexus 团队正在评估的企业决策协作 Agent 项目。核心方向不是“把会议总结得更好”，而是先通过证据检索、信息路由、异步澄清和冲突识别，判断是否真的需要开会，并把必须由真人处理的阻塞项交回真人。
 
-> 当前状态：项目方向与 12-Agent 架构为候选 V1.0，仍需团队共同确认；仓库内容不代表赛题或功能已经最终冻结。
+> 已合并的 PR #9 与 PR #10 分别记录 T-001 产品边界和 T-002 Decision Object V1；12-Agent 架构及后续功能仍以对应任务和决策为准。
 
 ## 当前目标
 
@@ -16,16 +16,16 @@ Nexus Align 是 Nexus 团队正在评估的企业决策协作 Agent 项目。核
 ## 当前产物
 
 - `output/pdf/Nexus_Align_12Agent_Design_Map_V1.0.pdf`：12-Agent 设计地图与协作规范。
-- `docs/PRODUCT_BOUNDARY.md`：T-001 问题定义、目标用户、首个场景和明确不做范围，当前等待团队评审。
+- `docs/PRODUCT_BOUNDARY.md`：T-001 已确认的问题定义、目标用户、首个场景和明确不做范围。
 - `work/build_agent_design_map_pdf.py`：PDF 可重复生成脚本。
-- `TASKS.md`：共享任务清单。
+- `TASKS.md`：稳定任务路线图；负责人和实时状态见 GitHub Issue/PR。
 - `schemas/decision-object.v1.schema.json`：版本化 Decision Object MVP 契约。
 - `schemas/synthetic-input-package.v1.schema.json`：T-003 输入包、来源材料与评估夹具的结构契约。
 - `docs/MVP_FLOW.md`：MVP 状态流、安全条件与人工门控说明。
 - `examples/decision-objects/`：正常路径与人工升级的完整合成示例。
 - `examples/synthetic-inputs/shared-design-capacity/`：T-003 四份公开合成输入材料、追溯清单与来源说明。
-- `docs/HANDOFF.md`：项目当前交接摘要。
-- `docs/handoffs/`：每项任务的独立交接记录。
+- `docs/HANDOFF.md`：仓库级恢复入口，不保存实时任务状态。
+- `docs/handoffs/`：暂停、换人、复杂集成或发布时使用的历史交接。
 - `docs/decisions/`：重要产品与技术决策记录。
 
 ## 快速开始
@@ -102,13 +102,13 @@ python -m compileall -q app scripts tests work
 
 ## 团队协作流程
 
-1. 在 GitHub Issue 中认领任务并确认验收条件。
+1. 在 GitHub Issue 中认领任务并确认范围、依赖和验收条件；Issue/PR 是实时状态的唯一来源。
 2. 从最新 `main` 创建独立分支，例如 `feat/yang-meeting-gate`。
-3. 让 Codex 先读取 `AGENTS.md`、本文件、`TASKS.md` 和相关交接记录。
+3. 让 Codex 遵循根目录 `AGENTS.md`，只加载当前任务需要的 Issue/PR、决策、代码和必要交接。
 4. 只修改本任务范围内的内容，并运行相应检查。
-5. 在 `docs/handoffs/` 新增本次交接文件。
-6. 推送分支并创建 Pull Request；不要直接推送或合并到 `main`。
-7. 至少由另一位组员检查后再合并。
+5. 推送分支并创建一个带 `Closes #<Issue>` 的 Pull Request；不要直接推送到 `main`。
+6. 至少由另一位组员检查最新提交后再合并；合并即完成任务并关闭 Issue，不再创建状态同步 PR。
+7. 只有暂停、换人、复杂集成或发布时才新增 handoff。
 
 完整规则见 `CONTRIBUTING.md` 和 `AGENTS.md`。
 

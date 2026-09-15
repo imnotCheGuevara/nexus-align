@@ -1,17 +1,18 @@
 ## 关联任务
 
-- Issue：#
+- Closes #
 - `TASKS.md`：T-
 
 ## 改动范围
 
-- （填写）
+- 包含：
+- 明确不包含：
 
 ## 验证
 
-- [ ] `python scripts/check_repo.py`
-- [ ] `python -m compileall -q scripts work`
-- [ ] 已运行与本次改动相关的其他测试
+- [ ] `python3 scripts/check_repo.py`
+- [ ] `git diff --check`
+- [ ] 已运行与本次改动相关的测试、构建或视觉检查
 
 验证结果：
 
@@ -19,14 +20,16 @@
 粘贴简要结果，不要粘贴密钥或敏感数据。
 ```
 
-## 交接与风险
+## 风险与交接
 
-- 交接文件：`docs/handoffs/...`
-- 已知风险或未完成内容：
+- 已知风险或回滚方式：
+- 特殊 handoff（仅暂停、换人、复杂集成或发布时填写）：不适用 / `docs/handoffs/...`
 
 ## 合并前检查
 
 - [ ] 没有无关改动
 - [ ] 没有密钥、令牌或真实敏感数据
 - [ ] 文档与行为一致
-- [ ] 至少一位组员完成 review
+- [ ] Required checks 已通过
+- [ ] 至少一位非作者 Review 最新提交
+- [ ] 如包含 Decision，已确认它随本 PR 合并生效，不再创建状态同步 PR

@@ -1,9 +1,10 @@
 # Decision <编号>: <标题>
 
-- 状态：Proposed / Accepted / Superseded
+- 生效状态：关联 PR 已合并时为 Accepted；否则为 Proposed
 - 日期：YYYY-MM-DD
 - 决策人：<姓名或角色>
 - 关联 Issue / PR：#<编号>
+- 生效证据：<关联 PR；以 GitHub merged 状态为准>
 
 ## 背景
 
@@ -16,7 +17,7 @@
 
 ## 决定
 
-明确写出采用什么、不采用什么，以及决定适用的边界。
+明确写出采用什么、不采用什么，以及决定适用的边界。本文件随关联 PR 合并生效，不需要后续状态同步 PR。
 
 ## 后果
 
