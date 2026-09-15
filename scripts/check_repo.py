@@ -8,6 +8,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 REQUIRED_FILES = (
+    ".env.example",
     "README.md",
     "AGENTS.md",
     "CONTRIBUTING.md",
@@ -17,6 +18,8 @@ REQUIRED_FILES = (
     "docs/decisions/000-template.md",
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/workflows/repository-check.yml",
+    "app/__init__.py",
+    "app/__main__.py",
 )
 
 HANDOFF_SECTIONS = (

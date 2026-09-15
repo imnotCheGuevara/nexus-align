@@ -20,8 +20,10 @@ Nexus Align 是 Nexus 团队正在评估的企业决策协作 Agent 项目。核
 - `work/build_agent_design_map_pdf.py`：PDF 可重复生成脚本。
 - `TASKS.md`：稳定任务路线图；负责人和实时状态见 GitHub Issue/PR。
 - `schemas/decision-object.v1.schema.json`：版本化 Decision Object MVP 契约。
+- `schemas/synthetic-input-package.v1.schema.json`：T-003 输入包、来源材料与评估夹具的结构契约。
 - `docs/MVP_FLOW.md`：MVP 状态流、安全条件与人工门控说明。
 - `examples/decision-objects/`：正常路径与人工升级的完整合成示例。
+- `examples/synthetic-inputs/shared-design-capacity/`：T-003 四份公开合成输入材料、追溯清单与来源说明。
 - `docs/HANDOFF.md`：仓库级恢复入口，不保存实时任务状态。
 - `docs/handoffs/`：暂停、换人、复杂集成或发布时使用的历史交接。
 - `docs/decisions/`：重要产品与技术决策记录。
@@ -49,7 +51,38 @@ Windows PowerShell 激活命令：
 .venv\Scripts\Activate.ps1
 ```
 
-### 3. 生成设计文档
+### 3. 启动最小服务
+
+T-004 骨架仅在本机 `127.0.0.1` 监听，不需要模型或 API Key：
+
+```bash
+python -m app
+```
+
+另开一个终端检查服务：
+
+```bash
+curl --fail --silent http://127.0.0.1:8000/health
+```
+
+正常响应：
+
+```json
+{"status":"ok","service":"nexus-align","mode":"skeleton","contract_version":"1.0.0"}
+```
+
+如需修改端口，先把 `.env.example` 复制为 `.env`，再把其中的值导入当前 shell。程序不会自动读取 `.env`，也不要把 `.env` 提交到仓库：
+
+```bash
+set -a
+source .env
+set +a
+python -m app
+```
+
+服务启动前会校验内置 Decision Object Schema；Schema 缺失或无效、端口配置错误、端口占用时会明确失败，不会进入等待状态。当前骨架只提供健康检查，不包含 Agent 编排、持久化、身份认证或业务 API。
+
+### 4. 生成设计文档
 
 ```bash
 python work/build_agent_design_map_pdf.py
@@ -57,13 +90,14 @@ python work/build_agent_design_map_pdf.py
 
 生成结果位于 `output/pdf/`。
 
-### 4. 运行仓库检查
+### 5. 运行仓库检查
 
 ```bash
-python3 scripts/check_repo.py
-python3 scripts/validate_decision_objects.py
-python3 -m unittest discover -s tests -v
-python3 -m compileall -q scripts tests work
+python scripts/check_repo.py
+python scripts/validate_decision_objects.py
+python scripts/validate_synthetic_inputs.py
+python -m unittest discover -s tests -v
+python -m compileall -q app scripts tests work
 ```
 
 ## 团队协作流程

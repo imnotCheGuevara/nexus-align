@@ -1,0 +1,52 @@
+{
+  "package_id": "synthetic.shared-design-capacity.v1",
+  "title": "Competing projects for shared design capacity",
+  "version": "1.0.0",
+  "language": "en",
+  "scenario": "Two fictional projects request the same design capacity in an overlapping delivery window.",
+  "decision_needed": "Choose a feasible allocation while preserving the regulatory deadline and evaluating the launch constraint.",
+  "desired_by": "2026-09-17T09:00:00Z",
+  "public_use": {
+    "allowed": true,
+    "license": "CC0-1.0",
+    "contains_real_personal_data": false,
+    "contains_customer_data": false,
+    "notice": "Entirely synthetic. Names, dates, costs, roles and events were invented for Nexus Align testing and demonstration."
+  },
+  "roles": [
+    {
+      "role_id": "role.orbit-lead",
+      "view": "Orbit delivery constraint and launch cost"
+    },
+    {
+      "role_id": "role.lantern-risk-owner",
+      "view": "Lantern regulatory deadline and minimum work block"
+    },
+    {
+      "role_id": "role.design-resource-owner",
+      "view": "Confirmed shared capacity and allocation limits"
+    },
+    {
+      "role_id": "role.portfolio-director",
+      "view": "Priority terminology, disclosure rule and decision authority"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "src.project-orbit-brief",
+      "path": "source.project-orbit.json"
+    },
+    {
+      "source_id": "src.project-lantern-brief",
+      "path": "source.project-lantern.json"
+    },
+    {
+      "source_id": "src.shared-design-capacity",
+      "path": "source.capacity-plan.json"
+    },
+    {
+      "source_id": "src.portfolio-priority-policy",
+      "path": "source.priority-policy.json"
+    }
+  ]
+}
