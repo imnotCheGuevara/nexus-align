@@ -91,7 +91,7 @@ export NEXUS_MODEL="deepseek-flash"
 python -m app.demo --model-agent A03 start --confirm-roles
 ```
 
-Do not paste or commit the key. The adapter sends `store: false`, records the provider/model/prompt version, and requires the model to return the same response envelope. Model output still passes protocol, section-permission, Decision Object Schema, and semantic validation. Invalid output or timeout follows bounded retry and then returns to human review.
+Do not paste or commit the key. The adapter sends `store: false`, requests the runtime response JSON Schema, records the provider/model/prompt version, and requires the model to return the same response envelope. Model output still passes protocol, section-permission, Decision Object Schema, and semantic validation. Invalid output or timeout follows bounded retry and then returns to human review.
 
 The model and account availability are environment-specific. A real-model run is not claimed until its run record shows `mode: MODEL`, identifies the selected provider and model, and the complete workflow succeeds.
 

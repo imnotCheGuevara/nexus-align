@@ -48,7 +48,12 @@ class ModelAgentTests(unittest.TestCase):
         with patch("app.model_agent.urlopen", side_effect=fake_urlopen):
             self.assertEqual(agent({"document_type": "AGENT_REQUEST"}), expected)
         self.assertFalse(captured["payload"]["store"])
-        self.assertEqual(captured["payload"]["text"]["format"]["type"], "json_object")
+        output_format = captured["payload"]["text"]["format"]
+        self.assertEqual(output_format["type"], "json_schema")
+        self.assertEqual(
+            output_format["schema"]["$ref"],
+            "#/$defs/responseEnvelope",
+        )
         self.assertEqual(captured["timeout"], 7)
 
     def test_deepseek_uses_official_responses_endpoint_and_provider_record(self):
