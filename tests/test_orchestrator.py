@@ -540,6 +540,131 @@ class OrchestratorTests(unittest.TestCase):
         self.assertEqual(resource["status"], "OPEN")
         self.assertNotEqual(result["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
 
+    def test_structured_allocation_requires_canonical_project_id(self):
+        base_response_data = {
+            "kind": "ALLOCATION",
+            "status": "CONFIRMED",
+            "action": "MOVE",
+            "project_id": "ORBIT",
+            "hours": 8,
+            "source_window": {"start": "2026-09-21", "end": "2026-09-25"},
+            "target_window": {"start": "2026-09-28", "end": "2026-09-28"},
+            "target_capacity_hours": 8,
+        }
+        cases = (("missing", None), ("lowercase", "orbit"))
+        for identifier, project_id in cases:
+            with self.subTest(case=identifier):
+                decision, artifacts = self.start_inputs()
+                artifacts.append(human_artifact(
+                    f"not-approved-{identifier}-project-id",
+                    answers={
+                        "request.orbit.asset-approval": {
+                            "response": "Not approved.",
+                            "evidence_refs": [],
+                        }
+                    },
+                ))
+                first = self.orchestrator.start(
+                    decision,
+                    artifacts,
+                    plan=[f"A{i:02d}" for i in range(1, 11)] + ["A08"],
+                    run_id=f"run.test.allocation-project-id-{identifier}",
+                )
+                response_data = deepcopy(base_response_data)
+                if project_id is None:
+                    response_data.pop("project_id")
+                else:
+                    response_data["project_id"] = project_id
+                allocation = human_artifact(
+                    f"allocation-project-id-{identifier}",
+                    answers={
+                        "request.conflict.allocation": {
+                            "response": "Move eight hours to 28 September.",
+                            "response_data": response_data,
+                            "evidence_refs": [],
+                        }
+                    },
+                )
+                result = self.orchestrator.resume(
+                    first["run_record"]["run_id"],
+                    [allocation],
+                    plan=["A08", "A09", "A10", "A11", "A12"],
+                )
+                resource = next(
+                    item for item in result["decision"]["conflicts"]
+                    if item["type"] == "RESOURCE"
+                )
+                self.assertEqual(resource["status"], "OPEN")
+                self.assertNotEqual(
+                    result["decision"]["meeting_gate"]["recommendation"],
+                    "NO_MEETING",
+                )
+
+    def test_early_allocation_cannot_exceed_source_limits(self):
+        decision, artifacts = self.start_inputs()
+        for artifact in artifacts:
+            if artifact["artifact_type"] != "SOURCE_MATERIAL":
+                continue
+            for excerpt in artifact["content"]["excerpts"]:
+                if excerpt["quote_span"] == "capacity.window":
+                    excerpt["text"] = (
+                        "The shared design team has 30 allocatable hours during "
+                        "21-25 September 2026."
+                    )
+                elif excerpt["quote_span"] == "capacity.shortfall":
+                    excerpt["text"] = (
+                        "Orbit and Lantern request 44 hours in that window, "
+                        "exceeding confirmed capacity by fourteen hours."
+                    )
+        artifacts.append(human_artifact(
+            "approved-before-oversized-early-allocation",
+            answers={
+                "request.orbit.asset-approval": {
+                    "response": "Approved on 16 September.",
+                    "evidence_refs": [],
+                }
+            },
+        ))
+        first = self.orchestrator.start(
+            decision,
+            artifacts,
+            plan=[f"A{i:02d}" for i in range(1, 11)] + ["A08"],
+            run_id="run.test.oversized-early-allocation",
+        )
+        allocation = human_artifact(
+            "oversized-early-allocation",
+            answers={
+                "request.conflict.allocation": {
+                    "response": "Move fourteen Orbit hours to 18 September.",
+                    "response_data": {
+                        "kind": "ALLOCATION",
+                        "status": "CONFIRMED",
+                        "action": "MOVE",
+                        "project_id": "ORBIT",
+                        "hours": 14,
+                        "source_window": {"start": "2026-09-21", "end": "2026-09-25"},
+                        "target_window": {"start": "2026-09-18", "end": "2026-09-18"},
+                        "target_capacity_hours": 14,
+                    },
+                    "evidence_refs": [],
+                }
+            },
+        )
+        result = self.orchestrator.resume(
+            first["run_record"]["run_id"],
+            [allocation],
+            plan=["A08", "A09", "A10", "A11", "A12"],
+        )
+        resource = next(
+            item for item in result["decision"]["conflicts"]
+            if item["type"] == "RESOURCE"
+        )
+        self.assertEqual(resource["status"], "OPEN")
+        self.assertNotEqual(
+            result["decision"]["meeting_gate"]["recommendation"],
+            "NO_MEETING",
+        )
+
     def test_allocation_must_remove_demand_without_breaking_deadline(self):
         cases = (
             (

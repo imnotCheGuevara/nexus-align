@@ -256,10 +256,12 @@ def _feasible_allocation(
     resource_numbers: dict[str, Any],
     asset_response: dict[str, Any],
 ) -> bool:
+    project_id = response_data.get("project_id")
     if (
         response_data.get("kind") != "ALLOCATION"
         or response_data.get("status") != "CONFIRMED"
         or response_data.get("action") not in {"MOVE", "DEFER", "REALLOCATE"}
+        or project_id not in {"ORBIT", "LANTERN"}
     ):
         return False
     try:
@@ -281,7 +283,17 @@ def _feasible_allocation(
         return False
     if hours < shortfall or target_capacity < hours:
         return False
-    if response_data.get("project_id") == "ORBIT" and target_window[0] < confirmed_window[0]:
+    if project_id == "ORBIT" and target_window[0] < confirmed_window[0]:
+        movable_hours = resource_numbers.get("movable_early")
+        early_capacity = resource_numbers.get("early_capacity")
+        if (
+            movable_hours is None
+            or early_capacity is None
+            or hours > movable_hours
+            or hours > early_capacity
+            or target_capacity > early_capacity
+        ):
+            return False
         early_date = resource_numbers.get("early_capacity_date")
         context_year = _context_year(resource_numbers)
         normalized_early = (
@@ -314,7 +326,7 @@ def _feasible_allocation(
             or not _timely_asset_approval(asset_response, deadline)
         ):
             return False
-    if response_data.get("project_id") == "LANTERN":
+    if project_id == "LANTERN":
         deadline_value = resource_numbers.get("regulatory_deadline")
         deadline = date(*deadline_value) if deadline_value else None
         if not deadline or target_window[1] > deadline:
@@ -322,14 +334,78 @@ def _feasible_allocation(
     return True
 
 
+def _validated_response_data(
+    request_id: str,
+    supplied: Any,
+) -> dict[str, Any] | None:
+    if not isinstance(supplied, dict):
+        return None
+    if request_id == "request.orbit.asset-approval":
+        allowed = {"kind", "status", "approved_on"}
+        if set(supplied) - allowed or supplied.get("kind") != "ASSET_APPROVAL":
+            return None
+        status = supplied.get("status")
+        if status not in {"CONFIRMED", "REJECTED", "UNKNOWN"}:
+            return None
+        if status == "CONFIRMED":
+            try:
+                date.fromisoformat(supplied["approved_on"])
+            except (KeyError, TypeError, ValueError):
+                return None
+        return deepcopy(supplied)
+    if request_id == "request.conflict.allocation":
+        allowed = {
+            "kind", "status", "action", "project_id", "hours",
+            "source_window", "target_window", "target_capacity_hours",
+        }
+        if set(supplied) - allowed or supplied.get("kind") != "ALLOCATION":
+            return None
+        status = supplied.get("status")
+        if status not in {"CONFIRMED", "PROPOSED", "UNKNOWN"}:
+            return None
+        if status != "CONFIRMED":
+            return {"kind": "ALLOCATION", "status": status}
+        hours = supplied.get("hours")
+        target_capacity = supplied.get("target_capacity_hours")
+        if (
+            not isinstance(hours, (int, float))
+            or isinstance(hours, bool)
+            or not isinstance(target_capacity, (int, float))
+            or isinstance(target_capacity, bool)
+        ):
+            return None
+        if (
+            supplied.get("action") not in {"MOVE", "DEFER", "REALLOCATE"}
+            or supplied.get("project_id") not in {"ORBIT", "LANTERN"}
+            or hours <= 0
+            or target_capacity < 0
+            or not isinstance(supplied.get("source_window"), dict)
+            or set(supplied["source_window"]) != {"start", "end"}
+            or not isinstance(supplied.get("target_window"), dict)
+            or set(supplied["target_window"]) != {"start", "end"}
+            or not _date_window(supplied.get("source_window"))
+            or not _date_window(supplied.get("target_window"))
+        ):
+            return None
+        return deepcopy(supplied)
+    return None
+
+
 def _normalize_answer(
     request_id: str,
     value: dict[str, Any],
     resource_numbers: dict[str, Any] | None,
 ) -> dict[str, Any]:
-    supplied = value.get("response_data")
-    if isinstance(supplied, dict):
-        return deepcopy(supplied)
+    if "response_data" in value:
+        supplied = _validated_response_data(request_id, value["response_data"])
+        if supplied is not None:
+            return supplied
+        kind = (
+            "ASSET_APPROVAL"
+            if request_id == "request.orbit.asset-approval"
+            else "ALLOCATION"
+        )
+        return {"kind": kind, "status": "UNKNOWN"}
     text = value.get("response", "").lower().strip()
     if request_id != "request.orbit.asset-approval":
         return {"kind": "ALLOCATION", "status": "UNKNOWN"}
