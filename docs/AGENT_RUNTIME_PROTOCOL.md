@@ -28,7 +28,7 @@ Responses use one of three statuses:
 - `NEEDS_INPUT`: required evidence, reply, role, or authority information is missing. Silence stays unresolved.
 - `FAILED`: processing stopped with a structured error. Failed responses cannot contain Decision Object updates.
 
-Agent-specific payloads preserve a typed boundary between extraction and decision rules. A03 writes normalized `resource_facts` into the issue graph with evidence references. A08 writes typed `response_data` for approval and allocation replies. A09 consumes those structures for arithmetic, date-window, capacity, and hard-deadline checks; it does not treat free-form allocation text as proof that a conflict is resolved. Unknown or incomplete facts remain blocking.
+Agent-specific payloads preserve a typed boundary between extraction and decision rules. A03 writes normalized `resource_facts` into the issue graph with evidence references. A08 writes typed response data into its `CLARIFICATION` runtime artifact, keyed by request ID; the frozen Decision Object V1 request remains unchanged. A09 consumes those artifacts for arithmetic, date-window, capacity, prerequisite, and hard-deadline checks. It does not treat free-form allocation text as proof that a conflict is resolved. Unknown or incomplete facts remain blocking.
 
 ## Decision Object adaptation
 
@@ -43,7 +43,7 @@ Agents never write stored Decision Objects directly. A response may propose `can
 | A05 Cognitive Profile | cognitive-profile artifact only |
 | A06 Relevance Routing | `requests`; routing-plan artifact |
 | A07 Cognitive Translation | role-packet artifact only |
-| A08 Clarification | `requests`, `evidence_gaps`; typed response data and clarification artifact |
+| A08 Clarification | `requests`, `evidence_gaps`; typed response data in clarification artifact |
 | A09 Conflict Detection | `conflicts`; deterministic checks over structured facts |
 | A10 Conflict Classification | `conflicts` |
 | A11 Consensus Readiness | `readiness` |

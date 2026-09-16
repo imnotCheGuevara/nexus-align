@@ -67,25 +67,13 @@ class DecisionObjectSchemaTests(unittest.TestCase):
         instance["requests"][1]["status"] = "NO_RESPONSE"
         self.assert_rejected(instance, "response")
 
-    def test_confirmed_allocation_requires_machine_checkable_facts(self) -> None:
+    def test_runtime_response_data_is_not_persisted_in_v1_requests(self) -> None:
         instance = deepcopy(self.normal)
         instance["requests"][0]["response_data"] = {
             "kind": "ALLOCATION",
             "status": "CONFIRMED",
-            "action": "MOVE",
-            "project_id": "ORBIT",
-            "hours": 8,
         }
-        self.assert_rejected(instance, "not valid under any")
-
-    def test_structured_approval_rejects_invalid_calendar_date(self) -> None:
-        instance = deepcopy(self.normal)
-        instance["requests"][0]["response_data"] = {
-            "kind": "ASSET_APPROVAL",
-            "status": "CONFIRMED",
-            "approved_on": "2026-02-30",
-        }
-        self.assert_rejected(instance, "not valid under any")
+        self.assert_rejected(instance, "response_data")
 
     def test_agent_cannot_record_final_action(self) -> None:
         instance = deepcopy(self.normal)

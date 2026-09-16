@@ -71,65 +71,6 @@
       "items": { "$ref": "#/$defs/text" },
       "uniqueItems": true
     },
-    "dateWindow": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["start", "end"],
-      "properties": {
-        "start": { "type": "string", "format": "date" },
-        "end": { "type": "string", "format": "date" }
-      }
-    },
-    "responseData": {
-      "oneOf": [
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["kind", "status"],
-          "properties": {
-            "kind": { "const": "ASSET_APPROVAL" },
-            "status": { "enum": ["CONFIRMED", "REJECTED", "UNKNOWN"] },
-            "approved_on": { "type": "string", "format": "date" }
-          },
-          "allOf": [
-            {
-              "if": { "properties": { "status": { "const": "CONFIRMED" } } },
-              "then": { "required": ["approved_on"] }
-            }
-          ]
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["kind", "status"],
-          "properties": {
-            "kind": { "const": "ALLOCATION" },
-            "status": { "enum": ["CONFIRMED", "PROPOSED", "UNKNOWN"] },
-            "action": { "enum": ["MOVE", "DEFER", "REALLOCATE"] },
-            "project_id": { "enum": ["ORBIT", "LANTERN"] },
-            "hours": { "type": "number", "exclusiveMinimum": 0 },
-            "source_window": { "$ref": "#/$defs/dateWindow" },
-            "target_window": { "$ref": "#/$defs/dateWindow" },
-            "target_capacity_hours": { "type": "number", "minimum": 0 }
-          },
-          "allOf": [
-            {
-              "if": { "properties": { "status": { "const": "CONFIRMED" } } },
-              "then": {
-                "required": [
-                  "action",
-                  "project_id",
-                  "hours",
-                  "source_window",
-                  "target_window",
-                  "target_capacity_hours"
-                ]
-              }
-            }
-          ]
-        }
-      ]
-    },
     "stage": {
       "enum": [
         "INTAKE",
@@ -353,7 +294,6 @@
         "question": { "$ref": "#/$defs/text" },
         "status": { "enum": ["OPEN", "ANSWERED", "NO_RESPONSE"] },
         "response": { "$ref": "#/$defs/text" },
-        "response_data": { "$ref": "#/$defs/responseData" },
         "evidence_refs": { "$ref": "#/$defs/idList" }
       },
       "allOf": [

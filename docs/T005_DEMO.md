@@ -46,7 +46,7 @@ python -m app.demo answer RUN_ID request.conflict.allocation \
   --response-data allocation.json
 ```
 
-A08 stores the normalized response data. A09 verifies that the source window matches the constrained window, the target does not overlap it, target capacity covers the moved hours, and Lantern never moves past its regulatory deadline. Missing or unstructured facts remain blocked.
+A08 stores the normalized response data in a `CLARIFICATION` runtime artifact linked by request ID; it does not add fields to the frozen Decision Object V1. A09 verifies that the source window matches the constrained window, the target does not overlap it, target capacity covers the moved hours, Orbit's early-work approval prerequisite is satisfied, and Lantern never moves past its regulatory deadline. Missing or unstructured facts remain blocked.
 
 Every Gate result waits for a human. Confirm or override it with a role that has confirmed decision or risk authority:
 
