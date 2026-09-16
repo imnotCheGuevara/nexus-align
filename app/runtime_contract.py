@@ -28,6 +28,21 @@ AGENT_UPDATE_SECTIONS = {
     "A12": {"meeting_gate"},
 }
 
+AGENT_OUTPUT_TYPES = {
+    "A01": {"CONTEXT_SUMMARY"},
+    "A02": {"EVIDENCE_CANDIDATES"},
+    "A03": {"ISSUE_GRAPH"},
+    "A04": {"STAKEHOLDER_MAP"},
+    "A05": {"COGNITIVE_PROFILE"},
+    "A06": {"ROUTING_PLAN"},
+    "A07": {"ROLE_PACKET"},
+    "A08": {"CLARIFICATION"},
+    "A09": {"CONFLICT_CANDIDATES"},
+    "A10": {"CLASSIFIED_CONFLICTS"},
+    "A11": {"READINESS_ASSESSMENT"},
+    "A12": {"GATE_RECOMMENDATION"},
+}
+
 
 def load_json(path: Path) -> dict[str, Any]:
     with path.open(encoding="utf-8") as handle:
@@ -82,6 +97,13 @@ def validate_exchange(
         if update["section"] not in allowed_sections:
             errors.append(
                 f"response.candidate_updates[{index}].section is not allowed for "
+                f"{request['agent_id']}"
+            )
+    allowed_artifact_types = AGENT_OUTPUT_TYPES[request["agent_id"]]
+    for index, artifact in enumerate(response["output_artifacts"]):
+        if artifact["artifact_type"] not in allowed_artifact_types:
+            errors.append(
+                f"response.output_artifacts[{index}].artifact_type is not allowed for "
                 f"{request['agent_id']}"
             )
     return errors

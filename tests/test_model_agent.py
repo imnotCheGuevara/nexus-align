@@ -70,10 +70,11 @@ class ModelAgentTests(unittest.TestCase):
         def fake_urlopen(request, timeout):
             captured["url"] = request.full_url
             captured["authorization"] = request.headers["Authorization"]
+            captured["payload"] = json.loads(request.data)
             return FakeResponse(json.dumps(api_result).encode())
 
         agent = OpenAIEnvelopeAgent(
-            "A03", ("ISSUE_INPUT",), ("issue",),
+            "A05", ("STAKEHOLDER_MAP",), (),
             model="deepseek-flash", api_key="deepseek-test-key", provider="deepseek",
         )
         with patch("app.model_agent.urlopen", side_effect=fake_urlopen):
@@ -81,6 +82,7 @@ class ModelAgentTests(unittest.TestCase):
         self.assertEqual(captured["url"], "https://api.deepseek.com/responses")
         self.assertEqual(captured["authorization"], "Bearer deepseek-test-key")
         self.assertEqual(agent.model_info["provider"], "deepseek")
+        self.assertIn("exactly one COGNITIVE_PROFILE", captured["payload"]["instructions"])
 
 
 if __name__ == "__main__":

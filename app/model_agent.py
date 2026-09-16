@@ -22,6 +22,17 @@ RESPONSE_SCHEMA_DEFS = (
     "responseEnvelope",
 )
 
+AGENT_TASK_INSTRUCTIONS = {
+    "A05": (
+        "Act only as the Cognitive Profile Agent. candidate_updates must be empty. "
+        "Return exactly one COGNITIVE_PROFILE output artifact. Its content must contain "
+        "profiles for every role in the DECISION_VIEW: copy only known responsibilities "
+        "into known, list preferred_format, domain_familiarity, and accessibility_needs "
+        "as unknown, and set inferences to an empty array. Do not perform evidence "
+        "retrieval, priority analysis, conflict analysis, or infer personal traits."
+    ),
+}
+
 
 def _response_output_schema() -> dict[str, Any]:
     runtime_schema = load_json(DEFAULT_RUNTIME_SCHEMA)
@@ -97,6 +108,9 @@ class OpenAIEnvelopeAgent:
             f"sections allowed for {self.agent_id}: {allowed}. Keep the response concise; "
             "when no candidate section is allowed, candidate_updates must be an empty array."
         )
+        task_instructions = AGENT_TASK_INSTRUCTIONS.get(self.agent_id)
+        if task_instructions:
+            instructions = f"{instructions} {task_instructions}"
         payload = {
             "model": self.model,
             "instructions": instructions,

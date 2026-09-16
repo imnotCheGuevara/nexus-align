@@ -76,6 +76,14 @@ class AgentRuntimeProtocolTests(unittest.TestCase):
             validate_exchange(self.request, response),
         )
 
+    def test_agent_cannot_return_another_agents_artifact_type(self) -> None:
+        response = deepcopy(self.success)
+        response["output_artifacts"][0]["artifact_type"] = "COGNITIVE_PROFILE"
+        self.assertIn(
+            "response.output_artifacts[0].artifact_type is not allowed for A02",
+            validate_exchange(self.request, response),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

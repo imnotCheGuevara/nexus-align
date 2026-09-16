@@ -1,0 +1,398 @@
+{
+  "document_type": "RUN_RECORD",
+  "protocol_version": "1.0.0",
+  "run_id": "run.86e872ef66e84ab684c85a139adf18cd",
+  "decision_id": "decision.shared-design-capacity",
+  "supersedes_run_id": null,
+  "status": "COMPLETED",
+  "started_at": "2026-09-16T14:22:43.447935Z",
+  "completed_at": "2026-09-16T14:23:44.205784Z",
+  "calls": [
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.001.a01",
+      "agent_id": "A01",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.001.a01.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.001.a01.01.response",
+      "started_at": "2026-09-16T14:22:43.505241Z",
+      "completed_at": "2026-09-16T14:22:43.510100Z",
+      "duration_ms": 0,
+      "input_artifact_ids": [
+        "artifact.issue.input",
+        "artifact.source.project-orbit-brief",
+        "artifact.source.project-lantern-brief",
+        "artifact.source.shared-design-capacity",
+        "artifact.source.portfolio-priority-policy",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.001"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.001.a01.context_summary"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.002.a02",
+      "agent_id": "A02",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.002.a02.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.002.a02.01.response",
+      "started_at": "2026-09-16T14:22:43.520213Z",
+      "completed_at": "2026-09-16T14:22:43.530734Z",
+      "duration_ms": 0,
+      "input_artifact_ids": [
+        "artifact.source.project-orbit-brief",
+        "artifact.source.project-lantern-brief",
+        "artifact.source.shared-design-capacity",
+        "artifact.source.portfolio-priority-policy",
+        "artifact.human.role-confirmations",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.002"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.002.a02.evidence_candidates"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.003.a03",
+      "agent_id": "A03",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.003.a03.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.003.a03.01.response",
+      "started_at": "2026-09-16T14:22:43.546064Z",
+      "completed_at": "2026-09-16T14:22:43.558908Z",
+      "duration_ms": 5,
+      "input_artifact_ids": [
+        "artifact.issue.input",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.002.a02.evidence_candidates",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.003"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.003.a03.issue_graph"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.004.a04",
+      "agent_id": "A04",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.004.a04.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.004.a04.01.response",
+      "started_at": "2026-09-16T14:22:43.575656Z",
+      "completed_at": "2026-09-16T14:22:43.581425Z",
+      "duration_ms": 0,
+      "input_artifact_ids": [
+        "artifact.source.project-orbit-brief",
+        "artifact.source.project-lantern-brief",
+        "artifact.source.shared-design-capacity",
+        "artifact.source.portfolio-priority-policy",
+        "artifact.human.role-confirmations",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.004"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.004.a04.stakeholder_map"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.005.a05",
+      "agent_id": "A05",
+      "attempt": 1,
+      "mode": "MODEL",
+      "model": {
+        "provider": "deepseek",
+        "model": "deepseek-flash",
+        "prompt_version": "agent-envelope-1.0.0"
+      },
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.005.a05.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.005.a05.01.response",
+      "started_at": "2026-09-16T14:22:43.599170Z",
+      "completed_at": "2026-09-16T14:22:48.749989Z",
+      "duration_ms": 5140,
+      "input_artifact_ids": [
+        "artifact.source.project-orbit-brief",
+        "artifact.source.project-lantern-brief",
+        "artifact.source.shared-design-capacity",
+        "artifact.source.portfolio-priority-policy",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.004.a04.stakeholder_map",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.005"
+      ],
+      "output_artifact_ids": [
+        "artifact.cognitive-profile.run.86e872ef66e84ab684c85a139adf18cd.005.a05"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.006.a06",
+      "agent_id": "A06",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.006.a06.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.006.a06.01.response",
+      "started_at": "2026-09-16T14:22:48.774000Z",
+      "completed_at": "2026-09-16T14:22:48.782957Z",
+      "duration_ms": 0,
+      "input_artifact_ids": [
+        "artifact.source.project-orbit-brief",
+        "artifact.source.project-lantern-brief",
+        "artifact.source.shared-design-capacity",
+        "artifact.source.portfolio-priority-policy",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.003.a03.issue_graph",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.004.a04.stakeholder_map",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.006"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.006.a06.routing_plan"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.007.a07",
+      "agent_id": "A07",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.007.a07.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.007.a07.01.response",
+      "started_at": "2026-09-16T14:22:48.804582Z",
+      "completed_at": "2026-09-16T14:22:48.812780Z",
+      "duration_ms": 0,
+      "input_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.006.a06.routing_plan",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.007"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.007.a07.role_packet"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.008.a08",
+      "agent_id": "A08",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "NEEDS_INPUT",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.008.a08.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.008.a08.01.response",
+      "started_at": "2026-09-16T14:22:48.835636Z",
+      "completed_at": "2026-09-16T14:22:48.841796Z",
+      "duration_ms": 0,
+      "input_artifact_ids": [
+        "artifact.human.role-confirmations",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.003.a03.issue_graph",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.007.a07.role_packet",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.008"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.008.a08.clarification"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.009.a08",
+      "agent_id": "A08",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.009.a08.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.009.a08.01.response",
+      "started_at": "2026-09-16T14:23:07.318897Z",
+      "completed_at": "2026-09-16T14:23:07.326390Z",
+      "duration_ms": 1,
+      "input_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.003.a03.issue_graph",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.007.a07.role_packet",
+        "artifact.human.role-confirmations",
+        "artifact.human.answer.request.orbit.asset-approval",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.009"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.009.a08.clarification"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.010.a02",
+      "agent_id": "A02",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.010.a02.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.010.a02.01.response",
+      "started_at": "2026-09-16T14:23:07.352104Z",
+      "completed_at": "2026-09-16T14:23:07.363174Z",
+      "duration_ms": 0,
+      "input_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.008.a08.clarification",
+        "artifact.human.role-confirmations",
+        "artifact.source.portfolio-priority-policy",
+        "artifact.source.project-lantern-brief",
+        "artifact.source.project-orbit-brief",
+        "artifact.source.shared-design-capacity",
+        "artifact.human.answer.request.orbit.asset-approval",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.009.a08.clarification",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.010"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.010.a02.evidence_candidates"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.011.a09",
+      "agent_id": "A09",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.011.a09.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.011.a09.01.response",
+      "started_at": "2026-09-16T14:23:07.391535Z",
+      "completed_at": "2026-09-16T14:23:07.402272Z",
+      "duration_ms": 1,
+      "input_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.002.a02.evidence_candidates",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.003.a03.issue_graph",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.008.a08.clarification",
+        "artifact.human.role-confirmations",
+        "artifact.human.answer.request.orbit.asset-approval",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.009.a08.clarification",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.010.a02.evidence_candidates",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.011"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.011.a09.conflict_candidates"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.012.a10",
+      "agent_id": "A10",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.012.a10.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.012.a10.01.response",
+      "started_at": "2026-09-16T14:23:07.430476Z",
+      "completed_at": "2026-09-16T14:23:07.433355Z",
+      "duration_ms": 0,
+      "input_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.011.a09.conflict_candidates",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.012"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.012.a10.classified_conflicts"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.013.a08",
+      "agent_id": "A08",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.013.a08.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.013.a08.01.response",
+      "started_at": "2026-09-16T14:23:07.464062Z",
+      "completed_at": "2026-09-16T14:23:07.471073Z",
+      "duration_ms": 0,
+      "input_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.003.a03.issue_graph",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.007.a07.role_packet",
+        "artifact.human.role-confirmations",
+        "artifact.human.answer.request.orbit.asset-approval",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.013"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.013.a08.clarification"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.014.a11",
+      "agent_id": "A11",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.014.a11.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.014.a11.01.response",
+      "started_at": "2026-09-16T14:23:07.504359Z",
+      "completed_at": "2026-09-16T14:23:07.507890Z",
+      "duration_ms": 0,
+      "input_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.008.a08.clarification",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.009.a08.clarification",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.012.a10.classified_conflicts",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.013.a08.clarification",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.014"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.014.a11.readiness_assessment"
+      ],
+      "error": null
+    },
+    {
+      "call_id": "call.run.86e872ef66e84ab684c85a139adf18cd.015.a12",
+      "agent_id": "A12",
+      "attempt": 1,
+      "mode": "DETERMINISTIC",
+      "model": null,
+      "status": "SUCCEEDED",
+      "request_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.015.a12.01.request",
+      "response_message_id": "msg.call.run.86e872ef66e84ab684c85a139adf18cd.015.a12.01.response",
+      "started_at": "2026-09-16T14:23:07.541762Z",
+      "completed_at": "2026-09-16T14:23:07.545396Z",
+      "duration_ms": 0,
+      "input_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.004.a04.stakeholder_map",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.012.a10.classified_conflicts",
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.014.a11.readiness_assessment",
+        "artifact.view.run.86e872ef66e84ab684c85a139adf18cd.015"
+      ],
+      "output_artifact_ids": [
+        "artifact.call.run.86e872ef66e84ab684c85a139adf18cd.015.a12.gate_recommendation"
+      ],
+      "error": null
+    }
+  ],
+  "decision_snapshot_ids": [
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.001",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.002",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.003",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.004",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.005",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.006",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.007",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.008",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.009",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.010",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.011",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.012",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.013",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.014",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.015",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.016",
+    "snapshot.run.86e872ef66e84ab684c85a139adf18cd.017"
+  ]
+}
