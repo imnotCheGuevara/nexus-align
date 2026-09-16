@@ -665,6 +665,71 @@ class OrchestratorTests(unittest.TestCase):
             "NO_MEETING",
         )
 
+    def test_allocation_cannot_exceed_project_demand(self):
+        decision, artifacts = self.start_inputs()
+        for artifact in artifacts:
+            if artifact["artifact_type"] != "SOURCE_MATERIAL":
+                continue
+            for excerpt in artifact["content"]["excerpts"]:
+                if excerpt["quote_span"] == "capacity.window":
+                    excerpt["text"] = (
+                        "The shared design team has 10 allocatable hours during "
+                        "21-25 September 2026."
+                    )
+                elif excerpt["quote_span"] == "capacity.shortfall":
+                    excerpt["text"] = (
+                        "Orbit and Lantern request 44 hours in that window, "
+                        "exceeding confirmed capacity by 34 hours."
+                    )
+        artifacts.append(human_artifact(
+            "not-approved-before-excessive-project-allocation",
+            answers={
+                "request.orbit.asset-approval": {
+                    "response": "Not approved.",
+                    "evidence_refs": [],
+                }
+            },
+        ))
+        first = self.orchestrator.start(
+            decision,
+            artifacts,
+            plan=[f"A{i:02d}" for i in range(1, 11)] + ["A08"],
+            run_id="run.test.excessive-project-allocation",
+        )
+        allocation = human_artifact(
+            "excessive-project-allocation",
+            answers={
+                "request.conflict.allocation": {
+                    "response": "Move 34 Orbit hours to 2026-09-28.",
+                    "response_data": {
+                        "kind": "ALLOCATION",
+                        "status": "CONFIRMED",
+                        "action": "MOVE",
+                        "project_id": "ORBIT",
+                        "hours": 34,
+                        "source_window": {"start": "2026-09-21", "end": "2026-09-25"},
+                        "target_window": {"start": "2026-09-28", "end": "2026-09-28"},
+                        "target_capacity_hours": 34,
+                    },
+                    "evidence_refs": [],
+                }
+            },
+        )
+        result = self.orchestrator.resume(
+            first["run_record"]["run_id"],
+            [allocation],
+            plan=["A08", "A09", "A10", "A11", "A12"],
+        )
+        resource = next(
+            item for item in result["decision"]["conflicts"]
+            if item["type"] == "RESOURCE"
+        )
+        self.assertEqual(resource["status"], "OPEN")
+        self.assertNotEqual(
+            result["decision"]["meeting_gate"]["recommendation"],
+            "NO_MEETING",
+        )
+
     def test_allocation_must_remove_demand_without_breaking_deadline(self):
         cases = (
             (

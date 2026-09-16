@@ -53,6 +53,7 @@ def _resource_numbers(statements: list[str]) -> dict[str, Any] | None:
 
     demand_parts: list[float] = []
     aggregate_demands: list[float] = []
+    project_demands: dict[str, float] = {}
     capacity: float | None = None
     movable_early: float | None = None
     early_capacity: float | None = None
@@ -75,6 +76,9 @@ def _resource_numbers(statements: list[str]) -> dict[str, Any] | None:
                 aggregate_demands.extend(request_matches)
             else:
                 demand_parts.extend(request_matches)
+                project_match = re.search(r"\bproject\s+(orbit|lantern)\b", text)
+                if project_match and len(request_matches) == 1:
+                    project_demands[project_match.group(1).upper()] = request_matches[0]
         if capacity is None and "allocatable" in text:
             matches = _hour_values(
                 rf"\b({_NUMBER_PATTERN})(?:[-\s]+allocatable\s+hours?)",
@@ -171,6 +175,7 @@ def _resource_numbers(statements: list[str]) -> dict[str, Any] | None:
     return {
         "status": status,
         "demand": demand,
+        "project_demands": project_demands,
         "capacity": capacity,
         "shortfall": demand - capacity if demand is not None and capacity is not None and demand > capacity else None,
         "movable_early": movable_early,
@@ -281,7 +286,20 @@ def _feasible_allocation(
     )
     if source_window != confirmed_window or overlaps_target:
         return False
-    if hours < shortfall or target_capacity < hours:
+    project_demands = resource_numbers.get("project_demands")
+    try:
+        project_demand = float(project_demands[project_id])
+        total_demand = float(resource_numbers["demand"])
+        source_capacity = float(resource_numbers["capacity"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    remaining_demand = total_demand - hours
+    if (
+        hours < shortfall
+        or hours > project_demand
+        or remaining_demand > source_capacity
+        or target_capacity < hours
+    ):
         return False
     if project_id == "ORBIT" and target_window[0] < confirmed_window[0]:
         movable_hours = resource_numbers.get("movable_early")
