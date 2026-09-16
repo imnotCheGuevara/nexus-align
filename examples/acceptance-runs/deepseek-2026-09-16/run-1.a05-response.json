@@ -1,84 +1,83 @@
 {
   "document_type": "AGENT_RESPONSE",
   "protocol_version": "1.0.0",
-  "message_id": "msg.call.run.6e99f618ebbb41e185103fead6b1c518.005.a05.01.response",
-  "parent_message_id": "msg.call.run.6e99f618ebbb41e185103fead6b1c518.005.a05.01.request",
-  "run_id": "run.6e99f618ebbb41e185103fead6b1c518",
-  "call_id": "call.run.6e99f618ebbb41e185103fead6b1c518.005.a05",
+  "message_id": "msg.call.run.5f785557ed074ff08419a96e6c4e79cb.005.a05.01.response",
+  "parent_message_id": "msg.call.run.5f785557ed074ff08419a96e6c4e79cb.005.a05.01.request",
+  "run_id": "run.5f785557ed074ff08419a96e6c4e79cb",
+  "call_id": "call.run.5f785557ed074ff08419a96e6c4e79cb.005.a05",
   "decision_ref": {
     "decision_id": "decision.shared-design-capacity",
     "schema_version": "1.0.0",
-    "snapshot_id": "snapshot.run.6e99f618ebbb41e185103fead6b1c518.005"
+    "snapshot_id": "snapshot.run.5f785557ed074ff08419a96e6c4e79cb.005"
   },
   "agent_id": "A05",
   "attempt": 1,
-  "created_at": "2026-09-16T14:19:33.000000Z",
+  "created_at": "2026-09-16T14:28:58Z",
   "status": "SUCCEEDED",
   "candidate_updates": [],
   "output_artifacts": [
     {
-      "artifact_id": "artifact.call.run.6e99f618ebbb41e185103fead6b1c518.005.a05.cognitive_profile",
+      "artifact_id": "artifact.call.run.5f785557ed074ff08419a96e6c4e79cb.005.a05.cognitive_profile",
       "artifact_type": "COGNITIVE_PROFILE",
       "content": {
         "profiles": [
           {
             "role_id": "role.orbit-lead",
-            "name": "Orbit Lead",
             "known": {
               "responsibilities": [
                 "INFORMATION_HOLDER",
                 "AFFECTED_PARTY"
               ]
             },
-            "preferred_format": "unknown",
-            "domain_familiarity": "unknown",
-            "accessibility_needs": "unknown",
-            "inferences": []
+            "unknown": [
+              "preferred_format",
+              "domain_familiarity",
+              "accessibility_needs"
+            ]
           },
           {
             "role_id": "role.lantern-risk-owner",
-            "name": "Lantern Risk Owner",
             "known": {
               "responsibilities": [
                 "INFORMATION_HOLDER",
                 "RISK_OWNER"
               ]
             },
-            "preferred_format": "unknown",
-            "domain_familiarity": "unknown",
-            "accessibility_needs": "unknown",
-            "inferences": []
+            "unknown": [
+              "preferred_format",
+              "domain_familiarity",
+              "accessibility_needs"
+            ]
           },
           {
             "role_id": "role.design-resource-owner",
-            "name": "Design Resource Owner",
             "known": {
               "responsibilities": [
                 "INFORMATION_HOLDER",
                 "RESOURCE_OWNER"
               ]
             },
-            "preferred_format": "unknown",
-            "domain_familiarity": "unknown",
-            "accessibility_needs": "unknown",
-            "inferences": []
+            "unknown": [
+              "preferred_format",
+              "domain_familiarity",
+              "accessibility_needs"
+            ]
           },
           {
             "role_id": "role.portfolio-director",
-            "name": "Portfolio Director",
             "known": {
               "responsibilities": [
                 "DECISION_AUTHORITY"
               ]
             },
-            "preferred_format": "unknown",
-            "domain_familiarity": "unknown",
-            "accessibility_needs": "unknown",
-            "inferences": []
+            "unknown": [
+              "preferred_format",
+              "domain_familiarity",
+              "accessibility_needs"
+            ]
           }
         ],
-        "uncertainty_preserved": true,
-        "notes": "Profiles restricted to role facts carried in the DECISION_VIEW; no personal traits inferred and no preferences observed."
+        "inferences": []
       },
       "evidence_refs": []
     }

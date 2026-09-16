@@ -83,6 +83,16 @@ class ModelAgentTests(unittest.TestCase):
         self.assertEqual(captured["authorization"], "Bearer deepseek-test-key")
         self.assertEqual(agent.model_info["provider"], "deepseek")
         self.assertIn("exactly one COGNITIVE_PROFILE", captured["payload"]["instructions"])
+        schema = captured["payload"]["text"]["format"]["schema"]
+        self.assertEqual(
+            schema["$defs"]["artifact"]["properties"]["artifact_type"],
+            {"const": "COGNITIVE_PROFILE"},
+        )
+        self.assertEqual(
+            schema["$defs"]["responseEnvelope"]["properties"]
+            ["candidate_updates"]["maxItems"],
+            0,
+        )
 
 
 if __name__ == "__main__":

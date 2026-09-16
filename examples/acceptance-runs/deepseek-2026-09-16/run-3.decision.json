@@ -21,84 +21,84 @@
       {
         "from_stage": "INTAKE",
         "to_stage": "EVIDENCE",
-        "at": "2026-09-16T14:22:43.518060Z",
+        "at": "2026-09-16T14:30:18.096639Z",
         "by": "SYSTEM",
         "reason": "Route to A02"
       },
       {
         "from_stage": "EVIDENCE",
         "to_stage": "ROLES",
-        "at": "2026-09-16T14:22:43.571093Z",
+        "at": "2026-09-16T14:30:18.147136Z",
         "by": "SYSTEM",
         "reason": "Route to A04"
       },
       {
         "from_stage": "ROLES",
         "to_stage": "ASYNC",
-        "at": "2026-09-16T14:22:48.768847Z",
+        "at": "2026-09-16T14:30:23.043129Z",
         "by": "SYSTEM",
         "reason": "Route to A06"
       },
       {
         "from_stage": "ASYNC",
         "to_stage": "EVIDENCE",
-        "at": "2026-09-16T14:23:07.345694Z",
+        "at": "2026-09-16T14:30:32.456348Z",
         "by": "SYSTEM",
         "reason": "Route to A02"
       },
       {
         "from_stage": "EVIDENCE",
         "to_stage": "ASYNC",
-        "at": "2026-09-16T14:23:07.385070Z",
+        "at": "2026-09-16T14:30:32.494934Z",
         "by": "SYSTEM",
         "reason": "Route to A09"
       },
       {
         "from_stage": "ASYNC",
         "to_stage": "CONFLICTS",
-        "at": "2026-09-16T14:23:07.385082Z",
+        "at": "2026-09-16T14:30:32.494947Z",
         "by": "SYSTEM",
         "reason": "Route to A09"
       },
       {
         "from_stage": "CONFLICTS",
         "to_stage": "ASYNC",
-        "at": "2026-09-16T14:23:07.457023Z",
+        "at": "2026-09-16T14:30:32.568286Z",
         "by": "SYSTEM",
         "reason": "Route to A08"
       },
       {
         "from_stage": "ASYNC",
         "to_stage": "CONFLICTS",
-        "at": "2026-09-16T14:23:07.497873Z",
+        "at": "2026-09-16T14:30:32.607768Z",
         "by": "SYSTEM",
         "reason": "Route to A11"
       },
       {
         "from_stage": "CONFLICTS",
         "to_stage": "READINESS",
-        "at": "2026-09-16T14:23:07.497887Z",
+        "at": "2026-09-16T14:30:32.607780Z",
         "by": "SYSTEM",
         "reason": "Route to A11"
       },
       {
         "from_stage": "READINESS",
         "to_stage": "GATE",
-        "at": "2026-09-16T14:23:07.535138Z",
+        "at": "2026-09-16T14:30:32.644531Z",
         "by": "SYSTEM",
         "reason": "Route to A12"
       },
       {
         "from_stage": "GATE",
         "to_stage": "HUMAN_REVIEW",
-        "at": "2026-09-16T14:23:07.556032Z",
+        "at": "2026-09-16T14:30:32.667056Z",
         "by": "SYSTEM",
         "reason": "Gate requires human review"
       },
       {
         "from_stage": "HUMAN_REVIEW",
         "to_stage": "COMPLETE",
-        "at": "2026-09-16T14:23:44.136657Z",
+        "at": "2026-09-16T14:30:44.902672Z",
         "by": "HUMAN",
         "reason": "The user reviewed and explicitly confirmed the three NO_MEETING recommendations."
       }
@@ -358,7 +358,7 @@
         "actor_type": "HUMAN",
         "role_id": "role.portfolio-director"
       },
-      "at": "2026-09-16T14:23:44.136448Z",
+      "at": "2026-09-16T14:30:44.902432Z",
       "reason": "The user reviewed and explicitly confirmed the three NO_MEETING recommendations."
     }
   },

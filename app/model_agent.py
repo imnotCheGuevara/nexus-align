@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+from copy import deepcopy
 from typing import Any
 from urllib.request import Request, urlopen
 
@@ -34,15 +35,57 @@ AGENT_TASK_INSTRUCTIONS = {
 }
 
 
-def _response_output_schema() -> dict[str, Any]:
+def _response_output_schema(agent_id: str) -> dict[str, Any]:
     runtime_schema = load_json(DEFAULT_RUNTIME_SCHEMA)
-    return {
+    schema = {
         "$defs": {
-            name: runtime_schema["$defs"][name]
+            name: deepcopy(runtime_schema["$defs"][name])
             for name in RESPONSE_SCHEMA_DEFS
         },
         "$ref": "#/$defs/responseEnvelope",
     }
+    if agent_id == "A05":
+        artifact = schema["$defs"]["artifact"]
+        artifact["properties"]["artifact_type"] = {"const": "COGNITIVE_PROFILE"}
+        artifact["properties"]["content"] = {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["profiles", "inferences"],
+            "properties": {
+                "profiles": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "required": ["role_id", "known", "unknown"],
+                        "properties": {
+                            "role_id": {"$ref": "#/$defs/identifier"},
+                            "known": {
+                                "type": "object",
+                                "additionalProperties": False,
+                                "required": ["responsibilities"],
+                                "properties": {
+                                    "responsibilities": {
+                                        "type": "array",
+                                        "items": {"type": "string"},
+                                    }
+                                },
+                            },
+                            "unknown": {
+                                "type": "array",
+                                "items": {"type": "string"},
+                            },
+                        },
+                    },
+                },
+                "inferences": {"type": "array", "maxItems": 0},
+            },
+        }
+        response = schema["$defs"]["responseEnvelope"]
+        response["properties"]["candidate_updates"]["maxItems"] = 0
+        response["properties"]["output_artifacts"]["minItems"] = 1
+        response["properties"]["output_artifacts"]["maxItems"] = 1
+    return schema
 
 
 class ModelConfigurationError(RuntimeError):
@@ -121,7 +164,7 @@ class OpenAIEnvelopeAgent:
                 "format": {
                     "type": "json_schema",
                     "name": "agent_response",
-                    "schema": _response_output_schema(),
+                    "schema": _response_output_schema(self.agent_id),
                 }
             },
         }

@@ -1,74 +1,83 @@
 {
   "document_type": "AGENT_RESPONSE",
   "protocol_version": "1.0.0",
-  "message_id": "msg.call.run.330b88b3434e483ab9dcc435f43ab969.005.a05.01.response",
-  "parent_message_id": "msg.call.run.330b88b3434e483ab9dcc435f43ab969.005.a05.01.request",
-  "run_id": "run.330b88b3434e483ab9dcc435f43ab969",
-  "call_id": "call.run.330b88b3434e483ab9dcc435f43ab969.005.a05",
+  "message_id": "msg.call.run.7740b14541464e3794fe3a9c9c7332dd.005.a05.01.response",
+  "parent_message_id": "msg.call.run.7740b14541464e3794fe3a9c9c7332dd.005.a05.01.request",
+  "run_id": "run.7740b14541464e3794fe3a9c9c7332dd",
+  "call_id": "call.run.7740b14541464e3794fe3a9c9c7332dd.005.a05",
   "decision_ref": {
     "decision_id": "decision.shared-design-capacity",
     "schema_version": "1.0.0",
-    "snapshot_id": "snapshot.run.330b88b3434e483ab9dcc435f43ab969.005"
+    "snapshot_id": "snapshot.run.7740b14541464e3794fe3a9c9c7332dd.005"
   },
   "agent_id": "A05",
   "attempt": 1,
-  "created_at": "2026-09-16T14:22:05.973537Z",
+  "created_at": "2026-09-16T14:29:49.000Z",
   "status": "SUCCEEDED",
   "candidate_updates": [],
   "output_artifacts": [
     {
-      "artifact_id": "artifact.call.run.330b88b3434e483ab9dcc435f43ab969.005.a05.cognitive_profile",
+      "artifact_id": "artifact.call.run.7740b14541464e3794fe3a9c9c7332dd.005.a05.cognitive_profile",
       "artifact_type": "COGNITIVE_PROFILE",
       "content": {
         "profiles": [
           {
             "role_id": "role.orbit-lead",
-            "name": "Orbit Lead",
-            "known": [
-              "INFORMATION_HOLDER",
-              "AFFECTED_PARTY"
-            ],
-            "preferred_format": "unknown",
-            "domain_familiarity": "unknown",
-            "accessibility_needs": "unknown",
-            "inferences": []
+            "known": {
+              "responsibilities": [
+                "INFORMATION_HOLDER",
+                "AFFECTED_PARTY"
+              ]
+            },
+            "unknown": [
+              "preferred_format",
+              "domain_familiarity",
+              "accessibility_needs"
+            ]
           },
           {
             "role_id": "role.lantern-risk-owner",
-            "name": "Lantern Risk Owner",
-            "known": [
-              "INFORMATION_HOLDER",
-              "RISK_OWNER"
-            ],
-            "preferred_format": "unknown",
-            "domain_familiarity": "unknown",
-            "accessibility_needs": "unknown",
-            "inferences": []
+            "known": {
+              "responsibilities": [
+                "INFORMATION_HOLDER",
+                "RISK_OWNER"
+              ]
+            },
+            "unknown": [
+              "preferred_format",
+              "domain_familiarity",
+              "accessibility_needs"
+            ]
           },
           {
             "role_id": "role.design-resource-owner",
-            "name": "Design Resource Owner",
-            "known": [
-              "INFORMATION_HOLDER",
-              "RESOURCE_OWNER"
-            ],
-            "preferred_format": "unknown",
-            "domain_familiarity": "unknown",
-            "accessibility_needs": "unknown",
-            "inferences": []
+            "known": {
+              "responsibilities": [
+                "INFORMATION_HOLDER",
+                "RESOURCE_OWNER"
+              ]
+            },
+            "unknown": [
+              "preferred_format",
+              "domain_familiarity",
+              "accessibility_needs"
+            ]
           },
           {
             "role_id": "role.portfolio-director",
-            "name": "Portfolio Director",
-            "known": [
-              "DECISION_AUTHORITY"
-            ],
-            "preferred_format": "unknown",
-            "domain_familiarity": "unknown",
-            "accessibility_needs": "unknown",
-            "inferences": []
+            "known": {
+              "responsibilities": [
+                "DECISION_AUTHORITY"
+              ]
+            },
+            "unknown": [
+              "preferred_format",
+              "domain_familiarity",
+              "accessibility_needs"
+            ]
           }
-        ]
+        ],
+        "inferences": []
       },
       "evidence_refs": []
     }

@@ -780,18 +780,24 @@ class RelevanceRoutingAgent(BaseAgent):
 
 class CognitiveTranslationAgent(BaseAgent):
     agent_id = "A07"
-    input_types = ("ROUTING_PLAN",)
+    input_types = ("ROUTING_PLAN", "COGNITIVE_PROFILE")
     decision_sections = ("requests",)
-    required_input_types = ("ROUTING_PLAN",)
+    required_input_types = ("ROUTING_PLAN", "COGNITIVE_PROFILE")
 
     def process(self, request):
         plans = _artifacts(request, "ROUTING_PLAN")
         routes = plans[-1]["content"]["routes"] if plans else []
+        profile_artifacts = _artifacts(request, "COGNITIVE_PROFILE")
+        profiles = {
+            profile["role_id"]: profile
+            for profile in profile_artifacts[-1]["content"]["profiles"]
+        } if profile_artifacts else {}
         packets = [
             {
                 "role_id": route["role_id"],
                 "facts": route["facts"],
                 "questions": route["request_ids"],
+                "audience_profile": deepcopy(profiles.get(route["role_id"], {})),
                 "constraints_preserved": True,
             }
             for route in routes
