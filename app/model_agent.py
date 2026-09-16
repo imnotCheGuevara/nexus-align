@@ -1,4 +1,4 @@
-"""Optional OpenAI Responses API adapter for real-model Agent calls."""
+"""Optional Responses API adapter for real-model Agent calls."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ class ModelConfigurationError(RuntimeError):
 
 
 class OpenAIEnvelopeAgent:
-    """Ask a model for one complete Agent response envelope.
+    """Ask an OpenAI-compatible model for one complete Agent response envelope.
 
     The orchestrator still validates correlation, allowed sections, and the final
     Decision Object. Invalid model output is never applied directly.
@@ -30,20 +30,35 @@ class OpenAIEnvelopeAgent:
         decision_sections: tuple[str, ...],
         model: str | None = None,
         api_key: str | None = None,
+        provider: str | None = None,
         timeout_seconds: float = 30.0,
     ) -> None:
         self.agent_id = agent_id
         self.input_types = input_types
         self.decision_sections = decision_sections
-        self.model = model or os.getenv("NEXUS_OPENAI_MODEL")
-        self.api_key = api_key or os.getenv("OPENAI_API_KEY")
+        self.provider = (provider or os.getenv("NEXUS_MODEL_PROVIDER") or "openai").lower()
+        if self.provider not in {"openai", "deepseek"}:
+            raise ModelConfigurationError(
+                "NEXUS_MODEL_PROVIDER must be openai or deepseek"
+            )
+        self.model = model or os.getenv("NEXUS_MODEL") or os.getenv("NEXUS_OPENAI_MODEL")
+        provider_key = (
+            os.getenv("DEEPSEEK_API_KEY")
+            if self.provider == "deepseek"
+            else os.getenv("OPENAI_API_KEY")
+        )
+        self.api_key = api_key or provider_key
+        self.responses_url = {
+            "openai": "https://api.openai.com/v1/responses",
+            "deepseek": "https://api.deepseek.com/responses",
+        }[self.provider]
         self.timeout_seconds = timeout_seconds
         if not self.model or not self.api_key:
             raise ModelConfigurationError(
-                "real-model mode requires NEXUS_OPENAI_MODEL and OPENAI_API_KEY"
+                "real-model mode requires NEXUS_MODEL and the selected provider API key"
             )
         self.model_info = {
-            "provider": "openai",
+            "provider": self.provider,
             "model": self.model,
             "prompt_version": "agent-envelope-1.0.0",
         }
@@ -63,9 +78,10 @@ class OpenAIEnvelopeAgent:
             "input": json.dumps(agent_request, ensure_ascii=False),
             "max_output_tokens": 4000,
             "store": False,
+            "text": {"format": {"type": "json_object"}},
         }
         request = Request(
-            "https://api.openai.com/v1/responses",
+            self.responses_url,
             data=json.dumps(payload).encode("utf-8"),
             headers={
                 "Authorization": f"Bearer {self.api_key}",

@@ -71,17 +71,29 @@ This resets derived evidence, conflicts, readiness, and Gate output, then recomp
 
 ## Optional real-model call
 
-Offline mode is deterministic and is marked `DETERMINISTIC` in the run record. To replace a semantic module with an OpenAI Responses API call, set credentials only in the local process environment and identify the model explicitly:
+Offline mode is deterministic and is marked `DETERMINISTIC` in the run record. To replace a semantic module with a Responses API call, set credentials only in the local process environment and identify the provider and model explicitly.
+
+OpenAI:
 
 ```bash
 export OPENAI_API_KEY="..."
-export NEXUS_OPENAI_MODEL="YOUR_AVAILABLE_MODEL_ID"
+export NEXUS_MODEL_PROVIDER="openai"
+export NEXUS_MODEL="YOUR_AVAILABLE_MODEL_ID"
+python -m app.demo --model-agent A03 start --confirm-roles
+```
+
+DeepSeek uses its official Responses API endpoint:
+
+```bash
+export DEEPSEEK_API_KEY="..."
+export NEXUS_MODEL_PROVIDER="deepseek"
+export NEXUS_MODEL="deepseek-flash"
 python -m app.demo --model-agent A03 start --confirm-roles
 ```
 
 Do not paste or commit the key. The adapter sends `store: false`, records the provider/model/prompt version, and requires the model to return the same response envelope. Model output still passes protocol, section-permission, Decision Object Schema, and semantic validation. Invalid output or timeout follows bounded retry and then returns to human review.
 
-The model and account availability are environment-specific. A real-model run is not claimed until its run record shows `mode: MODEL` and the complete workflow succeeds.
+The model and account availability are environment-specific. A real-model run is not claimed until its run record shows `mode: MODEL`, identifies the selected provider and model, and the complete workflow succeeds.
 
 ## Limits and failure behavior
 

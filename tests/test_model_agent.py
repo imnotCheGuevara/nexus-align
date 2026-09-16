@@ -48,7 +48,34 @@ class ModelAgentTests(unittest.TestCase):
         with patch("app.model_agent.urlopen", side_effect=fake_urlopen):
             self.assertEqual(agent({"document_type": "AGENT_REQUEST"}), expected)
         self.assertFalse(captured["payload"]["store"])
+        self.assertEqual(captured["payload"]["text"]["format"]["type"], "json_object")
         self.assertEqual(captured["timeout"], 7)
+
+    def test_deepseek_uses_official_responses_endpoint_and_provider_record(self):
+        api_result = {
+            "output": [
+                {
+                    "type": "message",
+                    "content": [{"type": "output_text", "text": "{}"}],
+                }
+            ]
+        }
+        captured = {}
+
+        def fake_urlopen(request, timeout):
+            captured["url"] = request.full_url
+            captured["authorization"] = request.headers["Authorization"]
+            return FakeResponse(json.dumps(api_result).encode())
+
+        agent = OpenAIEnvelopeAgent(
+            "A03", ("ISSUE_INPUT",), ("issue",),
+            model="deepseek-flash", api_key="deepseek-test-key", provider="deepseek",
+        )
+        with patch("app.model_agent.urlopen", side_effect=fake_urlopen):
+            self.assertEqual(agent({"document_type": "AGENT_REQUEST"}), {})
+        self.assertEqual(captured["url"], "https://api.deepseek.com/responses")
+        self.assertEqual(captured["authorization"], "Bearer deepseek-test-key")
+        self.assertEqual(agent.model_info["provider"], "deepseek")
 
 
 if __name__ == "__main__":
