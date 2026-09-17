@@ -57,9 +57,13 @@ Errors have a stable `code`, a category, a safe human-readable message, and `ret
 
 The response reports whether a single failure is retryable. `OrchestratorConfig` sets the attempt, timeout, and clarification limits. Exhaustion produces `RETRY_EXHAUSTED`, records a processing failure, and returns control to a human.
 
+The semantic adapter distinguishes transient transport/timeouts and malformed model JSON/Schema from budget denial, authentication failure and deterministic safety validation. Only the former are retryable. The web demo permits two attempts with a 0.5-second initial delay; every paid attempt must independently reserve budget, and uncertain reservations are retained.
+
 ## Run record
 
 One `RUN_RECORD` belongs to one `decision_id` and records calls in execution order. Each call records its Agent, attempt, deterministic/model/mock/replay mode, model identity when applicable, status, message IDs, artifact IDs, timestamps, duration, and error. Mock and replay are explicit and cannot be presented as real-model acceptance runs.
+
+Storage keeps an ordered artifact ID index separately from the frozen envelopes. Both JSON and PostgreSQL readers preserve that order through resume, recompute and recovery; repeated saves of an ID do not move it. Legacy stores reconstruct first appearance from persisted call history and reject ambiguous human-input ordering instead of guessing from filenames.
 
 The run record intentionally stores references and operational metadata rather than credentials or complete prompts. Decision Object snapshots and artifacts are stored separately and linked by stable IDs. Future storage must enforce access control and retention on those records.
 

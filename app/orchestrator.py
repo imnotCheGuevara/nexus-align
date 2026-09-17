@@ -7,6 +7,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import logging
+import time
 from pathlib import Path
 from typing import Any, Callable, Iterable
 from uuid import uuid4
@@ -59,6 +60,7 @@ class OrchestratorConfig:
     max_attempts: int = 2
     timeout_seconds: float = 20.0
     max_clarification_rounds: int = 4
+    retry_delay_seconds: float = 0.0
 
     def __post_init__(self) -> None:
         if self.max_attempts < 1:
@@ -67,6 +69,8 @@ class OrchestratorConfig:
             raise ValueError("timeout_seconds must be positive")
         if self.max_clarification_rounds < 1:
             raise ValueError("max_clarification_rounds must be at least 1")
+        if self.retry_delay_seconds < 0:
+            raise ValueError("retry_delay_seconds must be nonnegative")
 
 
 class Orchestrator:
@@ -308,6 +312,7 @@ class Orchestrator:
                     return self._terminal_failure(
                         record, decision, error["code"], error["message"], error["retryable"]
                     )
+                time.sleep(min(self.config.retry_delay_seconds * 2 ** (attempt - 1), 5))
             assert response is not None
             previous_decision = decision
             try:

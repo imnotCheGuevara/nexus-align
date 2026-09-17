@@ -9,14 +9,19 @@ from datetime import date
 import math
 import re
 import hashlib
+import json
+import subprocess
+import ssl
+from urllib.error import HTTPError, URLError
 
-from jsonschema import Draft202012Validator
+from jsonschema import Draft202012Validator, ValidationError
 
 from app.agents import (BaseAgent, _artifacts, _view, _update, _validated_response_data,
                         _valid_early_slot, _timely_asset_approval, _feasible_allocation,
                         ConsensusReadinessAgent, MeetingGatekeeperAgent,
                         StakeholderMappingAgent)
 from app.runtime_contract import AGENT_OUTPUT_TYPES
+from app.model_budget import BudgetExceeded, ModelTransportError, ModelOutputError
 
 
 TEXT = {"type": "string", "minLength": 1}
@@ -157,7 +162,7 @@ def _human_stated_date(reply, approved_on):
 class SemanticAgent(BaseAgent):
     mode = "MODEL"
     latest_inputs_only = True
-    model_info = {"provider": "deepseek", "model": "deepseek-flash", "prompt_version": "semantic-2.0.1"}
+    model_info = {"provider": "deepseek", "model": "deepseek-flash", "prompt_version": "semantic-2.0.2"}
 
     def __init__(self, agent_id, client):
         self.agent_id, self.client = agent_id, client
@@ -166,12 +171,30 @@ class SemanticAgent(BaseAgent):
 
     def __call__(self, request):
         try:
-            return super().__call__(request)
+            # BaseAgent treats all ValueError subclasses as invalid input, which
+            # would swallow JSONDecodeError before model retry classification.
+            status, updates, outputs, refs = self.process(request)
+            return self._envelope(request, status, updates, outputs, refs, None)
         except Exception as error:
             # Provider/schema exception text is not copied into public run records.
+            timed_out = isinstance(error, (TimeoutError, subprocess.TimeoutExpired))
+            retryable = timed_out or isinstance(error, (ConnectionError, json.JSONDecodeError, ValidationError, ModelOutputError))
+            if isinstance(error, HTTPError):
+                retryable = error.code in {408, 429} or 500 <= error.code < 600
+            elif isinstance(error, URLError):
+                retryable = isinstance(error.reason, OSError) and not isinstance(error.reason, ssl.SSLCertVerificationError)
+                timed_out = isinstance(error.reason, TimeoutError)
+            elif isinstance(error, ModelTransportError):
+                retryable = error.retryable
+            category = "MODEL_TIMEOUT" if timed_out else "INVALID_OUTPUT"
+            code = "agent.model-failure"
+            if isinstance(error, BudgetExceeded):
+                category, code = "DEPENDENCY_FAILURE", "agent.model-budget"
+            elif not timed_out and isinstance(error, (HTTPError, URLError, ConnectionError, ModelTransportError)):
+                category, code = "DEPENDENCY_FAILURE", "agent.model-transport"
             return self._envelope(request, "FAILED", [], [], [], {
-                "code": "agent.model-failure", "category": "MODEL_TIMEOUT" if isinstance(error, TimeoutError) else "INVALID_OUTPUT",
-                "message": "Model call or structured output validation failed; no candidate was applied.", "retryable": False})
+                "code": code, "category": category,
+                "message": "Model call or structured output validation failed; no candidate was applied.", "retryable": retryable})
 
     def process(self, request):
         if not _artifacts(request, self.input_types[0]):
@@ -181,12 +204,22 @@ class SemanticAgent(BaseAgent):
         for kind in ("SOURCE_MATERIAL", "HUMAN_INPUT"):
             if kind in self.input_types:
                 inputs[kind] = [a["content"] for a in _artifacts(request, kind)]
+        if "HUMAN_INPUT" in inputs:
+            # Keep every original event in the audit envelope, but never present
+            # a superseded reply to the model as another current answer.
+            humans = deepcopy(inputs["HUMAN_INPUT"])
+            last_reply = {rid: index for index, human in enumerate(humans) for rid in human.get("answers", {})}
+            for index, human in enumerate(humans):
+                human["answers"] = {rid: reply for rid, reply in human.get("answers", {}).items() if last_reply[rid] == index}
+            inputs["HUMAN_INPUT"] = humans
         # No credentials, runtime envelopes or previous model receipts go into prompts.
         def compact(value):
             if isinstance(value, dict):
                 return {k: compact(v) for k, v in value.items() if k not in {"model_receipt", "model_analysis", "consumed_artifact_ids"}}
             return [compact(v) for v in value] if isinstance(value, list) else value
         data = {"inputs": compact(inputs)}
+        if "HUMAN_INPUT" in inputs:
+            data["human_reply_rule"] = "HUMAN_INPUT contains only the latest submitted reply per request. Interpret these current replies; earlier questions or summaries may be stale and do not override them."
         if self.agent_id == "A02":
             data["allowed_refs"] = [s["content"]["source_id"] + "#" + e["quote_span"]
                 for s in _artifacts(request, "SOURCE_MATERIAL") for e in s["content"]["excerpts"]]
@@ -374,7 +407,8 @@ class SemanticAgent(BaseAgent):
                         result["approved_on"] = interpretation["approved_on"]
                     # Approval without a complete date cannot establish timely approval.
                     # Keep the request open so the human can supply the missing fact.
-                    if interpretation["stance"] == "CONFIRMED" and not _human_stated_date(answer["response"], interpretation["approved_on"]):
+                    if (interpretation["stance"] == "UNKNOWN" or
+                            interpretation["stance"] == "CONFIRMED" and not _human_stated_date(answer["response"], interpretation["approved_on"])):
                         item.update(status="OPEN", question="最终设计素材实际获批的完整日期是什么（YYYY-MM-DD）？")
                         item.pop("response", None)
                         content["next_questions"] = [item["question"]]

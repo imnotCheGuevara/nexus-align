@@ -14,6 +14,16 @@ class BudgetExceeded(RuntimeError):
     pass
 
 
+class ModelTransportError(RuntimeError):
+    def __init__(self, retryable):
+        super().__init__("Model transport failed; reservation retained")
+        self.retryable = retryable
+
+
+class ModelOutputError(ValueError):
+    """The provider returned an incomplete response; a fresh attempt may help."""
+
+
 class DeepSeekClient:
     """Peak cache-miss upper bound; uncertain requests keep their reservation.
 
@@ -78,12 +88,22 @@ class DeepSeekClient:
                 json.dump(payload, body)
                 body.flush()
                 config = "header = " + json.dumps("Authorization: Bearer " + self.api_key) + "\n"
-                completed = subprocess.run(["curl", "-fsS", "--max-time", str(self.timeout), "--config", "-",
+                completed = subprocess.run(["curl", "-sS", "--max-time", str(self.timeout), "--config", "-",
+                    "--write-out", "\n%{http_code}",
                     "-H", "Content-Type: application/json", "--data-binary", "@" + body.name,
-                    "https://api.deepseek.com/chat/completions"], input=config, text=True, capture_output=True)
+                    "https://api.deepseek.com/chat/completions"], input=config, text=True, capture_output=True,
+                    timeout=self.timeout + 2)
                 if completed.returncode:
-                    raise RuntimeError("Model transport failed; reservation retained")
-                result = json.loads(completed.stdout)
+                    if completed.returncode == 28:
+                        raise TimeoutError("Model request timed out; reservation retained")
+                    raise ModelTransportError(completed.returncode in {5, 6, 7, 18, 35, 52, 55, 56})
+                body_text, _, status = completed.stdout.rpartition("\n")
+                if not status.isdigit():
+                    raise ModelTransportError(False)
+                status = int(status)
+                if not 200 <= status < 300:
+                    raise ModelTransportError(status in {408, 429} or 500 <= status < 600)
+                result = json.loads(body_text)
         else:
             with urlopen(request, timeout=self.timeout) as response:
                 result = json.load(response)
@@ -105,7 +125,7 @@ class DeepSeekClient:
             raise BudgetExceeded("Provider usage exceeded reservation")
         choice = result["choices"][0]
         if choice["finish_reason"] != "stop":
-            raise ValueError("Model output incomplete")
+            raise ModelOutputError("Model output incomplete")
         candidate = json.loads(choice["message"]["content"])
         candidate_dir = self.ledger.parent / "model-candidates"
         candidate_dir.mkdir(exist_ok=True, mode=0o700)

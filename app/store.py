@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import fcntl
 import os
 from pathlib import Path
 import re
@@ -39,13 +40,57 @@ class JsonRunStore:
     def save_artifact(
         self, run_id: str, artifact_id: str, document: dict[str, Any]
     ) -> None:
-        self._write(self._run_dir(run_id) / "artifacts" / f"{self._id(artifact_id)}.json", document)
+        self._id(artifact_id)
+        with (self.root / ".artifact.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            index = self._artifact_index(run_id)
+            order = list(index["ids"]) if index is not None else self._artifact_order(run_id, self._artifact_documents(run_id))
+            if artifact_id not in order:
+                order.append(artifact_id)
+            # Readers share this lock. A crash between these writes leaves an
+            # inconsistent index, which readers reject rather than replay stale facts.
+            self._write(self._run_dir(run_id) / "artifacts" / f"{artifact_id}.json", document)
+            self._write(self._run_dir(run_id) / "artifact-order.json", {"ids": order})
 
-    def load_artifacts(self, run_id: str) -> list[dict[str, Any]]:
+    def _artifact_documents(self, run_id: str) -> list[dict[str, Any]]:
         directory = self._run_dir(run_id) / "artifacts"
         if not directory.exists():
             return []
         return [self._read(path) for path in sorted(directory.glob("*.json"))]
+
+    def _artifact_index(self, run_id):
+        path = self._run_dir(run_id) / "artifact-order.json"
+        return self._read(path) if path.exists() else None
+
+    def _artifact_order(self, run_id, documents, index=None):
+        by_id = {item["artifact_id"]: item for item in documents}
+        if index is not None:
+            order = list(index["ids"])
+            if len(order) != len(set(order)) or set(order) != set(by_id):
+                raise StoreError("Artifact order index is inconsistent; human review required")
+            return order
+        # Legacy stores have no index. First appearance in persisted calls gives
+        # the original submission order, unlike random UUIDs or file mtimes.
+        try:
+            record = self.load_run(run_id)
+        except StoreError:
+            record = {"calls": []}
+        order = []
+        for call in record["calls"]:
+            for identifier in call["input_artifact_ids"] + call["output_artifact_ids"]:
+                if identifier in by_id and identifier not in order:
+                    order.append(identifier)
+        remaining = [item for item in documents if item["artifact_id"] not in order]
+        if sum(item["artifact_type"] == "HUMAN_INPUT" for item in remaining) > 1:
+            raise StoreError("Legacy reply order cannot be established; human review required")
+        return order + [item["artifact_id"] for item in remaining]
+
+    def load_artifacts(self, run_id: str) -> list[dict[str, Any]]:
+        with (self.root / ".artifact.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_SH)
+            documents = self._artifact_documents(run_id)
+            by_id = {item["artifact_id"]: item for item in documents}
+            return [by_id[identifier] for identifier in self._artifact_order(run_id, documents, self._artifact_index(run_id))]
 
     def save_snapshot(
         self, run_id: str, snapshot_id: str, document: dict[str, Any]

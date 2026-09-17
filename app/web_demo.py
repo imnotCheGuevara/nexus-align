@@ -3,6 +3,7 @@
 import hmac
 import json
 import os
+import time
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock, Thread
@@ -14,10 +15,11 @@ from app.agents import default_agents
 from app.model_budget import DeepSeekClient
 from app.semantic_agents import semantic_agents
 from app.orchestrator import Orchestrator, OrchestratorConfig
-from app.store import JsonRunStore
+from app.store import JsonRunStore, StoreError
 
 START_PLAN = ("A01", "A02", "A03", "A04", "A05", "A06", "A07", "A09", "A10", "A08", "A11", "A12")
 FEEDBACK_PLAN = ("A08", "A02", "A03", "A04", "A05", "A06", "A07", "A09", "A10", "A08", "A11", "A12")
+CORRECTION_PLAN = START_PLAN[:7] + FEEDBACK_PLAN
 ROOT = Path(__file__).resolve().parent
 if os.getenv("DATABASE_URL"):
     from app.postgres_store import PostgresRunStore
@@ -26,7 +28,21 @@ else:
     STORE = JsonRunStore(Path(os.getenv("NEXUS_STORE", ".nexus-runs")))
 JOBS = {}
 LOCK = Lock()
+JOBS_LOCK = Lock()
+JOB_TTL_SECONDS = 600
+MAX_COMPLETED_JOBS = 100
+MAX_PENDING_JOBS = 8
 BOOT_ID = uuid4().hex
+
+
+def prune_jobs():
+    """Called under JOBS_LOCK; persisted results remain readable after eviction."""
+    completed = sorted((job["finished_at"], identifier) for identifier, job in JOBS.items()
+                       if job["status"] in {"DONE", "ERROR"} and "finished_at" in job)
+    now = time.monotonic()
+    for position, (finished, identifier) in enumerate(completed):
+        if now - finished >= JOB_TTL_SECONDS or position < len(completed) - MAX_COMPLETED_JOBS:
+            del JOBS[identifier]
 
 
 class DemoActionError(Exception):
@@ -42,7 +58,8 @@ def orchestrator(mode):
         handlers = default_agents()
     else:
         raise ValueError("Unknown mode")
-    return Orchestrator(handlers, STORE, OrchestratorConfig(max_attempts=1, timeout_seconds=65, max_clarification_rounds=8))
+    return Orchestrator(handlers, STORE, OrchestratorConfig(max_attempts=2, timeout_seconds=65,
+                        max_clarification_rounds=8, retry_delay_seconds=0.5))
 
 
 def execute(job, payload):
@@ -95,7 +112,7 @@ def execute(job, payload):
                     {"conflict_id": cid, "type": kind, "reason": payload["reason"]}
                     for cid, kind in payload.get("conflict_types", {}).items()]
                 correction["content"]["reason"] = payload["reason"]
-                result = o.recompute(payload["run_id"], [correction], plan=START_PLAN)
+                result = o.recompute(payload["run_id"], [correction], plan=CORRECTION_PLAN)
             else:
                 raise ValueError("Unknown action")
             run_id = result["run_record"]["run_id"]
@@ -106,7 +123,10 @@ def execute(job, payload):
     except Exception:
         job.update(status="ERROR", error="运行未完成，请检查配置、预算或输入；未产生人工批准。")
     finally:
-        STORE._write(STORE.root / "jobs" / (job["job_id"] + ".json"), job)
+        with JOBS_LOCK:
+            STORE._write(STORE.root / "jobs" / (job["job_id"] + ".json"), job)
+            job["finished_at"] = time.monotonic()
+            prune_jobs()
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -149,6 +169,8 @@ class Handler(BaseHTTPRequestHandler):
                 record = STORE.load_run(identifier)
                 decision = STORE.load_snapshot(identifier, record["decision_snapshot_ids"][-1])
                 artifacts = [a for a in STORE.load_artifacts(identifier) if a["artifact_type"] not in {"DECISION_VIEW", "HUMAN_INPUT"}]
+            except StoreError:
+                return self.send(409, {"error": "运行记录无法安全读取，请检查记录完整性及回复顺序。"})
             except (FileNotFoundError, KeyError, IndexError):
                 return self.send(404, {"error": "Unknown run"})
             mode = "MODEL" if any(c["mode"] == "MODEL" for c in record["calls"]) else "DETERMINISTIC"
@@ -157,7 +179,9 @@ class Handler(BaseHTTPRequestHandler):
             identifier = self.path[6:]
             if len(identifier) != 32 or any(c not in "0123456789abcdef" for c in identifier):
                 return self.send(404, {"error": "Unknown job"})
-            job = JOBS.get(identifier)
+            with JOBS_LOCK:
+                prune_jobs()
+                job = JOBS.get(identifier)
             if job is None:
                 try:
                     job = STORE._read(STORE.root / "jobs" / (identifier + ".json"))
@@ -179,27 +203,38 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 20000:
                 raise ValueError("Invalid body size")
             payload = json.loads(self.rfile.read(size))
+            if (not isinstance(payload, dict) or payload.get("action") not in {"start", "answer", "review", "correct", "recover"}
+                    or payload.get("mode") not in {"MODEL", "DETERMINISTIC"}):
+                raise ValueError("Invalid action or mode")
+            local = (self.client_address[0] in {"127.0.0.1", "::1"}
+                     and self.headers.get("Host", "").split(":")[0] in {"127.0.0.1", "localhost"}
+                     and not self.headers.get("CF-Connecting-IP") and not self.headers.get("X-Forwarded-For"))
+            if not local:
+                expected = os.getenv("NEXUS_DEMO_ACCESS_CODE", "")
+                if not expected or not hmac.compare_digest(payload.pop("access_code", ""), expected):
+                    return self.send(403, {"error": "外网演示操作需要演示访问码。"})
             if payload.get("action") in {"answer", "review", "correct", "recover"}:
                 record = STORE.load_run(payload["run_id"])
                 recorded_mode = "MODEL" if any(c["mode"] == "MODEL" for c in record["calls"]) else "DETERMINISTIC"
                 if payload.get("mode") != recorded_mode:
                     return self.send(403, {"error": "Run mode cannot be changed"})
-            local = (self.client_address[0] in {"127.0.0.1", "::1"}
-                     and self.headers.get("Host", "").split(":")[0] in {"127.0.0.1", "localhost"}
-                     and not self.headers.get("CF-Connecting-IP") and not self.headers.get("X-Forwarded-For"))
-            if payload.get("mode") == "MODEL" and not local:
-                expected = os.getenv("NEXUS_DEMO_ACCESS_CODE", "")
-                if not expected or not hmac.compare_digest(payload.pop("access_code", ""), expected):
-                    return self.send(403, {"error": "真实模型模式需要演示访问码。"})
-            if len(JOBS) >= 100:
-                return self.send(429, {"error": "Demo session limit reached"})
-            identifier = uuid4().hex
-            job = {"status": "QUEUED", "job_id": identifier, "boot_id": BOOT_ID}
-            JOBS[identifier] = job
-            STORE._write(STORE.root / "jobs" / (identifier + ".json"), job)
-            Thread(target=execute, args=(job, payload), daemon=True).start()
+            with JOBS_LOCK:
+                prune_jobs()
+                if sum(job["status"] in {"QUEUED", "RUNNING"} for job in JOBS.values()) >= MAX_PENDING_JOBS:
+                    return self.send(429, {"error": "演示队列已满，请稍后重试。"})
+                identifier = uuid4().hex
+                job = {"status": "QUEUED", "job_id": identifier, "boot_id": BOOT_ID}
+                STORE._write(STORE.root / "jobs" / (identifier + ".json"), job)
+                JOBS[identifier] = job
+            try:
+                Thread(target=execute, args=(job, payload), daemon=True).start()
+            except RuntimeError:
+                with JOBS_LOCK:
+                    job.update(status="ERROR", error="无法启动演示任务，请稍后重试。")
+                    STORE._write(STORE.root / "jobs" / (identifier + ".json"), job)
+                    job["finished_at"] = time.monotonic()
             self.send(202, {"job_id": identifier})
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, KeyError, StoreError):
             self.send(400, {"error": "Invalid input"})
 
 
