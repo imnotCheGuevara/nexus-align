@@ -174,6 +174,10 @@ class Orchestrator:
         decision = self.store.load_snapshot(
             run_id, record["decision_snapshot_ids"][-1]
         )
+        actor = next((role for role in decision["roles"] if role["role_id"] == actor_role_id), None)
+        if (actor is None or "DECISION_AUTHORITY" not in actor["responsibilities"]
+                or actor["participation"] != "CONFIRMED" or actor["authority"] != "CONFIRMED"):
+            raise OrchestrationError("final review requires a confirmed decision authority")
         action = {
             "type": action_type,
             "by": {"actor_type": "HUMAN", "role_id": actor_role_id},

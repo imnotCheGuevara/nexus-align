@@ -28,6 +28,10 @@ LOCK = Lock()
 BOOT_ID = uuid4().hex
 
 
+class DemoActionError(Exception):
+    """A safe, user-facing reason for rejecting a demo action."""
+
+
 def orchestrator(mode):
     if mode == "MODEL":
         if os.getenv("RENDER") and not os.getenv("DATABASE_URL"):
@@ -73,6 +77,13 @@ def execute(job, payload):
             elif payload["action"] == "review":
                 if not payload.get("reason", "").strip():
                     raise ValueError("Human review requires a reason")
+                run_id = payload["run_id"]
+                record = STORE.load_run(run_id)
+                decision = STORE.load_snapshot(run_id, record["decision_snapshot_ids"][-1])
+                actor = next((r for r in decision["roles"] if r["role_id"] == payload["actor_role_id"]), None)
+                if (actor is None or "DECISION_AUTHORITY" not in actor["responsibilities"]
+                        or actor["participation"] != "CONFIRMED" or actor["authority"] != "CONFIRMED"):
+                    raise DemoActionError("只有已确认的决策负责人可以提交最终审核。请选择项目组合负责人。")
                 result = o.human_action(payload["run_id"], payload["actor_role_id"], payload["review_action"],
                                         payload["reason"], payload.get("selected_outcome"))
             elif payload["action"] == "correct":
@@ -89,6 +100,8 @@ def execute(job, payload):
             run_id = result["run_record"]["run_id"]
             outputs = [a for a in STORE.load_artifacts(run_id) if a["artifact_type"] not in {"DECISION_VIEW", "HUMAN_INPUT"}]
             job.update(status="DONE", result={**result, "artifacts": outputs, "mode": mode})
+    except DemoActionError as error:
+        job.update(status="ERROR", error=str(error))
     except Exception:
         job.update(status="ERROR", error="运行未完成，请检查配置、预算或输入；未产生人工批准。")
     finally:

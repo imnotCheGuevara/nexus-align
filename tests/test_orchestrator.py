@@ -10,7 +10,7 @@ import time
 import unittest
 
 from app.agents import default_agents
-from app.orchestrator import Orchestrator, OrchestratorConfig, build_initial_decision
+from app.orchestrator import Orchestrator, OrchestratorConfig, OrchestrationError, build_initial_decision
 from app.runtime_contract import validate_runtime_document
 from app.store import JsonRunStore, StoreError
 
@@ -844,6 +844,11 @@ class OrchestratorTests(unittest.TestCase):
         decision, artifacts = self.start_inputs()
         artifacts.append(human_artifact("approved", answers={"request.orbit.asset-approval": {"response": "Approved by 17 September.", "evidence_refs": []}}))
         awaiting = self.orchestrator.start(decision, artifacts, run_id="run.test.human")
+        with self.assertRaisesRegex(OrchestrationError, "confirmed decision authority"):
+            self.orchestrator.human_action(
+                awaiting["run_record"]["run_id"], "role.lantern-risk-owner", "CONFIRM", "no meeting"
+            )
+        self.assertEqual(self.store.load_run(awaiting["run_record"]["run_id"])["status"], "AWAITING_HUMAN")
         completed = self.orchestrator.human_action(
             awaiting["run_record"]["run_id"], "role.portfolio-director", "CONFIRM", "I confirm the recommendation."
         )
