@@ -54,6 +54,7 @@ def _response_output_schema(agent_id: str) -> dict[str, Any]:
             "properties": {
                 "profiles": {
                     "type": "array",
+                    "minItems": 1,
                     "items": {
                         "type": "object",
                         "additionalProperties": False,

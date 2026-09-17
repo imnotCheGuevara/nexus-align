@@ -1,0 +1,158 @@
+"""Offline model-output contract and safety tests; no paid API or human approval."""
+from copy import deepcopy
+import io
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from app.demo import load_demo_inputs, DEFAULT_PACKAGE, human_input
+from app.orchestrator import Orchestrator, OrchestratorConfig
+from app.semantic_agents import semantic_agents, SCHEMAS, SemanticAgent
+from app.model_budget import DeepSeekClient, BudgetExceeded
+from app.runtime_contract import validate_exchange
+from app.store import JsonRunStore
+
+FIXTURE = json.loads((Path(__file__).parent / "fixtures/semantic-candidates.json").read_text())
+START = ("A01", "A02", "A03", "A04", "A05", "A06", "A07", "A09", "A10", "A08", "A11", "A12")
+FEEDBACK = ("A08", "A02", "A03", "A04", "A05", "A06", "A07", "A09", "A10", "A08", "A11", "A12")
+
+
+class ReplayClient:
+    def __init__(self):
+        self.calls = []
+
+    def call(self, aid, task, data, schema, **kwargs):
+        self.calls.append(aid)
+        answer = deepcopy(FIXTURE[aid])
+        if aid == "A10":
+            templates = {c["kind"]: c for c in answer["classifications"]}
+            answer["classifications"] = [{**deepcopy(templates[c["type"]]), "conflict_id": c["conflict_id"]}
+                                         for c in data["decision"]["conflicts"]]
+        if aid == "A08":
+            answers = {}
+            for item in data["inputs"].get("HUMAN_INPUT", []):
+                answers.update(item.get("answers", {}))
+            answer["answers"] = [{"request_id": rid, "interpretation": value["response"],
+                                  "stance": "CONFIRMED", "approved_on": "2026-09-16", "allocation": None} for rid, value in answers.items()]
+        return answer, {"status": "OFFLINE_REPLAY", "charged_upper_cny": 0}
+
+
+class SemanticTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.store = JsonRunStore(Path(self.temp.name))
+        self.client = ReplayClient()
+        self.handlers = semantic_agents(self.client)
+        for handler in self.handlers.values():
+            handler.mode = "MOCK"
+        self.o = Orchestrator(self.handlers, self.store, OrchestratorConfig(max_attempts=1, max_clarification_rounds=8))
+
+    def start(self):
+        d, a = load_demo_inputs(DEFAULT_PACKAGE, True)
+        return self.o.start(d, a, plan=START)
+
+    def test_twelve_independent_entries_and_feedback_recompute(self):
+        r = self.start()
+        self.assertEqual(r["run_record"]["status"], "WAITING_FOR_INPUT")
+        self.assertEqual({c["type"] for c in r["decision"]["conflicts"]}, {"MEANING", "RESOURCE"})
+        rid = r["run_record"]["run_id"]
+        answer = human_input("offline-test", answers={"request.orbit.asset-approval": {"response": "Approved on 16 September 2026."}})
+        r = self.o.resume(rid, [answer], FEEDBACK)
+        self.assertEqual(set(self.client.calls), set(SCHEMAS))
+        self.assertEqual(r["run_record"]["status"], "AWAITING_HUMAN")
+        self.assertEqual(r["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
+        self.assertNotIn("action", r["decision"]["human_review"])
+        for aid in ("A02", "A03", "A04", "A05", "A06", "A07", "A09", "A10"):
+            self.assertGreaterEqual(self.client.calls.count(aid), 2)
+        for call in r["run_record"]["calls"]:
+            request = self.store._read(self.store.root / "runs" / rid / "messages" / (call["request_message_id"]+".json"))
+            response = self.store._read(self.store.root / "runs" / rid / "messages" / (call["response_message_id"]+".json"))
+            self.assertEqual(validate_exchange(request, response), [])
+
+    def test_all_twelve_fail_on_missing_upstream_without_calling_model(self):
+        for aid, handler in self.handlers.items():
+            with self.subTest(aid=aid):
+                request = {"call_id": "call.test", "attempt": 1, "message_id": "msg.test", "run_id": "run.test",
+                           "decision_ref": {}, "agent_id": aid, "created_at": "2026-09-17T00:00:00Z", "input_artifacts": []}
+                self.assertEqual(handler(request)["status"], "FAILED")
+        self.assertEqual(self.client.calls, [])
+
+    def test_empty_duplicate_unknown_and_changed_profiles_fail_exchange(self):
+        r = self.start(); rid = r["run_record"]["run_id"]
+        call = next(c for c in r["run_record"]["calls"] if c["agent_id"] == "A05")
+        folder = self.store.root / "runs" / rid / "messages"
+        q = self.store._read(folder / (call["request_message_id"]+".json"))
+        base = self.store._read(folder / (call["response_message_id"]+".json"))
+        for mutation in ("empty", "duplicate", "unknown", "responsibilities", "unknown-info"):
+            with self.subTest(mutation=mutation):
+                response = deepcopy(base); profiles=response["output_artifacts"][0]["content"]["profiles"]
+                if mutation == "empty": profiles.clear()
+                elif mutation == "duplicate": profiles[1]=deepcopy(profiles[0])
+                elif mutation == "unknown": profiles[0]["role_id"]="role.unknown"
+                elif mutation == "responsibilities": profiles[0]["known"]["responsibilities"]=[]
+                else: profiles[0]["unknown"]=[]
+                self.assertTrue(validate_exchange(q,response))
+
+    def test_fabricated_citation_is_not_applied(self):
+        with patch.dict(FIXTURE, {"A02": {"selections": [{"ref":"src.fake#fake", "classification":"VERIFIED_FACT", "relevance":"fake"}], "missing_evidence":[]}}):
+            r=self.start()
+        self.assertEqual(r["run_record"]["status"],"FAILED")
+        self.assertEqual(r["decision"]["evidence_items"],[])
+
+    def test_changed_capacity_is_recomputed_and_overallocation_stays_open(self):
+        a=deepcopy(FIXTURE["A03"]);a["capacity"]["value"]=30
+        # A numeric value not present in its cited capacity statement is rejected.
+        with patch.dict(FIXTURE,{"A03":a}):
+            r=self.start()
+        self.assertEqual(r["run_record"]["status"],"FAILED")
+
+    def test_supported_changed_fact_changes_resource_result(self):
+        d, artifacts = load_demo_inputs(DEFAULT_PACKAGE, True)
+        for artifact in artifacts:
+            if artifact["artifact_type"] == "SOURCE_MATERIAL":
+                for excerpt in artifact["content"]["excerpts"]:
+                    excerpt["text"] = excerpt["text"].replace("36 allocatable hours", "30 usable hours")
+        modified = deepcopy(FIXTURE["A03"]); modified["capacity"]["value"] = 30
+        with patch.dict(FIXTURE, {"A03": modified}):
+            r = self.o.start(d, artifacts, plan=START)
+            answer=human_input("test-only",answers={"request.orbit.asset-approval":{"response":"Approved on 16 September 2026."}})
+            r=self.o.resume(r["run_record"]["run_id"],[answer],FEEDBACK)
+        conflict=next(c for c in r["decision"]["conflicts"] if c["type"]=="RESOURCE")
+        self.assertEqual(conflict["status"],"OPEN")
+        self.assertIn("14h", conflict["summary"])
+        self.assertNotEqual(r["decision"]["meeting_gate"]["recommendation"],"NO_MEETING")
+
+    def test_each_agent_rejects_malformed_model_output(self):
+        r=self.start();rid=r["run_record"]["run_id"]
+        self.o.resume(rid,[human_input("test-only",answers={"request.orbit.asset-approval":{"response":"Approved on 16 September 2026."}})],FEEDBACK)
+        record=self.store.load_run(rid)
+        for aid in SCHEMAS:
+            with self.subTest(agent=aid):
+                call=next(c for c in record["calls"] if c["agent_id"]==aid)
+                q=self.store._read(self.store.root/"runs"/rid/"messages"/(call["request_message_id"]+".json"))
+                with patch.object(self.client,"call",return_value=({},{})):
+                    response=self.handlers[aid](q)
+                self.assertEqual(response["status"],"FAILED")
+                self.assertEqual(response["candidate_updates"],[])
+
+
+class BudgetTests(unittest.TestCase):
+    def test_budget_denies_before_network_and_reservations_survive_failure(self):
+        with TemporaryDirectory() as directory:
+            client=DeepSeekClient(Path(directory)/"ledger.json", "not-a-real-key", limit=.0001)
+            with patch("app.model_budget.urlopen") as network:
+                with self.assertRaises(BudgetExceeded): client.call("A01","task",{},SCHEMAS["A01"])
+                network.assert_not_called()
+            client.limit=.1
+            with patch("app.model_budget.urlopen",side_effect=TimeoutError):
+                with self.assertRaises(TimeoutError): client.call("A01","task",{},SCHEMAS["A01"])
+            ledger=json.loads(client.ledger.read_text())
+            self.assertEqual(ledger["entries"][0]["status"],"RESERVED")
+            self.assertGreater(ledger["entries"][0]["charged_upper_cny"],0)
+
+
+if __name__ == "__main__":
+    unittest.main()

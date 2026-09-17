@@ -1,0 +1,155 @@
+"""Small single-process demo server; synthetic inputs only, no business actions."""
+
+import hmac
+import json
+import os
+from pathlib import Path
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from threading import Lock, Thread
+from uuid import uuid4
+
+from app.demo import DEFAULT_PACKAGE, load_demo_inputs, human_input
+from app.agents import default_agents
+from app.model_budget import DeepSeekClient
+from app.semantic_agents import semantic_agents
+from app.orchestrator import Orchestrator, OrchestratorConfig
+from app.store import JsonRunStore
+
+START_PLAN = ("A01", "A02", "A03", "A04", "A05", "A06", "A07", "A09", "A10", "A08", "A11", "A12")
+FEEDBACK_PLAN = ("A08", "A02", "A03", "A04", "A05", "A06", "A07", "A09", "A10", "A08", "A11", "A12")
+ROOT = Path(__file__).resolve().parent
+if os.getenv("DATABASE_URL"):
+    from app.postgres_store import PostgresRunStore
+    STORE = PostgresRunStore(Path(os.getenv("NEXUS_STORE", ".nexus-runs")))
+else:
+    STORE = JsonRunStore(Path(os.getenv("NEXUS_STORE", ".nexus-runs")))
+JOBS = {}
+LOCK = Lock()
+BOOT_ID = uuid4().hex
+
+
+def orchestrator(mode):
+    if mode == "MODEL":
+        if os.getenv("RENDER") and not os.getenv("DATABASE_URL"):
+            raise ValueError("Live calls require persistent budget storage on hosting")
+        handlers = semantic_agents(DeepSeekClient(STORE.root / "budget.json"))
+    elif mode == "DETERMINISTIC":
+        handlers = default_agents()
+    else:
+        raise ValueError("Unknown mode")
+    return Orchestrator(handlers, STORE, OrchestratorConfig(max_attempts=1, timeout_seconds=65, max_clarification_rounds=8))
+
+
+def execute(job, payload):
+    try:
+        with LOCK:  # ponytail: one demo run at a time; queue workers if real traffic warrants it.
+            job["status"] = "RUNNING"
+            mode = payload.get("mode", "DETERMINISTIC")
+            o = orchestrator(mode)
+            if payload["action"] == "start":
+                decision, artifacts = load_demo_inputs(DEFAULT_PACKAGE, payload.get("confirm_roles") is True)
+                result = o.start(decision, artifacts, plan=START_PLAN)
+            elif payload["action"] == "answer":
+                run_id = payload["run_id"]
+                record = STORE.load_run(run_id)
+                decision = STORE.load_snapshot(run_id, record["decision_snapshot_ids"][-1])
+                valid_ids = {r["request_id"] for r in decision["requests"] if r["status"] != "ANSWERED"}
+                answers = payload["answers"]
+                if not answers or not set(answers) <= valid_ids:
+                    raise ValueError("Answer must target an outstanding request")
+                artifact = human_input("reply." + uuid4().hex, answers=answers)
+                result = o.resume(run_id, [artifact], FEEDBACK_PLAN)
+            elif payload["action"] == "review":
+                if not payload.get("reason", "").strip():
+                    raise ValueError("Human review requires a reason")
+                result = o.human_action(payload["run_id"], payload["actor_role_id"], payload["review_action"],
+                                        payload["reason"], payload.get("selected_outcome"))
+            elif payload["action"] == "correct":
+                if not payload.get("reason", "").strip():
+                    raise ValueError("Correction requires reason")
+                correction = human_input("correction." + uuid4().hex, role_confirmations=payload["role_confirmations"])
+                correction["content"]["conflict_corrections"] = [
+                    {"conflict_id": cid, "type": kind, "reason": payload["reason"]}
+                    for cid, kind in payload.get("conflict_types", {}).items()]
+                correction["content"]["reason"] = payload["reason"]
+                result = o.recompute(payload["run_id"], [correction], plan=START_PLAN)
+            else:
+                raise ValueError("Unknown action")
+            run_id = result["run_record"]["run_id"]
+            outputs = [a for a in STORE.load_artifacts(run_id) if a["artifact_type"] not in {"DECISION_VIEW", "HUMAN_INPUT"}]
+            job.update(status="DONE", result={**result, "artifacts": outputs, "mode": mode})
+    except Exception:
+        job.update(status="ERROR", error="运行未完成，请检查配置、预算或输入；未产生人工批准。")
+    finally:
+        STORE._write(STORE.root / "jobs" / (job["job_id"] + ".json"), job)
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass  # Never log access credentials or request bodies.
+
+    def send(self, code, value, content_type="application/json"):
+        body = value.encode() if isinstance(value, str) else json.dumps(value, ensure_ascii=False).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", content_type + "; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path == "/":
+            return self.send(200, (ROOT / "demo.html").read_text(), "text/html")
+        if self.path == "/health":
+            return self.send(200, {"status": "ok"})
+        if self.path.startswith("/jobs/"):
+            identifier = self.path[6:]
+            if len(identifier) != 32 or any(c not in "0123456789abcdef" for c in identifier):
+                return self.send(404, {"error": "Unknown job"})
+            job = JOBS.get(identifier)
+            if job is None:
+                try:
+                    job = STORE._read(STORE.root / "jobs" / (identifier + ".json"))
+                    if job.get("boot_id") != BOOT_ID and job["status"] not in {"DONE", "ERROR"}:
+                        job = {"status": "ERROR", "error": "服务重启中断了此运行；预算预留仍保留，请创建新运行。"}
+                except Exception:
+                    job = None
+            return self.send(200 if job else 404, job or {"error": "Unknown job"})
+        self.send(404, {"error": "Not found"})
+
+    def do_POST(self):
+        if self.path != "/action" or self.headers.get("Content-Type") != "application/json":
+            return self.send(400, {"error": "Expected JSON action"})
+        origin = self.headers.get("Origin")
+        if origin and origin.split("://", 1)[-1] != self.headers.get("Host"):
+            return self.send(403, {"error": "Cross-origin action forbidden"})
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 20000:
+                raise ValueError("Invalid body size")
+            payload = json.loads(self.rfile.read(size))
+            if payload.get("action") in {"answer", "review", "correct"}:
+                record = STORE.load_run(payload["run_id"])
+                recorded_mode = "MODEL" if any(c["mode"] == "MODEL" for c in record["calls"]) else "DETERMINISTIC"
+                if payload.get("mode") != recorded_mode:
+                    return self.send(403, {"error": "Run mode cannot be changed"})
+            local = self.client_address[0] in {"127.0.0.1", "::1"} and self.headers.get("Host", "").split(":")[0] in {"127.0.0.1", "localhost"}
+            if payload.get("mode") == "MODEL" and not local:
+                expected = os.getenv("NEXUS_DEMO_ACCESS_CODE", "")
+                if not expected or not hmac.compare_digest(payload.pop("access_code", ""), expected):
+                    return self.send(403, {"error": "真实模型模式需要演示访问码。"})
+            if len(JOBS) >= 100:
+                return self.send(429, {"error": "Demo session limit reached"})
+            identifier = uuid4().hex
+            job = {"status": "QUEUED", "job_id": identifier, "boot_id": BOOT_ID}
+            JOBS[identifier] = job
+            STORE._write(STORE.root / "jobs" / (identifier + ".json"), job)
+            Thread(target=execute, args=(job, payload), daemon=True).start()
+            self.send(202, {"job_id": identifier})
+        except (ValueError, TypeError):
+            self.send(400, {"error": "Invalid input"})
+
+
+if __name__ == "__main__":
+    ThreadingHTTPServer((os.getenv("HOST", "127.0.0.1"), int(os.getenv("PORT", "8765"))), Handler).serve_forever()

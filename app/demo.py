@@ -76,6 +76,13 @@ def human_input(identifier: str, *, answers=None, role_confirmations=None) -> di
 
 
 def configured_orchestrator(args) -> Orchestrator:
+    if getattr(args, "semantic", False):
+        from app.model_budget import DeepSeekClient
+        from app.semantic_agents import semantic_agents
+        return Orchestrator(semantic_agents(DeepSeekClient(args.store / "budget.json", timeout=args.timeout_seconds)),
+                            JsonRunStore(args.store), OrchestratorConfig(
+                                max_attempts=1, timeout_seconds=args.timeout_seconds + 5,
+                                max_clarification_rounds=8))
     handlers = default_agents()
     for agent_id in args.model_agent or []:
         baseline = handlers[agent_id]
@@ -114,6 +121,7 @@ def result_summary(result: dict[str, Any]) -> dict[str, Any]:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--store", type=Path, default=DEFAULT_STORE)
+    parser.add_argument("--semantic", action="store_true", help="All twelve model-backed Agents with a shared cost ledger")
     parser.add_argument("--model-agent", action="append", choices=list(DEFAULT_PLAN), default=[])
     parser.add_argument("--max-attempts", type=int, default=2)
     parser.add_argument("--timeout-seconds", type=float, default=20.0)
@@ -152,7 +160,8 @@ def main(argv=None) -> int:
     orchestrator = configured_orchestrator(args)
     if args.command == "start":
         decision, artifacts = load_demo_inputs(args.package, args.confirm_roles)
-        result = orchestrator.start(decision, artifacts)
+        plan = ("A01", "A02", "A03", "A04", "A05", "A06", "A07", "A09", "A10", "A08", "A11", "A12") if args.semantic else DEFAULT_PLAN
+        result = orchestrator.start(decision, artifacts, plan=plan)
     elif args.command == "answer":
         answer_value = {"response": args.response, "evidence_refs": []}
         if args.response_data:
@@ -166,6 +175,8 @@ def main(argv=None) -> int:
             if args.request_id == "request.orbit.asset-approval"
             else ("A08", "A09", "A10", "A11", "A12")
         )
+        if args.semantic:
+            plan = ("A08", "A02", "A03", "A04", "A05", "A06", "A07", "A09", "A10", "A08", "A11", "A12")
         result = orchestrator.resume(args.run_id, [artifact], plan)
     elif args.command == "review":
         result = orchestrator.human_action(

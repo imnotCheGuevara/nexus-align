@@ -1,0 +1,115 @@
+"""Durable, cross-process reservation before any paid DeepSeek request."""
+
+import fcntl
+import json
+import os
+import subprocess
+import time
+import tempfile
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+class DeepSeekClient:
+    """Peak cache-miss upper bound; uncertain requests keep their reservation.
+
+    Official Flash peak USD rates checked 2026-09-17: 0.30 input / 1.20
+    output per million. Use a conservative 10 CNY/USD ceiling (3 / 12),
+    exceeding published CNY rates. UTF-8 bytes plus 2048 protocol tokens
+    bound text input. No tools, images, hidden thinking, or automatic retry.
+    """
+
+    def __init__(self, ledger, api_key=None, limit=4.5, timeout=60):
+        self.ledger = Path(ledger)
+        self.api_key = api_key or os.environ.get("DEEPSEEK_API_KEY")
+        self.limit = min(float(limit), 4.5)  # 0.50 CNY remains outside the test budget.
+        self.timeout = timeout
+        if not self.api_key:
+            raise ValueError("DEEPSEEK_API_KEY is required")
+        self.ledger.parent.mkdir(parents=True, exist_ok=True)
+
+    def _transaction(self, edit):
+        if os.getenv("DATABASE_URL"):
+            from app.postgres_store import budget_transaction
+            return budget_transaction(edit)
+        with self.ledger.with_suffix(".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            value = json.loads(self.ledger.read_text()) if self.ledger.exists() else {"entries": []}
+            result = edit(value)
+            temp = self.ledger.with_suffix(".tmp")
+            temp.write_text(json.dumps(value, indent=2))
+            os.chmod(temp, 0o600)
+            temp.replace(self.ledger)
+            return result
+
+    def call(self, agent_id, task, data, schema, max_tokens=2400):
+        messages = [
+            {"role": "system", "content": task + "\nReturn only JSON matching this schema: " + json.dumps(schema)},
+            {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
+        ]
+        input_bound = len(json.dumps(messages, ensure_ascii=False).encode()) + 2048
+        if input_bound > 42000 or max_tokens > 5000:
+            raise BudgetExceeded("Per-call input/output limit exceeded")
+        reservation = (input_bound * 3 + max_tokens * 12) / 1_000_000
+
+        def reserve(value):
+            if value.get("blocked") or len(value["entries"]) >= 180 or sum(e["charged_upper_cny"] for e in value["entries"]) + reservation > self.limit:
+                raise BudgetExceeded("Cumulative paid-call budget exhausted; no request sent")
+            value["entries"].append({"agent_id": agent_id, "charged_upper_cny": reservation,
+                                     "status": "RESERVED", "input_token_bound": input_bound,
+                                     "output_token_limit": max_tokens, "at": time.time()})
+            return len(value["entries"]) - 1
+
+        index = self._transaction(reserve)
+        payload = {"model": "deepseek-flash", "messages": messages, "max_tokens": max_tokens,
+                   "thinking": {"type": "disabled"}, "response_format": {"type": "json_object"},
+                   "temperature": 0}
+        request = Request("https://api.deepseek.com/chat/completions", data=json.dumps(payload).encode(),
+                          headers={"Authorization": "Bearer " + self.api_key, "Content-Type": "application/json"})
+        started = time.monotonic()
+        if os.getenv("NEXUS_HTTP_TRANSPORT") == "curl":
+            # Optional native TLS transport for macOS networks rejecting Python TLS.
+            # Credentials go through stdin, never process arguments or logs.
+            with tempfile.NamedTemporaryFile(mode="w+") as body:
+                json.dump(payload, body)
+                body.flush()
+                config = "header = " + json.dumps("Authorization: Bearer " + self.api_key) + "\n"
+                completed = subprocess.run(["curl", "-fsS", "--max-time", str(self.timeout), "--config", "-",
+                    "-H", "Content-Type: application/json", "--data-binary", "@" + body.name,
+                    "https://api.deepseek.com/chat/completions"], input=config, text=True, capture_output=True)
+                if completed.returncode:
+                    raise RuntimeError("Model transport failed; reservation retained")
+                result = json.loads(completed.stdout)
+        else:
+            with urlopen(request, timeout=self.timeout) as response:
+                result = json.load(response)
+        usage = result.get("usage", {})
+        def settle(value):
+            entry = value["entries"][index]
+            entry.update(status="RECEIVED", usage=usage, duration_ms=int((time.monotonic()-started)*1000))
+            if all(isinstance(usage.get(k), int) and usage[k] >= 0 for k in ("prompt_tokens", "completion_tokens")):
+                actual_upper = (usage["prompt_tokens"] * 3 + usage["completion_tokens"] * 12) / 1_000_000
+                if actual_upper > reservation:
+                    entry["status"] = "BOUND_VIOLATION"
+                    entry["charged_upper_cny"] = actual_upper
+                    value["blocked"] = True
+                else:
+                    entry["charged_upper_cny"] = actual_upper
+            return dict(entry)
+        receipt = self._transaction(settle)
+        if receipt["status"] == "BOUND_VIOLATION":
+            raise BudgetExceeded("Provider usage exceeded reservation")
+        choice = result["choices"][0]
+        if choice["finish_reason"] != "stop":
+            raise ValueError("Model output incomplete")
+        candidate = json.loads(choice["message"]["content"])
+        candidate_dir = self.ledger.parent / "model-candidates"
+        candidate_dir.mkdir(exist_ok=True, mode=0o700)
+        candidate_path = candidate_dir / f"{index:04d}-{agent_id}.json"
+        candidate_path.write_text(json.dumps(candidate, ensure_ascii=False, indent=2))
+        os.chmod(candidate_path, 0o600)
+        return candidate, receipt

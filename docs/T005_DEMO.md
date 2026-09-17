@@ -118,3 +118,81 @@ The automated suite covers the Issue #5 groups:
 7. human confirmation, override, and participant correction are recorded, with correction producing a recomputed successor run.
 
 These tests establish deterministic MVP behavior on the synthetic fixture. They do not establish real-company effectiveness or the T-006 KPI results.
+
+## 2026-09-17 接手：全模型实现（待本 PR 真人评审）
+
+保留 Wang 的实现历史与同一 PR #16。新增 `app/semantic_agents.py` 的 A01–A12
+独立实例和职责特定输入/输出 Schema，使用同一个受预算约束的 DeepSeek 客户端。
+原 `app/agents.py` 仍是明确标注的离线规则基线，不冒充模型运行。
+
+| Agent | 实际语义输出 | 下游使用 |
+| --- | --- | --- |
+| A01 | 归一议题、范围、来源及缺项 | A02 检索、A03 拆解 |
+| A02 | 引用选择、相关理由、证据缺口 | A03 数量/约束提取、后续证据链 |
+| A03 | 原子问题、依赖、带引用的数量与日期 | A04–A09 路由、澄清及资源算术 |
+| A04 | 证据支持的角色映射及理由 | A05 画像、A06 定向路由 |
+| A05 | 每角色解释重点、深度建议和依据 | A06 信息选择、A07 转译 |
+| A06 | 必知/待答/待补、排除理由及引用 | A07 个人信息包 |
+| A07 | 角色化解释、影响与待答问题 | A08 对照信息包解释回复 |
+| A08 | 实际回复的语义、完整日期和分配提案 | A02 补证、A09 可行性检查 |
+| A09 | 相反命题及证据、资源候选 | A10 独立复核冲突 |
+| A10 | 有效冲突、根因、阻断性、澄清问题 | A08 反馈、A11 准备度 |
+| A11 | 不确定性评估、理由和置信度 | A12 Gate |
+| A12 | 建议及解释、议程和参会需求 | 真人检查页面，非自动批准 |
+
+所有中间结果保存在运行 artifact；不增加 Decision Object V1 字段。
+每个模型输出先经专属 Schema、角色/引用/输入覆盖检查，再适配为候选更新。
+角色权力及参与确认、数值计算、项目工时/空档上限、日期比较、风险门槛、状态转移
+和最终人工动作仍由本地规则控制。A05 空画像、重复或未知角色、职责不一致都拒绝。
+A07 不再把缺失画像当空字典继续运行。
+
+本场景的角色责任 allowlist 和 ORBIT/LANTERN 资源约束是明确的 Demo 边界，
+不是任意企业议题通用调度器。引用存在及数量见证可由程序检查；完整语义蕴含仍须
+真人评审。原文始终保留，模型解释不会替换证据文本。
+
+### 本地操作
+
+安装 `requirements.txt`。在本机环境设置 `DEEPSEEK_API_KEY`，不要放入源码、命令参数或浏览器。
+运行 `python -m app.web_demo`，打开 `http://127.0.0.1:8765`。
+远程真实模式还需要 `NEXUS_DEMO_ACCESS_CODE`；本机环回访问无需访问码。
+浏览器只处理合成案例；不自动发消息、不安排会议、不执行资源配置。
+
+CLI 全模型模式：`python -m app.demo --semantic --timeout-seconds 60 start --confirm-roles`。
+`--confirm-roles` 表示操作者明确确认模拟角色，自动测试必须标为 TEST 输入。
+真实验收由操作者提交回复，检查 Gate 后亲自点击确认/覆盖。预填或脚本反馈不能算真人批准。
+
+首次执行在 A08 等待定向回复。反馈计划重新运行 A08 → A02 → A03 → A04 → A05 →
+A06 → A07 → A09 → A10 → A08 → A11 → A12，重新计算所有受影响依赖。
+未解决的资源冲突由 A10 发起第二个定向问题；最多 8 次 A08，模型调用无自动重试。
+非法输出、超时和预算拒绝均停止并保留人工路径。
+
+### 费用边界
+
+2026-09-17 核对官方 DeepSeek `deepseek-flash` 可用，当前高峰价格为每百万
+输入 tokens（未命中缓存）CNY 2、输出 CNY 8：
+https://api-docs.deepseek.com/zh-cn/quick_start/pricing/
+
+实现按更高的 CNY 3/12 计算预留，不依赖缓存或低峰折扣；本任务硬性测试支出上限
+CNY 4.5，另留 CNY 0.5 余量。每次请求前根据 UTF-8 字节上界、协议余量及输出上限
+持久化扣住预算；失败/断连保留预留，不盲目退款。返回 usage 后只以已知上界结算。
+关闭思考模式，单次输出最多 4200 tokens，最多 180 次调用。账本不得删除或重置。
+`NEXUS_HTTP_TRANSPORT=curl` 可在 Python TLS 受本机网络影响时使用原生 TLS，
+密钥仅经 stdin 传递，不进入进程参数。
+
+### 免费比赛部署
+
+`render.yaml` 描述一个 Free Python Web Service 加一个 Free Render Postgres。
+数据库保存运行文档和预算账本，事务锁保证重启或并发不会重置预算。
+首次云端初始化必须设置 `NEXUS_PRIOR_SPEND_CNY`，导入本地已用费用的保守上界；
+切换后应停止本地付费调用，避免两个独立账本同时消耗同一任务额度。
+
+Render 免费网页闲置 15 分钟休眠，唤醒约一分钟；免费 Postgres 创建后 30 天到期。
+这是比赛临时部署，不承诺长期在线。重要运行记录要下载并提交 PR 留档。
+官方限制：https://render.com/docs/free
+
+### 验证与证据标识
+
+`python -m unittest discover -s tests -q` 包含既有资源漏洞回归和新的模型边界测试。
+`tests/fixtures/semantic-candidates.json` 是人工整理的离线回放夹具，不能计为真实模型验收。
+付费开发测试的输入明确标为 TEST，停在待人工状态；正式三次真人运行另行保存，
+在完成前不能把测试记录写成已通过的真实验收。

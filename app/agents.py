@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 from copy import deepcopy
 from datetime import date
 import re
@@ -295,7 +297,9 @@ def _feasible_allocation(
         return False
     remaining_demand = total_demand - hours
     if (
-        hours < shortfall
+        not all(math.isfinite(v) for v in (hours, target_capacity, project_demand, total_demand, source_capacity, shortfall))
+        or hours <= 0
+        or hours < shortfall
         or hours > project_demand
         or remaining_demand > source_capacity
         or target_capacity < hours
@@ -390,6 +394,8 @@ def _validated_response_data(
             or isinstance(hours, bool)
             or not isinstance(target_capacity, (int, float))
             or isinstance(target_capacity, bool)
+            or not math.isfinite(hours)
+            or not math.isfinite(target_capacity)
         ):
             return None
         if (
@@ -797,7 +803,7 @@ class CognitiveTranslationAgent(BaseAgent):
                 "role_id": route["role_id"],
                 "facts": route["facts"],
                 "questions": route["request_ids"],
-                "audience_profile": deepcopy(profiles.get(route["role_id"], {})),
+                "audience_profile": deepcopy(profiles[route["role_id"]]),
                 "constraints_preserved": True,
             }
             for route in routes

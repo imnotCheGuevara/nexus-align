@@ -106,6 +106,27 @@ def validate_exchange(
                 f"response.output_artifacts[{index}].artifact_type is not allowed for "
                 f"{request['agent_id']}"
             )
+    if request["agent_id"] == "A05" and response["status"] == "SUCCEEDED":
+        try:
+            views = [a["content"] for a in request["input_artifacts"] if a["artifact_type"] == "DECISION_VIEW"]
+            roles = {r["role_id"]: r for r in views[-1]["roles"]}
+            outputs = response["output_artifacts"]
+            if len(outputs) != 1:
+                raise ValueError("exactly one profile artifact required")
+            content = outputs[0]["content"]
+            profiles = content["profiles"]
+            ids = [p["role_id"] for p in profiles]
+            if not roles or len(ids) != len(set(ids)) or set(ids) != set(roles):
+                raise ValueError("profiles must cover every known role exactly once")
+            for profile in profiles:
+                if profile["known"]["responsibilities"] != roles[profile["role_id"]]["responsibilities"]:
+                    raise ValueError("profile responsibilities differ from verified role")
+                if not {"preferred_format", "domain_familiarity", "accessibility_needs"} <= set(profile["unknown"]):
+                    raise ValueError("unknown personal information must remain explicit")
+            if content["inferences"]:
+                raise ValueError("personal inferences are forbidden")
+        except (KeyError, IndexError, TypeError, ValueError) as error:
+            errors.append(f"response.profile: {error}")
     return errors
 
 
