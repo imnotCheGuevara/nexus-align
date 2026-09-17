@@ -40,7 +40,7 @@ ALLOCATION = obj(kind={"const": "ALLOCATION"}, status={"enum": ["CONFIRMED", "PR
                  target_capacity_hours={"type": "number", "minimum": 0})
 SCHEMAS = {
     "A01": obj(summary=TEXT, decision=TEXT, missing_fields=arr(), source_ids=arr(TEXT, 1)),
-    "A02": obj(selections=arr(obj(ref=TEXT, relevance=TEXT, classification={"enum": ["VERIFIED_FACT", "ASSUMPTION", "TO_CONFIRM"]}), 1), missing_evidence=arr(obj(question=TEXT, blocking={"type": "boolean"}))),
+    "A02": obj(selections=arr(obj(ref=TEXT, relevance=TEXT, classification={"enum": ["VERIFIED_FACT", "ASSUMPTION", "TO_CONFIRM"]}), 1), missing_evidence=arr(obj(question=TEXT, blocking={"type": "boolean"}, owner_role_id=TEXT))),
     "A03": obj(questions=arr(obj(question=TEXT, depends_on=arr(), refs=arr(TEXT, 1)), 1),
                project_demands=obj(ORBIT=FACT, LANTERN=FACT), capacity=FACT,
                movable_early=FACT, early_capacity=FACT,
@@ -86,12 +86,14 @@ TASKS = {
 TASKS["A01"] += " missing_fields is ONLY missing intake fields (title, decision question, source manifest, owner, deadline). Do not put downstream approval questions or optional alternative strategies there. Keep summary under 100 words."
 TASKS["A02"] += " Treat explicit provided material as the scenario evidence. Do not ask to reconfirm an explicitly stated capacity, deadline or policy. missing_evidence means necessary absent facts, not optional alternatives. Keep each relevance under 20 words."
 TASKS["A02"] += " blocking is true ONLY if no currently proposed feasible path can proceed without that fact. An optional P0 exception, scope reduction, extra capacity or alternate project using an early slot is not required when the documented path already meets both demands. Explicit human replies can close the approval gap; include no answered question as missing."
+TASKS["A02"] += " For each missing_evidence item, owner_role_id must be the source-providing role able to answer it: Orbit lead for asset approval, design resource owner for capacity reservation, portfolio director for policy or final trade-off. Do not assign everything to the submitter."
 TASKS["A03"] += " contradictions contains ONLY incompatible numeric capacity/demand/date assertions, NOT a priority-meaning disagreement or an unanswered approval condition. An explicit resource-owner capacity statement is evidence of availability. Ask at most 5 necessary questions; do not ask to waive hard deadlines or invent new approval requirements."
 TASKS["A09"] += " A conflict REQUIRES incompatible propositions: complementary role responsibilities, different project deadlines, unanswered requests and absent approvals are NOT themselves conflicts. Priority labels using incompatible definitions are MEANING, unless actual authority is disputed. Record at most 4 actual conflicts. refs contains ONLY supplied source_id#quote_span values, never request IDs."
 TASKS["A10"] += " Independently challenge A09: valid_conflict=false for compatible facts, complementary authority boundaries or merely different deadlines. Do not endorse every candidate. A priority-label mismatch need not block a feasible allocation that satisfies both projects without overriding policy. needs_human means a necessary unresolved human trade-off, not the final human review that every result already requires."
 TASKS["A10"] += " Use resource_plan when present: if both projects fit without moving either deadline, hypothetical rebooking cost versus regulatory deadline is not an active trade-off. Do not ignore the validated early-slot allocation."
 TASKS["A08"] += " allocation is null for an approval answer. For an allocation reply, extract the project, action, hours, complete source/target windows and confirmed target capacity ONLY when explicitly supplied or traceable to existing evidence. Otherwise allocation=null and stance=UNKNOWN. A suggested allocation is PROPOSED, not CONFIRMED."
 TASKS["A08"] += " next_questions must be limited to still-open requests; do not introduce optional hypothetical strategies as new required approvals."
+TASKS["A08"] += " approved_on requires a complete date explicitly stated in the human reply. Never infer its year from the scenario or current date; if the year is missing, set approved_on=null and ask for the full date."
 TASKS["A11"] += " Only actual open requests and blocking gaps/conflicts are obligations. Do not count optional next_questions or nonblocking wording differences as unrecorded necessary approvals."
 
 # Inputs are explicit dependencies, not twelve copies of the entire prompt.
@@ -103,7 +105,7 @@ INPUTS = {
     "A05": ("STAKEHOLDER_MAP", "ISSUE_GRAPH", "EVIDENCE_CANDIDATES"),
     "A06": ("COGNITIVE_PROFILE", "STAKEHOLDER_MAP", "ISSUE_GRAPH", "EVIDENCE_CANDIDATES"),
     "A07": ("COGNITIVE_PROFILE", "ROUTING_PLAN"),
-    "A08": ("ROLE_PACKET", "HUMAN_INPUT", "ISSUE_GRAPH", "CLASSIFIED_CONFLICTS"),
+    "A08": ("ROLE_PACKET", "HUMAN_INPUT", "ISSUE_GRAPH", "CLASSIFIED_CONFLICTS", "EVIDENCE_CANDIDATES"),
     "A09": ("EVIDENCE_CANDIDATES", "ISSUE_GRAPH", "CLARIFICATION"),
     "A10": ("CONFLICT_CANDIDATES", "HUMAN_INPUT"),
     "A11": ("CLASSIFIED_CONFLICTS", "CLARIFICATION"),
@@ -130,6 +132,26 @@ def exact_roles(items, roles):
 
 def references(refs):
     return [{"source_id": r.split("#", 1)[0], "quote_span": r.split("#", 1)[1]} for r in dict.fromkeys(refs)]
+
+
+def _human_stated_date(reply, approved_on):
+    """Check that a normalized approval date is fully stated in the reply."""
+    if not approved_on:
+        return False
+    try:
+        parsed = date.fromisoformat(approved_on)
+    except (TypeError, ValueError):
+        return False
+    year, month, day = parsed.year, parsed.month, parsed.day
+    month_name = ("January", "February", "March", "April", "May", "June", "July", "August",
+                  "September", "October", "November", "December")[month - 1]
+    patterns = (
+        rf"(?<!\d){year}[-/.]\s*0?{month}[-/.]\s*0?{day}(?!\d)",
+        rf"(?<!\d){year}\s*年\s*0?{month}\s*月\s*0?{day}\s*日?",
+        rf"(?<!\d)0?{day}(?:st|nd|rd|th)?\s+{month_name}\s*,?\s*{year}(?!\d)",
+        rf"\b{month_name}\s+0?{day}(?:st|nd|rd|th)?\s*,?\s*{year}(?!\d)",
+    )
+    return any(re.search(pattern, reply, flags=re.IGNORECASE) for pattern in patterns)
 
 
 class SemanticAgent(BaseAgent):
@@ -168,6 +190,7 @@ class SemanticAgent(BaseAgent):
         if self.agent_id == "A02":
             data["allowed_refs"] = [s["content"]["source_id"] + "#" + e["quote_span"]
                 for s in _artifacts(request, "SOURCE_MATERIAL") for e in s["content"]["excerpts"]]
+            data["allowed_role_ids"] = sorted({s["content"]["provided_by_role_id"] for s in _artifacts(request, "SOURCE_MATERIAL")})
             data["citation_rule"] = "selections.ref MUST be exactly one of allowed_refs; HUMAN_INPUT is context only, not a citeable source."
         if self.agent_id == "A04":
             data["role_contract"] = StakeholderMappingAgent.RESPONSIBILITIES
@@ -230,7 +253,11 @@ class SemanticAgent(BaseAgent):
                               "classification": selected["classification"], "statement": sources[ref], "source_refs": [ref]})
                 refs.append(ref)
             content["items"] = items
+            providers = {s["content"]["provided_by_role_id"] for s in _artifacts(request, "SOURCE_MATERIAL")}
+            if any(gap["owner_role_id"] not in providers for gap in a["missing_evidence"]):
+                raise ValueError("Missing-evidence owner is not a source-providing role")
             gaps = [{"gap_id": "gap.retrieval." + str(i+1), "question": gap["question"],
+                     # Other roles are not mapped until A04, so V1 temporarily uses the submitter.
                      "owner_role_ids": [view["issue"]["submitted_by_role_id"]], "blocking": gap["blocking"],
                      "status": "OPEN", "evidence_refs": []} for i, gap in enumerate(a["missing_evidence"])]
             updates = [_update("evidence_items", items, "Model selected relevant excerpts; code retained exact source text."),
@@ -303,7 +330,7 @@ class SemanticAgent(BaseAgent):
             graph = latest(request, "ISSUE_GRAPH")
             if graph.get("dependencies") and not any(r["request_id"] == "request.orbit.asset-approval" for r in requests):
                 requests.append({"request_id": "request.orbit.asset-approval", "to_role_id": "role.orbit-lead", "type": "EVIDENCE",
-                                 "question": "请明确说明最终资产是否已获批，以及完整批准日期；未确认请保留未知。", "status": "OPEN", "evidence_refs": []})
+                                 "question": "最终设计素材是否已审核通过？如已通过，请写完整日期（YYYY-MM-DD）；未确认请说明未知。", "status": "OPEN", "evidence_refs": []})
             content.update(routes=routes, broadcast=False)
             updates = [_update("requests", requests, "Target the documented approval dependency to its information holder.")]
         elif self.agent_id == "A07":
@@ -347,8 +374,8 @@ class SemanticAgent(BaseAgent):
                         result["approved_on"] = interpretation["approved_on"]
                     # Approval without a complete date cannot establish timely approval.
                     # Keep the request open so the human can supply the missing fact.
-                    if interpretation["stance"] == "CONFIRMED" and not interpretation["approved_on"]:
-                        item.update(status="OPEN", question="最终设计素材的完整审批通过日期是什么（YYYY-MM-DD）？")
+                    if interpretation["stance"] == "CONFIRMED" and not _human_stated_date(answer["response"], interpretation["approved_on"]):
+                        item.update(status="OPEN", question="最终设计素材实际获批的完整日期是什么（YYYY-MM-DD）？")
                         item.pop("response", None)
                         content["next_questions"] = [item["question"]]
                         continue
@@ -363,7 +390,14 @@ class SemanticAgent(BaseAgent):
                 normalized.append({"request_id": rid, "response_data": result})
             open_ids = [r["request_id"] for r in requests if r["status"] != "ANSWERED"]
             content.update(normalized_answers=normalized, open_request_ids=open_ids)
-            updates = [_update("requests", requests, "Interpret explicit replies without inventing participation.")]
+            pending = latest(request, "EVIDENCE_CANDIDATES").get("missing_evidence", [])
+            gaps = deepcopy(view["evidence_gaps"])
+            if len(pending) != len(gaps) or any(p["owner_role_id"] not in {r["role_id"] for r in roles} for p in pending):
+                raise ValueError("Missing-evidence owners cannot be reconciled")
+            for gap, proposal in zip(gaps, pending):
+                gap["owner_role_ids"] = [proposal["owner_role_id"]]
+            updates = [_update("requests", requests, "Interpret explicit replies without inventing participation."),
+                       _update("evidence_gaps", gaps, "Route unresolved evidence gaps to mapped information holders.")]
             status = "NEEDS_INPUT" if open_ids else "SUCCEEDED"
         elif self.agent_id == "A09":
             conflicts = []

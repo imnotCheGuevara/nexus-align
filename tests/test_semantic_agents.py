@@ -90,6 +90,31 @@ class SemanticTests(unittest.TestCase):
         r = self.o.resume(rid, [complete], FEEDBACK)
         self.assertEqual(r["run_record"]["status"], "AWAITING_HUMAN")
 
+    def test_inferred_year_cannot_clear_resource_conflict(self):
+        r = self.start()
+        rid = r["run_record"]["run_id"]
+        partial = human_input("no-year", answers={"request.orbit.asset-approval": {"response": "批准，于9月16日获批"}})
+        r = self.o.resume(rid, [partial], FEEDBACK)
+        self.assertEqual(r["run_record"]["status"], "WAITING_FOR_INPUT")
+        self.assertEqual(r["decision"]["requests"][0]["status"], "OPEN")
+        self.assertEqual(next(c for c in r["decision"]["conflicts"] if c["type"] == "RESOURCE")["status"], "OPEN")
+        complete = human_input("full-year", answers={"request.orbit.asset-approval": {"response": "2026年9月16日已获批"}})
+        r = self.o.resume(rid, [complete], FEEDBACK)
+        self.assertEqual(r["run_record"]["status"], "AWAITING_HUMAN")
+        self.assertEqual(next(c for c in r["decision"]["conflicts"] if c["type"] == "RESOURCE")["status"], "RESOLVED")
+
+    def test_missing_evidence_is_owned_by_information_holder(self):
+        candidate = deepcopy(FIXTURE["A02"])
+        candidate["missing_evidence"] = [{"question": "Will the design resource owner reserve the early block?",
+                                          "blocking": False, "owner_role_id": "role.design-resource-owner"}]
+        with patch.dict(FIXTURE, {"A02": candidate}):
+            r = self.start()
+        self.assertEqual(r["decision"]["evidence_gaps"][0]["owner_role_ids"], ["role.design-resource-owner"])
+        candidate["missing_evidence"][0]["owner_role_id"] = "role.unknown"
+        with patch.dict(FIXTURE, {"A02": candidate}):
+            r = self.start()
+        self.assertEqual(r["run_record"]["status"], "FAILED")
+
     def test_all_twelve_fail_on_missing_upstream_without_calling_model(self):
         for aid, handler in self.handlers.items():
             with self.subTest(aid=aid):
