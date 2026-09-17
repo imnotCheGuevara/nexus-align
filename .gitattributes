@@ -2,3 +2,4 @@
 *.png binary
 *.jpg binary
 *.jpeg binary
+examples/development-runs/** linguist-generated=true

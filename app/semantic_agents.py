@@ -262,7 +262,7 @@ class SemanticAgent(BaseAgent):
             for key in ("movable_early_date", "early_capacity_date", "approval_deadline", "regulatory_deadline"):
                 facts[key] = d(key)
             content["resource_facts"] = facts
-            content["dependencies"] = ["request.orbit.asset-approval"] if facts["movable_early"] else []
+            content["dependencies"] = ["request.orbit.asset-approval"] if facts["movable_early"] and facts["status"] != "NO_CONFLICT" else []
             refs = list(dict.fromkeys(r for q in a["questions"] for r in q["refs"]))
         elif self.agent_id == "A04":
             providers = {s["content"]["provided_by_role_id"] for s in _artifacts(request, "SOURCE_MATERIAL")}
