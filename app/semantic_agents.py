@@ -123,16 +123,20 @@ def latest(request, kind):
     return artifacts[-1]["content"] if artifacts else {}
 
 
+class ModelCandidateError(ValueError):
+    """A well-formed model candidate failed a retryable content check."""
+
+
 def unique(items, key):
     ids = [item[key] for item in items]
     if len(ids) != len(set(ids)):
-        raise ValueError("Duplicate identities")
+        raise ModelCandidateError("Duplicate identities")
     return set(ids)
 
 
 def exact_roles(items, roles):
     if unique(items, "role_id") != {r["role_id"] for r in roles}:
-        raise ValueError("Missing or unknown role")
+        raise ModelCandidateError("Missing or unknown role")
 
 
 def references(refs):
@@ -178,7 +182,7 @@ class SemanticAgent(BaseAgent):
         except Exception as error:
             # Provider/schema exception text is not copied into public run records.
             timed_out = isinstance(error, (TimeoutError, subprocess.TimeoutExpired))
-            retryable = timed_out or isinstance(error, (ConnectionError, json.JSONDecodeError, ValidationError, ModelOutputError))
+            retryable = timed_out or isinstance(error, (ConnectionError, json.JSONDecodeError, ValidationError, ModelOutputError, ModelCandidateError))
             if isinstance(error, HTTPError):
                 retryable = error.code in {408, 429} or 500 <= error.code < 600
             elif isinstance(error, URLError):
@@ -249,7 +253,7 @@ class SemanticAgent(BaseAgent):
         by_ref = {r: e for e in evidence for r in e["source_refs"]}
         def check_refs(refs):
             if not set(refs) <= set(by_ref):
-                raise ValueError("Unretrieved or invented citation")
+                raise ModelCandidateError("Unretrieved or invented citation")
         def walk_refs(value):
             if isinstance(value, dict):
                 for k, v in value.items():
@@ -267,8 +271,8 @@ class SemanticAgent(BaseAgent):
         if self.agent_id == "A01":
             issue = deepcopy(view["issue"])
             source_ids = {x["content"]["source_id"] for x in _artifacts(request, "SOURCE_MATERIAL")}
-            if set(a["source_ids"]) != source_ids:
-                raise ValueError("Source manifest mismatch")
+            if set(a["source_ids"]) != source_ids or len(a["source_ids"]) != len(source_ids):
+                raise ModelCandidateError("Source manifest mismatch")
             issue.update(summary=a["summary"], decision_needed=a["decision"])
             updates = [_update("issue", issue, "Model normalized the submitted decision question.")]
             # Missing decision evidence is passed to decomposition and clarification.
@@ -281,14 +285,14 @@ class SemanticAgent(BaseAgent):
             for selected in a["selections"]:
                 ref = selected["ref"]
                 if ref not in sources:
-                    raise ValueError("Citation does not exist")
+                    raise ModelCandidateError("Citation does not exist")
                 items.append({"evidence_id": "evidence." + str(len(items)+1),
                               "classification": selected["classification"], "statement": sources[ref], "source_refs": [ref]})
                 refs.append(ref)
             content["items"] = items
             providers = {s["content"]["provided_by_role_id"] for s in _artifacts(request, "SOURCE_MATERIAL")}
             if any(gap["owner_role_id"] not in providers for gap in a["missing_evidence"]):
-                raise ValueError("Missing-evidence owner is not a source-providing role")
+                raise ModelCandidateError("Missing-evidence owner is not a source-providing role")
             gaps = [{"gap_id": "gap.retrieval." + str(i+1), "question": gap["question"],
                      # Other roles are not mapped until A04, so V1 temporarily uses the submitter.
                      "owner_role_ids": [view["issue"]["submitted_by_role_id"]], "blocking": gap["blocking"],
@@ -313,7 +317,10 @@ class SemanticAgent(BaseAgent):
             capacity = a["capacity"]["value"]
             demand = sum(values) if all(v is not None for v in values) else None
             def d(key):
-                return list(date.fromisoformat(a[key]).timetuple()[:3]) if a[key] else None
+                try:
+                    return list(date.fromisoformat(a[key]).timetuple()[:3]) if a[key] else None
+                except ValueError as error:
+                    raise ModelCandidateError("Invalid extracted calendar date") from error
             facts = {k: a[k]["value"] for k in ("capacity", "movable_early", "early_capacity")}
             facts.update(project_demands={p: a["project_demands"][p]["value"] for p in ("ORBIT", "LANTERN")},
                          demand=demand, shortfall=max(0, demand-capacity) if demand is not None and capacity is not None else None,
@@ -327,7 +334,7 @@ class SemanticAgent(BaseAgent):
         elif self.agent_id == "A04":
             providers = {s["content"]["provided_by_role_id"] for s in _artifacts(request, "SOURCE_MATERIAL")}
             if unique(a["roles"], "role_id") != providers:
-                raise ValueError("Required source-provider role omitted")
+                raise ModelCandidateError("Required source-provider role omitted")
             confirmations = {}
             for human in _artifacts(request, "HUMAN_INPUT"):
                 confirmations.update(human["content"].get("role_confirmations", {}))
@@ -396,6 +403,8 @@ class SemanticAgent(BaseAgent):
                 if rid not in supplied:
                     continue
                 answer = supplied[rid]
+                if rid not in interpretations:
+                    raise ModelCandidateError("Model omitted a supplied reply")
                 interpretation = interpretations[rid]
                 if "response_data" in answer:
                     result = _validated_response_data(rid, answer["response_data"])
@@ -441,7 +450,7 @@ class SemanticAgent(BaseAgent):
             known_roles = {r["role_id"] for r in roles}
             for candidate in a["candidates"]:
                 if not set(candidate["role_ids"]) <= known_roles:
-                    raise ValueError("Unknown conflict party")
+                    raise ModelCandidateError("Unknown conflict party")
                 if candidate["kind"] == "RESOURCE":
                     continue  # Arithmetic below owns resource blocking and resolution.
                 identity = hashlib.sha256("|".join(sorted(candidate["refs"])).encode()).hexdigest()[:12]
@@ -479,7 +488,7 @@ class SemanticAgent(BaseAgent):
         elif self.agent_id == "A10":
             conflicts = deepcopy(view["conflicts"])
             if unique(a["classifications"], "conflict_id") != {c["conflict_id"] for c in conflicts}:
-                raise ValueError("Conflict classification coverage mismatch")
+                raise ModelCandidateError("Conflict classification coverage mismatch")
             classified = {c["conflict_id"]: c for c in a["classifications"]}
             requests = deepcopy(view["requests"])
             for conflict in conflicts:

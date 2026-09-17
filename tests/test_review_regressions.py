@@ -16,13 +16,14 @@ import time
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
+from jsonschema import Draft202012Validator
 
 from app import web_demo
 from app.demo import DEFAULT_PACKAGE, ROLE_IDS, human_input, load_demo_inputs
 from app.model_budget import BudgetExceeded, DeepSeekClient, ModelTransportError, ModelOutputError
 from app.orchestrator import Orchestrator, OrchestratorConfig
 from app.postgres_store import PostgresRunStore
-from app.semantic_agents import semantic_agents
+from app.semantic_agents import semantic_agents, SCHEMAS
 from app.store import JsonRunStore, StoreError
 from test_semantic_agents import ReplayClient, START, FEEDBACK, FIXTURE
 
@@ -171,6 +172,98 @@ class ReplyAndRetryTests(unittest.TestCase):
                 self.assertEqual(entries[0]["status"], "RESERVED")
                 self.assertLessEqual(sum(e["charged_upper_cny"] for e in entries), client.limit)
                 self.assertEqual(result["run_record"]["calls"][-1]["status"], "FAILED" if exhaust else "SUCCEEDED")
+
+    def test_schema_valid_candidate_errors_retry_without_applying_bad_candidate(self):
+        cases = []
+        bad = deepcopy(FIXTURE['A01']); bad['source_ids'].pop()
+        cases.append(('A01', bad))
+        bad = deepcopy(FIXTURE['A02']); bad['selections'][0]['ref'] = 'src.absent#unknown'
+        cases.append(('A02', bad))
+        bad = deepcopy(FIXTURE['A04']); bad['roles'].pop()
+        cases.append(('A04', bad))
+        bad = deepcopy(FIXTURE['A05']); bad['profiles'].append(deepcopy(bad['profiles'][0]))
+        cases.append(('A05', bad))
+        bad = deepcopy(FIXTURE['A03']); bad['delivery_start'] = '2026-02-30'
+        cases.append(('A03', bad))
+        for aid, candidate in cases:
+            with self.subTest(agent=aid):
+                Draft202012Validator(SCHEMAS[aid]).validate(candidate)
+                original = self.client.call
+                attempts = []
+                def call(agent, *args, **kwargs):
+                    if agent == aid:
+                        attempts.append(1)
+                        if len(attempts) == 1:
+                            return candidate, {}
+                    return original(agent, *args, **kwargs)
+                with patch.object(self.client, 'call', side_effect=call):
+                    result = self.start(list(START[:START.index(aid)+1]))
+                self.assertEqual(len(attempts), 2)
+                calls = [c for c in result['run_record']['calls'] if c['agent_id'] == aid]
+                self.assertEqual([c['status'] for c in calls], ['FAILED', 'SUCCEEDED'])
+                self.assertTrue(calls[0]['error']['retryable'])
+                self.assertEqual(calls[0]['output_artifact_ids'], [])
+                run = result['run_record']['run_id']
+                response = self.store._read(self.store.root / 'runs' / run / 'messages' / (calls[0]['response_message_id']+'.json'))
+                self.assertEqual(response['candidate_updates'], [])
+
+    def test_repeated_semantic_candidate_error_exhausts_and_keeps_human_path(self):
+        bad = deepcopy(FIXTURE['A01']); bad['source_ids'].pop()
+        with patch.object(self.client, 'call', return_value=(bad, {})) as call:
+            result = self.start(['A01'])
+        self.assertEqual(call.call_count, 2)
+        self.assertEqual(result['run_record']['status'], 'FAILED')
+        self.assertIn('PROCESSING_FAILURE', result['decision']['workflow']['flags'])
+        self.assertEqual(result['decision']['errors'][0]['code'], 'agent.retry-exhausted')
+
+    def test_model_authority_violation_remains_nonretryable(self):
+        bad = deepcopy(FIXTURE['A04'])
+        bad['roles'][0]['responsibilities'] = ['DECISION_AUTHORITY']
+        original = self.client.call
+        attempts = []
+        def call(aid, *args, **kwargs):
+            if aid == 'A04':
+                attempts.append(1)
+                return bad, {}
+            return original(aid, *args, **kwargs)
+        with patch.object(self.client, 'call', side_effect=call):
+            result = self.start(['A01', 'A02', 'A03', 'A04'])
+        self.assertEqual(len(attempts), 1)
+        self.assertFalse(result['run_record']['calls'][-1]['error']['retryable'])
+
+    def test_provider_structure_errors_retry_and_preserve_budget(self):
+        valid = {'usage': {'prompt_tokens': 100, 'completion_tokens': 100},
+                 'choices': [{'finish_reason': 'stop', 'message': {'content': json.dumps(FIXTURE['A01'])}}]}
+        invalid = [{}, {'choices': []}, {'choices': None}, {'choices': [None]}, [],
+                   {'choices': [{'finish_reason': 'stop'}]},
+                   {'choices': [{'finish_reason': 'stop', 'message': {'content': None}}]},
+                   {'choices': [{'message': {'content': '{}'}}]}, {'usage': None}]
+        for index, bad in enumerate(invalid):
+            with self.subTest(response=bad):
+                client = DeepSeekClient(self.store.root / f'provider-{index}.json', 'test-key')
+                self.o = self.orchestrator(client)
+                replies = [io.BytesIO(json.dumps(value).encode()) for value in (bad, valid)]
+                with patch.dict('os.environ', {'NEXUS_HTTP_TRANSPORT': 'urllib'}), patch('app.model_budget.urlopen', side_effect=replies) as network:
+                    result = self.start(['A01'])
+                self.assertEqual(network.call_count, 2)
+                self.assertEqual([c['status'] for c in result['run_record']['calls']], ['FAILED', 'SUCCEEDED'])
+                entries = json.loads(client.ledger.read_text())['entries']
+                self.assertEqual(len(entries), 2)
+                self.assertGreater(entries[0]['charged_upper_cny'], 0)
+
+    def test_semantic_retry_cannot_send_when_budget_is_exhausted(self):
+        client = DeepSeekClient(self.store.root / 'candidate-budget.json', 'test-key')
+        self.o = self.orchestrator(client)
+        bad = deepcopy(FIXTURE['A01']); bad['source_ids'].pop()
+        def network(*args, **kwargs):
+            client.limit = sum(e['charged_upper_cny'] for e in json.loads(client.ledger.read_text())['entries'])
+            # Missing usage retains the full reservation; the next attempt must stop.
+            return io.BytesIO(json.dumps({'choices': [{'finish_reason': 'stop', 'message': {'content': json.dumps(bad)}}]}).encode())
+        with patch.dict('os.environ', {'NEXUS_HTTP_TRANSPORT': 'urllib'}), patch('app.model_budget.urlopen', side_effect=network) as network:
+            result = self.start(['A01'])
+        self.assertEqual(network.call_count, 1)
+        self.assertEqual(result['run_record']['status'], 'FAILED')
+        self.assertEqual(result['run_record']['calls'][-1]['error']['code'], 'agent.model-budget')
 
 
 class MemoryDatabase:

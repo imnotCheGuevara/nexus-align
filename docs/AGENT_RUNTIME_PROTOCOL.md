@@ -57,7 +57,7 @@ Errors have a stable `code`, a category, a safe human-readable message, and `ret
 
 The response reports whether a single failure is retryable. `OrchestratorConfig` sets the attempt, timeout, and clarification limits. Exhaustion produces `RETRY_EXHAUSTED`, records a processing failure, and returns control to a human.
 
-The semantic adapter distinguishes transient transport/timeouts and malformed model JSON/Schema from budget denial, authentication failure and deterministic safety validation. Only the former are retryable. The web demo permits two attempts with a 0.5-second initial delay; every paid attempt must independently reserve budget, and uncertain reservations are retained.
+The semantic adapter retries transient transport/timeouts, malformed provider envelopes or JSON/Schema, and explicitly classified `ModelCandidateError` failures (source manifest, citation, identity coverage, extracted calendar date, or omitted reply interpretation). This does not make arbitrary ValueError/KeyError exceptions retryable. Budget denial, authentication failure, actual input errors and safety violations (authority, disclosure, fabricated human replies, numeric witness checks) remain terminal. Every candidate is validated afresh; failed candidates produce no updates or output artifacts. The web demo permits two attempts with a 0.5-second initial delay; every paid attempt must independently reserve budget, and uncertain reservations are retained.
 
 ## Run record
 

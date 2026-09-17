@@ -107,11 +107,15 @@ class DeepSeekClient:
         else:
             with urlopen(request, timeout=self.timeout) as response:
                 result = json.load(response)
+        if not isinstance(result, dict):
+            raise ModelOutputError("Provider response must be an object")
         usage = result.get("usage", {})
+        if not isinstance(usage, dict):
+            raise ModelOutputError("Provider usage must be an object")
         def settle(value):
             entry = value["entries"][index]
             entry.update(status="RECEIVED", usage=usage, duration_ms=int((time.monotonic()-started)*1000))
-            if all(isinstance(usage.get(k), int) and usage[k] >= 0 for k in ("prompt_tokens", "completion_tokens")):
+            if all(type(usage.get(k)) is int and usage[k] >= 0 for k in ("prompt_tokens", "completion_tokens")):
                 actual_upper = (usage["prompt_tokens"] * 3 + usage["completion_tokens"] * 12) / 1_000_000
                 if actual_upper > reservation:
                     entry["status"] = "BOUND_VIOLATION"
@@ -123,10 +127,17 @@ class DeepSeekClient:
         receipt = self._transaction(settle)
         if receipt["status"] == "BOUND_VIOLATION":
             raise BudgetExceeded("Provider usage exceeded reservation")
-        choice = result["choices"][0]
+        choices = result.get("choices")
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+            raise ModelOutputError("Provider response has no valid choice")
+        choice = choices[0]
+        message = choice.get("message")
+        if (not isinstance(choice.get("finish_reason"), str) or not isinstance(message, dict)
+                or not isinstance(message.get("content"), str)):
+            raise ModelOutputError("Provider choice is missing required fields")
         if choice["finish_reason"] != "stop":
             raise ModelOutputError("Model output incomplete")
-        candidate = json.loads(choice["message"]["content"])
+        candidate = json.loads(message["content"])
         candidate_dir = self.ledger.parent / "model-candidates"
         candidate_dir.mkdir(exist_ok=True, mode=0o700)
         candidate_path = candidate_dir / f"{index:04d}-{agent_id}.json"
