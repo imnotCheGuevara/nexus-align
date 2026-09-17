@@ -345,6 +345,13 @@ class SemanticAgent(BaseAgent):
                     result = {"kind": "ASSET_APPROVAL", "status": interpretation["stance"]}
                     if interpretation["approved_on"]:
                         result["approved_on"] = interpretation["approved_on"]
+                    # Approval without a complete date cannot establish timely approval.
+                    # Keep the request open so the human can supply the missing fact.
+                    if interpretation["stance"] == "CONFIRMED" and not interpretation["approved_on"]:
+                        item.update(status="OPEN", question="最终设计素材的完整审批通过日期是什么（YYYY-MM-DD）？")
+                        item.pop("response", None)
+                        content["next_questions"] = [item["question"]]
+                        continue
                     result = _validated_response_data(rid, result)
                     if result is None:
                         raise ValueError("Invalid approval interpretation")

@@ -59,6 +59,17 @@ def execute(job, payload):
                     raise ValueError("Answer must target an outstanding request")
                 artifact = human_input("reply." + uuid4().hex, answers=answers)
                 result = o.resume(run_id, [artifact], FEEDBACK_PLAN)
+            elif payload["action"] == "recover":
+                run_id = payload["run_id"]
+                previous = STORE.load_run(run_id)
+                if previous["status"] != "FAILED":
+                    raise ValueError("Only failed runs can be recovered")
+                waiting = [STORE.load_snapshot(run_id, sid) for sid in previous["decision_snapshot_ids"]
+                           if STORE.load_snapshot(run_id, sid)["workflow"]["status"] == "WAITING_FOR_INPUT"]
+                if not waiting:
+                    raise ValueError("No waiting checkpoint to recover")
+                artifacts = [a for a in STORE.load_artifacts(run_id) if a["artifact_type"] != "DECISION_VIEW"]
+                result = o.start(waiting[-1], artifacts, plan=FEEDBACK_PLAN, supersedes_run_id=run_id)
             elif payload["action"] == "review":
                 if not payload.get("reason", "").strip():
                     raise ValueError("Human review requires a reason")
@@ -103,6 +114,31 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, (ROOT / "demo.html").read_text(), "text/html")
         if self.path == "/health":
             return self.send(200, {"status": "ok"})
+        if self.path == "/latest":
+            local = (self.client_address[0] in {"127.0.0.1", "::1"}
+                     and self.headers.get("Host", "").split(":")[0] in {"127.0.0.1", "localhost"}
+                     and not self.headers.get("CF-Connecting-IP") and not self.headers.get("X-Forwarded-For"))
+            if not local or os.getenv("DATABASE_URL"):
+                return self.send(404, {"error": "Unknown run"})
+            records = [STORE.load_run(p.name) for p in (STORE.root / "runs").glob("run.*") if (p / "run.json").exists()]
+            if not records:
+                return self.send(404, {"error": "Unknown run"})
+            return self.send(200, {"run_id": max(records, key=lambda r: r["started_at"])["run_id"]})
+        if self.path.startswith("/runs/"):
+            identifier = self.path[6:]
+            local = (self.client_address[0] in {"127.0.0.1", "::1"}
+                     and self.headers.get("Host", "").split(":")[0] in {"127.0.0.1", "localhost"}
+                     and not self.headers.get("CF-Connecting-IP") and not self.headers.get("X-Forwarded-For"))
+            if not local or not identifier.startswith("run.") or len(identifier) != 36 or any(c not in "0123456789abcdef" for c in identifier[4:]):
+                return self.send(404, {"error": "Unknown run"})
+            try:
+                record = STORE.load_run(identifier)
+                decision = STORE.load_snapshot(identifier, record["decision_snapshot_ids"][-1])
+                artifacts = [a for a in STORE.load_artifacts(identifier) if a["artifact_type"] not in {"DECISION_VIEW", "HUMAN_INPUT"}]
+            except (FileNotFoundError, KeyError, IndexError):
+                return self.send(404, {"error": "Unknown run"})
+            mode = "MODEL" if any(c["mode"] == "MODEL" for c in record["calls"]) else "DETERMINISTIC"
+            return self.send(200, {"run_record": record, "decision": decision, "artifacts": artifacts, "mode": mode})
         if self.path.startswith("/jobs/"):
             identifier = self.path[6:]
             if len(identifier) != 32 or any(c not in "0123456789abcdef" for c in identifier):
@@ -129,7 +165,7 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size <= 20000:
                 raise ValueError("Invalid body size")
             payload = json.loads(self.rfile.read(size))
-            if payload.get("action") in {"answer", "review", "correct"}:
+            if payload.get("action") in {"answer", "review", "correct", "recover"}:
                 record = STORE.load_run(payload["run_id"])
                 recorded_mode = "MODEL" if any(c["mode"] == "MODEL" for c in record["calls"]) else "DETERMINISTIC"
                 if payload.get("mode") != recorded_mode:

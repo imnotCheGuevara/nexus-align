@@ -72,6 +72,24 @@ class SemanticTests(unittest.TestCase):
             response = self.store._read(self.store.root / "runs" / rid / "messages" / (call["response_message_id"]+".json"))
             self.assertEqual(validate_exchange(request, response), [])
 
+    def test_approval_without_date_waits_for_followup(self):
+        r = self.start()
+        rid = r["run_record"]["run_id"]
+        candidate = {"answers": [{"request_id": "request.orbit.asset-approval",
+                     "interpretation": "Approval stated; date missing", "stance": "CONFIRMED",
+                     "approved_on": None, "allocation": None}], "next_questions": []}
+        answer = human_input("partial-reply", answers={"request.orbit.asset-approval": {"response": "批准"}})
+        with patch.object(self.client, "call", return_value=(candidate, {})):
+            r = self.o.resume(rid, [answer], FEEDBACK)
+        self.assertEqual(r["run_record"]["status"], "WAITING_FOR_INPUT")
+        self.assertEqual(r["decision"]["requests"][0]["status"], "OPEN")
+        self.assertIn("YYYY-MM-DD", r["decision"]["requests"][0]["question"])
+        self.assertTrue(any(a["content"].get("answers", {}).get("request.orbit.asset-approval", {}).get("response") == "批准" for a in self.store.load_artifacts(rid) if a["artifact_type"] == "HUMAN_INPUT"))
+        self.assertEqual(r["decision"]["meeting_gate"]["recommendation"], "NOT_EVALUATED")
+        complete = human_input("complete-reply", answers={"request.orbit.asset-approval": {"response": "Approved on 16 September 2026."}})
+        r = self.o.resume(rid, [complete], FEEDBACK)
+        self.assertEqual(r["run_record"]["status"], "AWAITING_HUMAN")
+
     def test_all_twelve_fail_on_missing_upstream_without_calling_model(self):
         for aid, handler in self.handlers.items():
             with self.subTest(aid=aid):
