@@ -157,7 +157,7 @@ def _human_stated_date(reply, approved_on):
 class SemanticAgent(BaseAgent):
     mode = "MODEL"
     latest_inputs_only = True
-    model_info = {"provider": "deepseek", "model": "deepseek-flash", "prompt_version": "semantic-2.0.0"}
+    model_info = {"provider": "deepseek", "model": "deepseek-flash", "prompt_version": "semantic-2.0.1"}
 
     def __init__(self, agent_id, client):
         self.agent_id, self.client = agent_id, client
