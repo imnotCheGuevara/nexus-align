@@ -134,6 +134,7 @@ def references(refs):
 
 class SemanticAgent(BaseAgent):
     mode = "MODEL"
+    latest_inputs_only = True
     model_info = {"provider": "deepseek", "model": "deepseek-flash", "prompt_version": "semantic-2.0.0"}
 
     def __init__(self, agent_id, client):

@@ -126,7 +126,7 @@ class Orchestrator:
         original = [
             artifact
             for artifact in self.store.load_artifacts(run_id)
-            if artifact["artifact_type"] in {"ISSUE_INPUT", "SOURCE_MATERIAL"}
+            if artifact["artifact_type"] in {"ISSUE_INPUT", "SOURCE_MATERIAL", "HUMAN_INPUT"}
         ]
         issue = {
             "decision_id": decision["meta"]["decision_id"],
@@ -546,7 +546,12 @@ class Orchestrator:
     @staticmethod
     def _select_artifacts(handler: Any, artifacts: list[dict[str, Any]]) -> list[dict[str, Any]]:
         accepted = set(getattr(handler, "input_types", ()))
-        return [deepcopy(item) for item in artifacts if item["artifact_type"] in accepted]
+        selected = [item for item in artifacts if item["artifact_type"] in accepted]
+        if getattr(handler, "latest_inputs_only", False):
+            latest = {item["artifact_type"]: item["artifact_id"] for item in selected}
+            selected = [item for item in selected if item["artifact_type"] in {"SOURCE_MATERIAL", "HUMAN_INPUT"}
+                        or latest[item["artifact_type"]] == item["artifact_id"]]
+        return deepcopy(selected)
 
     def _decision_view(
         self, record: dict[str, Any], decision: dict[str, Any], agent_id: str
