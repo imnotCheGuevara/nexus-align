@@ -1,0 +1,48 @@
+{
+  "artifact_id": "artifact.source.project-lantern-brief",
+  "artifact_type": "SOURCE_MATERIAL",
+  "content": {
+    "source_id": "src.project-lantern-brief",
+    "title": "Project Lantern compliance brief",
+    "source_type": "RISK_BRIEF",
+    "provided_by_role_id": "role.lantern-risk-owner",
+    "created_at": "2026-09-14T01:10:00Z",
+    "synthetic": true,
+    "excerpts": [
+      {
+        "quote_span": "lantern.request",
+        "text": "Project Lantern requests 20 hours of the same shared design capacity during 21-25 September 2026."
+      },
+      {
+        "quote_span": "lantern.deadline",
+        "text": "The regulatory submission is due on 25 September 2026 and cannot be moved by the project team."
+      },
+      {
+        "quote_span": "lantern.priority-wording",
+        "text": "The risk owner classifies the regulatory submission as P0."
+      },
+      {
+        "quote_span": "lantern.minimum-block",
+        "text": "At least 16 hours must be completed before 24 September; the remaining four hours may be completed on 25 September."
+      }
+    ]
+  },
+  "evidence_refs": [
+    {
+      "source_id": "src.project-lantern-brief",
+      "quote_span": "lantern.request"
+    },
+    {
+      "source_id": "src.project-lantern-brief",
+      "quote_span": "lantern.deadline"
+    },
+    {
+      "source_id": "src.project-lantern-brief",
+      "quote_span": "lantern.priority-wording"
+    },
+    {
+      "source_id": "src.project-lantern-brief",
+      "quote_span": "lantern.minimum-block"
+    }
+  ]
+}

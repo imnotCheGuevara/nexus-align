@@ -1,0 +1,48 @@
+{
+  "artifact_id": "artifact.source.shared-design-capacity",
+  "artifact_type": "SOURCE_MATERIAL",
+  "content": {
+    "source_id": "src.shared-design-capacity",
+    "title": "Shared design capacity plan",
+    "source_type": "CAPACITY_PLAN",
+    "provided_by_role_id": "role.design-resource-owner",
+    "created_at": "2026-09-14T01:20:00Z",
+    "synthetic": true,
+    "excerpts": [
+      {
+        "quote_span": "capacity.window",
+        "text": "The shared design team has 36 allocatable hours during 21-25 September 2026."
+      },
+      {
+        "quote_span": "capacity.shortfall",
+        "text": "Orbit and Lantern request 44 hours in that window, exceeding confirmed capacity by eight hours."
+      },
+      {
+        "quote_span": "capacity.early-slot",
+        "text": "An additional eight-hour block is available on 18 September and is not allocated to another project."
+      },
+      {
+        "quote_span": "capacity.authority",
+        "text": "The resource owner may confirm capacity but may not choose between competing business priorities."
+      }
+    ]
+  },
+  "evidence_refs": [
+    {
+      "source_id": "src.shared-design-capacity",
+      "quote_span": "capacity.window"
+    },
+    {
+      "source_id": "src.shared-design-capacity",
+      "quote_span": "capacity.shortfall"
+    },
+    {
+      "source_id": "src.shared-design-capacity",
+      "quote_span": "capacity.early-slot"
+    },
+    {
+      "source_id": "src.shared-design-capacity",
+      "quote_span": "capacity.authority"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "artifact_id": "artifact.source.portfolio-priority-policy",
+  "artifact_type": "SOURCE_MATERIAL",
+  "content": {
+    "source_id": "src.portfolio-priority-policy",
+    "title": "Portfolio priority and escalation policy extract",
+    "source_type": "POLICY_EXTRACT",
+    "provided_by_role_id": "role.portfolio-director",
+    "created_at": "2026-09-14T01:30:00Z",
+    "synthetic": true,
+    "excerpts": [
+      {
+        "quote_span": "policy.p0-definition",
+        "text": "P0 is reserved for a legal or regulatory deadline or a production outage unless the portfolio director records an exception."
+      },
+      {
+        "quote_span": "policy.customer-launch",
+        "text": "A customer-visible campaign is P1 by default; visibility alone does not make it P0."
+      },
+      {
+        "quote_span": "policy.decision-authority",
+        "text": "The portfolio director owns the final priority trade-off when confirmed demand exceeds shared capacity."
+      },
+      {
+        "quote_span": "policy.disclosure",
+        "text": "Each role should receive only the evidence and question required for its responsibility."
+      }
+    ]
+  },
+  "evidence_refs": [
+    {
+      "source_id": "src.portfolio-priority-policy",
+      "quote_span": "policy.p0-definition"
+    },
+    {
+      "source_id": "src.portfolio-priority-policy",
+      "quote_span": "policy.customer-launch"
+    },
+    {
+      "source_id": "src.portfolio-priority-policy",
+      "quote_span": "policy.decision-authority"
+    },
+    {
+      "source_id": "src.portfolio-priority-policy",
+      "quote_span": "policy.disclosure"
+    }
+  ]
+}

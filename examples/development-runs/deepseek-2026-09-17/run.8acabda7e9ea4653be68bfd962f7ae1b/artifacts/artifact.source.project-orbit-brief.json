@@ -1,0 +1,48 @@
+{
+  "artifact_id": "artifact.source.project-orbit-brief",
+  "artifact_type": "SOURCE_MATERIAL",
+  "content": {
+    "source_id": "src.project-orbit-brief",
+    "title": "Project Orbit launch brief",
+    "source_type": "PROJECT_BRIEF",
+    "provided_by_role_id": "role.orbit-lead",
+    "created_at": "2026-09-14T01:00:00Z",
+    "synthetic": true,
+    "excerpts": [
+      {
+        "quote_span": "orbit.request",
+        "text": "Project Orbit requests 24 hours of shared design capacity during 21-25 September 2026."
+      },
+      {
+        "quote_span": "orbit.deadline",
+        "text": "The launch is scheduled for 28 September 2026; moving it would trigger a synthetic campaign rebooking cost of MOP 30,000."
+      },
+      {
+        "quote_span": "orbit.priority-wording",
+        "text": "The project sponsor calls this launch P0 because it is customer-visible."
+      },
+      {
+        "quote_span": "orbit.flexibility",
+        "text": "Eight of the requested hours can move to 18 September if final assets are approved by 17 September."
+      }
+    ]
+  },
+  "evidence_refs": [
+    {
+      "source_id": "src.project-orbit-brief",
+      "quote_span": "orbit.request"
+    },
+    {
+      "source_id": "src.project-orbit-brief",
+      "quote_span": "orbit.deadline"
+    },
+    {
+      "source_id": "src.project-orbit-brief",
+      "quote_span": "orbit.priority-wording"
+    },
+    {
+      "source_id": "src.project-orbit-brief",
+      "quote_span": "orbit.flexibility"
+    }
+  ]
+}

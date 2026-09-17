@@ -449,7 +449,7 @@ class SemanticAgent(BaseAgent):
                 if not required <= set(a["attendee_role_ids"]) <= {r["role_id"] for r in roles}:
                     raise ValueError("Meeting omits required role")
                 gate.update(agenda=a["agenda"], timebox_minutes=max(1, a["timebox_minutes"]))
-            gate["reason"] = a["reason"]
+            gate["reason"] = a["reason"] if gate["recommendation"] == a["recommendation"] else gate["reason"] + " Agent assessment: " + a["reason"]
             content.update(gate)
             updates = [_update("meeting_gate", gate, "Model explains the advisory Gate within local safety constraints.")]
         return status, updates, content, list(dict.fromkeys(refs))

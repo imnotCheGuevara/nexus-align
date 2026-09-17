@@ -1,0 +1,72 @@
+{
+  "artifact_id": "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.011.a08.clarification",
+  "artifact_type": "CLARIFICATION",
+  "content": {
+    "answers": [
+      {
+        "request_id": "request.orbit.asset-approval",
+        "interpretation": "The orbit lead explicitly stated that Orbit's final assets were approved on 16 September 2026, which is before the 17 September 2026 deadline, enabling the eight-hour shift to the 18 September block.",
+        "stance": "CONFIRMED",
+        "approved_on": "2026-09-16",
+        "allocation": null
+      }
+    ],
+    "next_questions": [
+      "Has the portfolio director recorded an exception elevating Orbit's customer-visible launch to P0?",
+      "Portfolio director: may the 8-hour unallocated 18 September block be used to cover the shortfall, or which project's scope is reduced/deferred within 21-25 September, given Lantern's fixed 25 September regulatory submission must be preserved?"
+    ],
+    "normalized_answers": [
+      {
+        "request_id": "request.orbit.asset-approval",
+        "response_data": {
+          "kind": "ASSET_APPROVAL",
+          "status": "CONFIRMED",
+          "approved_on": "2026-09-16"
+        }
+      }
+    ],
+    "open_request_ids": [],
+    "model_analysis": {
+      "answers": [
+        {
+          "request_id": "request.orbit.asset-approval",
+          "interpretation": "The orbit lead explicitly stated that Orbit's final assets were approved on 16 September 2026, which is before the 17 September 2026 deadline, enabling the eight-hour shift to the 18 September block.",
+          "stance": "CONFIRMED",
+          "approved_on": "2026-09-16",
+          "allocation": null
+        }
+      ],
+      "next_questions": [
+        "Has the portfolio director recorded an exception elevating Orbit's customer-visible launch to P0?",
+        "Portfolio director: may the 8-hour unallocated 18 September block be used to cover the shortfall, or which project's scope is reduced/deferred within 21-25 September, given Lantern's fixed 25 September regulatory submission must be preserved?"
+      ]
+    },
+    "model_receipt": {
+      "agent_id": "A08",
+      "charged_upper_cny": 0.020754,
+      "status": "RECEIVED",
+      "input_token_bound": 27354,
+      "output_token_limit": 2400,
+      "at": 1789614211.191526,
+      "usage": {
+        "prompt_tokens": 6146,
+        "completion_tokens": 193,
+        "total_tokens": 6339,
+        "prompt_tokens_details": {
+          "cached_tokens": 5120
+        },
+        "prompt_cache_hit_tokens": 5120,
+        "prompt_cache_miss_tokens": 1026
+      },
+      "duration_ms": 1861
+    },
+    "consumed_artifact_ids": [
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.003.a03.issue_graph",
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.007.a07.role_packet",
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.009.a10.classified_conflicts",
+      "artifact.human.role-confirmations",
+      "artifact.human.TEST-INPUT-not-human-acceptance"
+    ]
+  },
+  "evidence_refs": []
+}

@@ -1,0 +1,266 @@
+{
+  "document_type": "AGENT_RESPONSE",
+  "protocol_version": "1.0.0",
+  "message_id": "msg.call.run.8acabda7e9ea4653be68bfd962f7ae1b.013.a03.01.response",
+  "parent_message_id": "msg.call.run.8acabda7e9ea4653be68bfd962f7ae1b.013.a03.01.request",
+  "run_id": "run.8acabda7e9ea4653be68bfd962f7ae1b",
+  "call_id": "call.run.8acabda7e9ea4653be68bfd962f7ae1b.013.a03",
+  "decision_ref": {
+    "decision_id": "decision.shared-design-capacity",
+    "schema_version": "1.0.0",
+    "snapshot_id": "snapshot.run.8acabda7e9ea4653be68bfd962f7ae1b.013"
+  },
+  "agent_id": "A03",
+  "attempt": 1,
+  "created_at": "2026-09-17T03:03:36.113526Z",
+  "status": "SUCCEEDED",
+  "candidate_updates": [],
+  "output_artifacts": [
+    {
+      "artifact_id": "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.013.a03.issue_graph",
+      "artifact_type": "ISSUE_GRAPH",
+      "content": {
+        "questions": [
+          {
+            "question": "Has the portfolio director recorded an exception elevating Orbit's customer-visible launch to P0?",
+            "depends_on": [],
+            "refs": [
+              "src.portfolio-priority-policy#policy.p0-definition",
+              "src.project-orbit-brief#orbit.priority-wording"
+            ]
+          },
+          {
+            "question": "Will final assets for Orbit be approved by 17 September 2026 so that eight hours can shift to the 18 September block?",
+            "depends_on": [],
+            "refs": [
+              "src.project-orbit-brief#orbit.flexibility",
+              "src.shared-design-capacity#capacity.early-slot"
+            ]
+          }
+        ],
+        "project_demands": {
+          "ORBIT": {
+            "value": 24,
+            "refs": [
+              "src.project-orbit-brief#orbit.request"
+            ]
+          },
+          "LANTERN": {
+            "value": 20,
+            "refs": [
+              "src.project-lantern-brief#lantern.request"
+            ]
+          }
+        },
+        "capacity": {
+          "value": 36,
+          "refs": [
+            "src.shared-design-capacity#capacity.window"
+          ]
+        },
+        "movable_early": {
+          "value": 8,
+          "refs": [
+            "src.project-orbit-brief#orbit.flexibility"
+          ]
+        },
+        "early_capacity": {
+          "value": 8,
+          "refs": [
+            "src.shared-design-capacity#capacity.early-slot"
+          ]
+        },
+        "delivery_start": "2026-09-21",
+        "delivery_end": "2026-09-25",
+        "movable_early_date": "2026-09-18",
+        "early_capacity_date": "2026-09-18",
+        "approval_deadline": "2026-09-17",
+        "regulatory_deadline": "2026-09-25",
+        "date_refs": [
+          "src.shared-design-capacity#capacity.window",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.project-orbit-brief#orbit.deadline",
+          "src.project-orbit-brief#orbit.flexibility",
+          "src.project-lantern-brief#lantern.deadline",
+          "src.project-lantern-brief#lantern.minimum-block"
+        ],
+        "contradictions": [],
+        "resource_facts": {
+          "capacity": 36,
+          "movable_early": 8,
+          "early_capacity": 8,
+          "project_demands": {
+            "ORBIT": 24,
+            "LANTERN": 20
+          },
+          "demand": 44,
+          "shortfall": 8,
+          "status": "CONFLICT",
+          "delivery_window": [
+            [
+              2026,
+              9,
+              21
+            ],
+            [
+              2026,
+              9,
+              25
+            ]
+          ],
+          "movable_early_date": [
+            2026,
+            9,
+            18
+          ],
+          "early_capacity_date": [
+            2026,
+            9,
+            18
+          ],
+          "approval_deadline": [
+            2026,
+            9,
+            17
+          ],
+          "regulatory_deadline": [
+            2026,
+            9,
+            25
+          ]
+        },
+        "dependencies": [
+          "request.orbit.asset-approval"
+        ],
+        "model_analysis": {
+          "questions": [
+            {
+              "question": "Has the portfolio director recorded an exception elevating Orbit's customer-visible launch to P0?",
+              "depends_on": [],
+              "refs": [
+                "src.portfolio-priority-policy#policy.p0-definition",
+                "src.project-orbit-brief#orbit.priority-wording"
+              ]
+            },
+            {
+              "question": "Will final assets for Orbit be approved by 17 September 2026 so that eight hours can shift to the 18 September block?",
+              "depends_on": [],
+              "refs": [
+                "src.project-orbit-brief#orbit.flexibility",
+                "src.shared-design-capacity#capacity.early-slot"
+              ]
+            }
+          ],
+          "project_demands": {
+            "ORBIT": {
+              "value": 24,
+              "refs": [
+                "src.project-orbit-brief#orbit.request"
+              ]
+            },
+            "LANTERN": {
+              "value": 20,
+              "refs": [
+                "src.project-lantern-brief#lantern.request"
+              ]
+            }
+          },
+          "capacity": {
+            "value": 36,
+            "refs": [
+              "src.shared-design-capacity#capacity.window"
+            ]
+          },
+          "movable_early": {
+            "value": 8,
+            "refs": [
+              "src.project-orbit-brief#orbit.flexibility"
+            ]
+          },
+          "early_capacity": {
+            "value": 8,
+            "refs": [
+              "src.shared-design-capacity#capacity.early-slot"
+            ]
+          },
+          "delivery_start": "2026-09-21",
+          "delivery_end": "2026-09-25",
+          "movable_early_date": "2026-09-18",
+          "early_capacity_date": "2026-09-18",
+          "approval_deadline": "2026-09-17",
+          "regulatory_deadline": "2026-09-25",
+          "date_refs": [
+            "src.shared-design-capacity#capacity.window",
+            "src.shared-design-capacity#capacity.early-slot",
+            "src.project-orbit-brief#orbit.deadline",
+            "src.project-orbit-brief#orbit.flexibility",
+            "src.project-lantern-brief#lantern.deadline",
+            "src.project-lantern-brief#lantern.minimum-block"
+          ],
+          "contradictions": []
+        },
+        "model_receipt": {
+          "agent_id": "A03",
+          "charged_upper_cny": 0.015333,
+          "status": "RECEIVED",
+          "input_token_bound": 14505,
+          "output_token_limit": 2400,
+          "at": 1789614216.114551,
+          "usage": {
+            "prompt_tokens": 3035,
+            "completion_tokens": 519,
+            "total_tokens": 3554,
+            "prompt_tokens_details": {
+              "cached_tokens": 1152
+            },
+            "prompt_cache_hit_tokens": 1152,
+            "prompt_cache_miss_tokens": 1883
+          },
+          "duration_ms": 2080
+        },
+        "consumed_artifact_ids": [
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.001.a01.context_summary",
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.002.a02.evidence_candidates",
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.012.a02.evidence_candidates"
+        ]
+      },
+      "evidence_refs": [
+        {
+          "source_id": "src.portfolio-priority-policy",
+          "quote_span": "policy.p0-definition"
+        },
+        {
+          "source_id": "src.project-orbit-brief",
+          "quote_span": "orbit.priority-wording"
+        },
+        {
+          "source_id": "src.project-orbit-brief",
+          "quote_span": "orbit.flexibility"
+        },
+        {
+          "source_id": "src.shared-design-capacity",
+          "quote_span": "capacity.early-slot"
+        }
+      ]
+    }
+  ],
+  "evidence_refs": [
+    {
+      "source_id": "src.portfolio-priority-policy",
+      "quote_span": "policy.p0-definition"
+    },
+    {
+      "source_id": "src.project-orbit-brief",
+      "quote_span": "orbit.priority-wording"
+    },
+    {
+      "source_id": "src.project-orbit-brief",
+      "quote_span": "orbit.flexibility"
+    },
+    {
+      "source_id": "src.shared-design-capacity",
+      "quote_span": "capacity.early-slot"
+    }
+  ],
+  "error": null
+}

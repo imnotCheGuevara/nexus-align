@@ -1,0 +1,13 @@
+{
+  "artifact_id": "artifact.human.TEST-INPUT-not-human-acceptance",
+  "artifact_type": "HUMAN_INPUT",
+  "content": {
+    "answers": {
+      "request.orbit.asset-approval": {
+        "response": "Approved on 16 September 2026."
+      }
+    },
+    "role_confirmations": {}
+  },
+  "evidence_refs": []
+}

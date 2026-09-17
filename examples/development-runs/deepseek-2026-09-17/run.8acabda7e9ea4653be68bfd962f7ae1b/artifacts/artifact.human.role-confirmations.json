@@ -1,0 +1,14 @@
+{
+  "artifact_id": "artifact.human.role-confirmations",
+  "artifact_type": "HUMAN_INPUT",
+  "content": {
+    "answers": {},
+    "role_confirmations": {
+      "role.orbit-lead": true,
+      "role.lantern-risk-owner": true,
+      "role.design-resource-owner": true,
+      "role.portfolio-director": true
+    }
+  },
+  "evidence_refs": []
+}

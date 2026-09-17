@@ -134,7 +134,9 @@ class Handler(BaseHTTPRequestHandler):
                 recorded_mode = "MODEL" if any(c["mode"] == "MODEL" for c in record["calls"]) else "DETERMINISTIC"
                 if payload.get("mode") != recorded_mode:
                     return self.send(403, {"error": "Run mode cannot be changed"})
-            local = self.client_address[0] in {"127.0.0.1", "::1"} and self.headers.get("Host", "").split(":")[0] in {"127.0.0.1", "localhost"}
+            local = (self.client_address[0] in {"127.0.0.1", "::1"}
+                     and self.headers.get("Host", "").split(":")[0] in {"127.0.0.1", "localhost"}
+                     and not self.headers.get("CF-Connecting-IP") and not self.headers.get("X-Forwarded-For"))
             if payload.get("mode") == "MODEL" and not local:
                 expected = os.getenv("NEXUS_DEMO_ACCESS_CODE", "")
                 if not expected or not hmac.compare_digest(payload.pop("access_code", ""), expected):

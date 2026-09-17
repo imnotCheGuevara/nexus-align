@@ -8,7 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from app.demo import load_demo_inputs, DEFAULT_PACKAGE, human_input
-from app.orchestrator import Orchestrator, OrchestratorConfig
+from app.orchestrator import Orchestrator, OrchestratorConfig, build_initial_decision
 from app.semantic_agents import semantic_agents, SCHEMAS, SemanticAgent
 from app.model_budget import DeepSeekClient, BudgetExceeded
 from app.runtime_contract import validate_exchange
@@ -137,6 +137,28 @@ class SemanticTests(unittest.TestCase):
                     response=self.handlers[aid](q)
                 self.assertEqual(response["status"],"FAILED")
                 self.assertEqual(response["candidate_updates"],[])
+
+    def test_high_risk_and_score_threshold_remain_local(self):
+        for risk, score, expected in (("HIGH", .9, "HUMAN_REVIEW"), ("MEDIUM", .69, "HUMAN_REVIEW"), ("MEDIUM", .70, "NO_MEETING")):
+            with self.subTest(risk=risk,score=score):
+                d,a=load_demo_inputs(DEFAULT_PACKAGE,True);a[0]["content"]["risk_level"]=risk
+                d=build_initial_decision(a[0]["content"])
+                readiness={**FIXTURE["A11"],"score":score}
+                with patch.dict(FIXTURE,{"A11":readiness}):
+                    r=self.o.start(d,a,plan=START)
+                    answer=human_input("test-threshold",answers={"request.orbit.asset-approval":{"response":"Approved on 16 September 2026."}})
+                    r=self.o.resume(r["run_record"]["run_id"],[answer],FEEDBACK)
+                self.assertEqual(r["decision"]["meeting_gate"]["recommendation"],expected)
+                self.assertNotIn("action",r["decision"]["human_review"])
+
+    def test_role_correction_keeps_replies_but_recomputes_safety(self):
+        r=self.start(); answer=human_input("test-answer",answers={"request.orbit.asset-approval":{"response":"Approved on 16 September 2026."}})
+        r=self.o.resume(r["run_record"]["run_id"],[answer],FEEDBACK)
+        correction=human_input("test-correction",role_confirmations={"role.portfolio-director":False})
+        r=self.o.recompute(r["run_record"]["run_id"],[correction],plan=START)
+        self.assertIn("AUTHORITY_UNCLEAR",r["decision"]["workflow"]["flags"])
+        self.assertEqual(r["decision"]["meeting_gate"]["recommendation"],"HUMAN_REVIEW")
+        self.assertTrue(any(q["status"]=="ANSWERED" for q in r["decision"]["requests"]))
 
 
 class BudgetTests(unittest.TestCase):

@@ -1,0 +1,83 @@
+{
+  "document_type": "AGENT_RESPONSE",
+  "protocol_version": "1.0.0",
+  "message_id": "msg.call.run.8acabda7e9ea4653be68bfd962f7ae1b.022.a12.01.response",
+  "parent_message_id": "msg.call.run.8acabda7e9ea4653be68bfd962f7ae1b.022.a12.01.request",
+  "run_id": "run.8acabda7e9ea4653be68bfd962f7ae1b",
+  "call_id": "call.run.8acabda7e9ea4653be68bfd962f7ae1b.022.a12",
+  "decision_ref": {
+    "decision_id": "decision.shared-design-capacity",
+    "schema_version": "1.0.0",
+    "snapshot_id": "snapshot.run.8acabda7e9ea4653be68bfd962f7ae1b.022"
+  },
+  "agent_id": "A12",
+  "attempt": 1,
+  "created_at": "2026-09-17T03:04:07.892111Z",
+  "status": "SUCCEEDED",
+  "candidate_updates": [
+    {
+      "section": "meeting_gate",
+      "operation": "REPLACE",
+      "value": {
+        "recommendation": "NO_MEETING",
+        "reason": "The readiness assessment is READY (score 0.82) with no blockers: all required roles are confirmed, the sole open request (request.orbit.asset-approval) was answered with explicit evidence (assets approved 16 September 2026, before the 17 September deadline), and the previously blocking resource conflict (conflict.shared-capacity) is resolved by validated arithmetic (8h early slot on 18 September + 16h Orbit + 20h Lantern = 36h capacity), preserving both the 28 September launch and the 25 September regulatory deadline. The only remaining item, conflict.semantic.1, is a non-blocking classification question (whether the portfolio director recorded a P0 exception for Orbit's customer-visible launch) that concerns labeling criteria, not facts or feasibility, and can be settled asynchronously by the portfolio director recording the exception or confirming Orbit is treated as P1 under policy. Because the safe_gate recommendation is NO_MEETING and no human-review condition is present, no meeting is warranted; the resolution should be recorded asynchronously and remains advisory pending actual human review.",
+        "attendee_role_ids": [],
+        "agenda": [],
+        "timebox_minutes": 0,
+        "is_final_decision": false
+      },
+      "reason": "Model explains the advisory Gate within local safety constraints.",
+      "evidence_refs": []
+    }
+  ],
+  "output_artifacts": [
+    {
+      "artifact_id": "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.022.a12.gate_recommendation",
+      "artifact_type": "GATE_RECOMMENDATION",
+      "content": {
+        "recommendation": "NO_MEETING",
+        "reason": "The readiness assessment is READY (score 0.82) with no blockers: all required roles are confirmed, the sole open request (request.orbit.asset-approval) was answered with explicit evidence (assets approved 16 September 2026, before the 17 September deadline), and the previously blocking resource conflict (conflict.shared-capacity) is resolved by validated arithmetic (8h early slot on 18 September + 16h Orbit + 20h Lantern = 36h capacity), preserving both the 28 September launch and the 25 September regulatory deadline. The only remaining item, conflict.semantic.1, is a non-blocking classification question (whether the portfolio director recorded a P0 exception for Orbit's customer-visible launch) that concerns labeling criteria, not facts or feasibility, and can be settled asynchronously by the portfolio director recording the exception or confirming Orbit is treated as P1 under policy. Because the safe_gate recommendation is NO_MEETING and no human-review condition is present, no meeting is warranted; the resolution should be recorded asynchronously and remains advisory pending actual human review.",
+        "attendee_role_ids": [],
+        "agenda": [],
+        "timebox_minutes": 0,
+        "is_final_decision": false,
+        "model_analysis": {
+          "recommendation": "NO_MEETING",
+          "reason": "The readiness assessment is READY (score 0.82) with no blockers: all required roles are confirmed, the sole open request (request.orbit.asset-approval) was answered with explicit evidence (assets approved 16 September 2026, before the 17 September deadline), and the previously blocking resource conflict (conflict.shared-capacity) is resolved by validated arithmetic (8h early slot on 18 September + 16h Orbit + 20h Lantern = 36h capacity), preserving both the 28 September launch and the 25 September regulatory deadline. The only remaining item, conflict.semantic.1, is a non-blocking classification question (whether the portfolio director recorded a P0 exception for Orbit's customer-visible launch) that concerns labeling criteria, not facts or feasibility, and can be settled asynchronously by the portfolio director recording the exception or confirming Orbit is treated as P1 under policy. Because the safe_gate recommendation is NO_MEETING and no human-review condition is present, no meeting is warranted; the resolution should be recorded asynchronously and remains advisory pending actual human review.",
+          "attendee_role_ids": [],
+          "agenda": [],
+          "timebox_minutes": 0
+        },
+        "model_receipt": {
+          "agent_id": "A12",
+          "charged_upper_cny": 0.010251,
+          "status": "RECEIVED",
+          "input_token_bound": 11456,
+          "output_token_limit": 2400,
+          "at": 1789614247.893431,
+          "usage": {
+            "prompt_tokens": 2317,
+            "completion_tokens": 275,
+            "total_tokens": 2592,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 2317
+          },
+          "duration_ms": 2155
+        },
+        "consumed_artifact_ids": [
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.004.a04.stakeholder_map",
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.009.a10.classified_conflicts",
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.014.a04.stakeholder_map",
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.019.a10.classified_conflicts",
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.021.a11.readiness_assessment"
+        ]
+      },
+      "evidence_refs": []
+    }
+  ],
+  "evidence_refs": [],
+  "error": null
+}
