@@ -115,6 +115,22 @@ class SemanticTests(unittest.TestCase):
             r = self.start()
         self.assertEqual(r["run_record"]["status"], "FAILED")
 
+    def test_old_waiting_run_without_gap_owner_can_resume(self):
+        candidate = deepcopy(FIXTURE["A02"])
+        candidate["missing_evidence"] = [{"question": "Confirm the early block", "blocking": False,
+                                          "owner_role_id": "role.design-resource-owner"}]
+        with patch.dict(FIXTURE, {"A02": candidate}):
+            r = self.start()
+        rid = r["run_record"]["run_id"]
+        old = next(a for a in self.store.load_artifacts(rid) if a["artifact_type"] == "EVIDENCE_CANDIDATES")
+        old["content"]["missing_evidence"][0].pop("owner_role_id")
+        self.store.save_artifact(rid, old["artifact_id"], old)
+        reply = human_input("old-run-reply", answers={"request.orbit.asset-approval": {
+            "response": "Approved on 16 September 2026."}})
+        r = self.o.resume(rid, [reply], ("A08",))
+        self.assertEqual(r["run_record"]["calls"][-1]["status"], "SUCCEEDED")
+        self.assertEqual(r["decision"]["evidence_gaps"][0]["owner_role_ids"], ["role.design-resource-owner"])
+
     def test_all_twelve_fail_on_missing_upstream_without_calling_model(self):
         for aid, handler in self.handlers.items():
             with self.subTest(aid=aid):

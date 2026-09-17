@@ -392,10 +392,13 @@ class SemanticAgent(BaseAgent):
             content.update(normalized_answers=normalized, open_request_ids=open_ids)
             pending = latest(request, "EVIDENCE_CANDIDATES").get("missing_evidence", [])
             gaps = deepcopy(view["evidence_gaps"])
-            if len(pending) != len(gaps) or any(p["owner_role_id"] not in {r["role_id"] for r in roles} for p in pending):
+            if len(pending) != len(gaps) or any(p.get("owner_role_id", view["issue"]["submitted_by_role_id"])
+                                                not in {r["role_id"] for r in roles} for p in pending):
                 raise ValueError("Missing-evidence owners cannot be reconciled")
             for gap, proposal in zip(gaps, pending):
-                gap["owner_role_ids"] = [proposal["owner_role_id"]]
+                # Pre-2.0.1 runs had no owner proposal; preserve their valid V1 owner.
+                if "owner_role_id" in proposal:
+                    gap["owner_role_ids"] = [proposal["owner_role_id"]]
             updates = [_update("requests", requests, "Interpret explicit replies without inventing participation."),
                        _update("evidence_gaps", gaps, "Route unresolved evidence gaps to mapped information holders.")]
             status = "NEEDS_INPUT" if open_ids else "SUCCEEDED"
