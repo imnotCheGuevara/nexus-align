@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock, Thread
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from app.demo import DEFAULT_PACKAGE, load_demo_inputs, human_input
@@ -123,7 +124,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if self.path == "/":
+        if urlsplit(self.path).path == "/":
             return self.send(200, (ROOT / "demo.html").read_text(), "text/html")
         if self.path == "/health":
             return self.send(200, {"status": "ok"})
