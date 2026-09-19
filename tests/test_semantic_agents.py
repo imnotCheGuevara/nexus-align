@@ -115,6 +115,37 @@ class SemanticTests(unittest.TestCase):
             r = self.start()
         self.assertEqual(r["run_record"]["status"], "FAILED")
 
+    def test_resolved_resource_plan_downgrades_reintroduced_optional_gaps(self):
+        r = self.start()
+        rid = r["run_record"]["run_id"]
+        candidate = deepcopy(FIXTURE["A02"])
+        candidate["missing_evidence"] = [
+            {"question": "Will the design resource owner reserve the unallocated 18 September block?",
+             "blocking": True, "owner_role_id": "role.design-resource-owner"},
+            {"question": "Does the portfolio director record a P0 exception for Orbit?",
+             "blocking": False, "owner_role_id": "role.portfolio-director"},
+            {"question": "How does the portfolio director resolve the eight-hour overcapacity?",
+             "blocking": True, "owner_role_id": "role.portfolio-director"},
+        ]
+        original = self.client.call
+
+        def call(agent_id, *args, **kwargs):
+            if agent_id == "A02":
+                self.client.calls.append(agent_id)
+                return deepcopy(candidate), {"status": "OFFLINE_REPLAY", "charged_upper_cny": 0}
+            return original(agent_id, *args, **kwargs)
+
+        answer = human_input("reintroduced-gaps", answers={"request.orbit.asset-approval": {
+            "response": "Approved on 16 September 2026."}})
+        with patch.object(self.client, "call", side_effect=call):
+            r = self.o.resume(rid, [answer], FEEDBACK)
+
+        resource = next(c for c in r["decision"]["conflicts"] if c["type"] == "RESOURCE")
+        self.assertEqual(resource["status"], "RESOLVED")
+        self.assertTrue(all(not gap["blocking"] for gap in r["decision"]["evidence_gaps"]))
+        self.assertEqual(r["decision"]["readiness"]["status"], "READY")
+        self.assertEqual(r["decision"]["meeting_gate"]["recommendation"], "NO_MEETING")
+
     def test_old_waiting_run_without_gap_owner_can_resume(self):
         candidate = deepcopy(FIXTURE["A02"])
         candidate["missing_evidence"] = [{"question": "Confirm the early block", "blocking": False,

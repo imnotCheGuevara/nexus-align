@@ -442,6 +442,24 @@ class SemanticAgent(BaseAgent):
                 # Pre-2.0.1 runs had no owner proposal; preserve their valid V1 owner.
                 if "owner_role_id" in proposal:
                     gap["owner_role_ids"] = [proposal["owner_role_id"]]
+            resource_resolved = any(
+                conflict["type"] == "RESOURCE" and conflict["status"] == "RESOLVED"
+                for conflict in view.get("conflicts", [])
+            )
+            if resource_resolved:
+                # A02 runs before the deterministic feasibility check and may still
+                # describe capacity reservation or a portfolio trade-off as blocking.
+                # Keep those questions visible, but do not let model wording reopen a
+                # resource path that code has already proved feasible.
+                optional_after_feasibility = {
+                    "role.design-resource-owner",
+                    "role.portfolio-director",
+                }
+                for gap in gaps:
+                    if (gap["status"] in {"OPEN", "REQUESTED"}
+                            and gap["blocking"]
+                            and set(gap["owner_role_ids"]) <= optional_after_feasibility):
+                        gap["blocking"] = False
             updates = [_update("requests", requests, "Interpret explicit replies without inventing participation."),
                        _update("evidence_gaps", gaps, "Route unresolved evidence gaps to mapped information holders.")]
             status = "NEEDS_INPUT" if open_ids else "SUCCEEDED"
