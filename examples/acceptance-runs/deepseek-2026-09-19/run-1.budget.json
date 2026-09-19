@@ -1,0 +1,422 @@
+{
+  "entries": [
+    {
+      "agent_id": "A01",
+      "charged_upper_cny": 0.006414,
+      "status": "RECEIVED",
+      "input_token_bound": 7325,
+      "output_token_limit": 2400,
+      "at": 1789812671.3165991,
+      "usage": {
+        "prompt_tokens": 1310,
+        "completion_tokens": 207,
+        "total_tokens": 1517,
+        "prompt_tokens_details": {
+          "cached_tokens": 1152
+        },
+        "prompt_cache_hit_tokens": 1152,
+        "prompt_cache_miss_tokens": 158
+      },
+      "duration_ms": 1409
+    },
+    {
+      "agent_id": "A02",
+      "charged_upper_cny": 0.018267,
+      "status": "RECEIVED",
+      "input_token_bound": 10361,
+      "output_token_limit": 4200,
+      "at": 1789812672.751689,
+      "usage": {
+        "prompt_tokens": 1997,
+        "completion_tokens": 1023,
+        "total_tokens": 3020,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 1613
+      },
+      "duration_ms": 3427
+    },
+    {
+      "agent_id": "A03",
+      "charged_upper_cny": 0.017007,
+      "status": "RECEIVED",
+      "input_token_bound": 15188,
+      "output_token_limit": 2400,
+      "at": 1789812676.220917,
+      "usage": {
+        "prompt_tokens": 3197,
+        "completion_tokens": 618,
+        "total_tokens": 3815,
+        "prompt_tokens_details": {
+          "cached_tokens": 1024
+        },
+        "prompt_cache_hit_tokens": 1024,
+        "prompt_cache_miss_tokens": 2173
+      },
+      "duration_ms": 2407
+    },
+    {
+      "agent_id": "A04",
+      "charged_upper_cny": 0.012099,
+      "status": "RECEIVED",
+      "input_token_bound": 9902,
+      "output_token_limit": 2400,
+      "at": 1789812678.666517,
+      "usage": {
+        "prompt_tokens": 2105,
+        "completion_tokens": 482,
+        "total_tokens": 2587,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1977
+      },
+      "duration_ms": 2179
+    },
+    {
+      "agent_id": "A05",
+      "charged_upper_cny": 0.020688,
+      "status": "RECEIVED",
+      "input_token_bound": 16478,
+      "output_token_limit": 2400,
+      "at": 1789812680.890978,
+      "usage": {
+        "prompt_tokens": 3584,
+        "completion_tokens": 828,
+        "total_tokens": 4412,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 3200
+      },
+      "duration_ms": 4212
+    },
+    {
+      "agent_id": "A06",
+      "charged_upper_cny": 0.02982,
+      "status": "RECEIVED",
+      "input_token_bound": 21187,
+      "output_token_limit": 4200,
+      "at": 1789812685.152825,
+      "usage": {
+        "prompt_tokens": 4676,
+        "completion_tokens": 1316,
+        "total_tokens": 5992,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 4548
+      },
+      "duration_ms": 4643
+    },
+    {
+      "agent_id": "A07",
+      "charged_upper_cny": 0.025293,
+      "status": "RECEIVED",
+      "input_token_bound": 17044,
+      "output_token_limit": 4200,
+      "at": 1789812689.845367,
+      "usage": {
+        "prompt_tokens": 3371,
+        "completion_tokens": 1265,
+        "total_tokens": 4636,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 3243
+      },
+      "duration_ms": 4350
+    },
+    {
+      "agent_id": "A09",
+      "charged_upper_cny": 0.01791,
+      "status": "RECEIVED",
+      "input_token_bound": 16694,
+      "output_token_limit": 2400,
+      "at": 1789812694.2447832,
+      "usage": {
+        "prompt_tokens": 3634,
+        "completion_tokens": 584,
+        "total_tokens": 4218,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 3378
+      },
+      "duration_ms": 2516
+    },
+    {
+      "agent_id": "A10",
+      "charged_upper_cny": 0.01128,
+      "status": "RECEIVED",
+      "input_token_bound": 11635,
+      "output_token_limit": 2400,
+      "at": 1789812696.809592,
+      "usage": {
+        "prompt_tokens": 2272,
+        "completion_tokens": 372,
+        "total_tokens": 2644,
+        "prompt_tokens_details": {
+          "cached_tokens": 256
+        },
+        "prompt_cache_hit_tokens": 256,
+        "prompt_cache_miss_tokens": 2016
+      },
+      "duration_ms": 2001
+    },
+    {
+      "agent_id": "A08",
+      "charged_upper_cny": 0.026187,
+      "status": "RECEIVED",
+      "input_token_bound": 35515,
+      "output_token_limit": 2400,
+      "at": 1789812698.8632371,
+      "usage": {
+        "prompt_tokens": 8005,
+        "completion_tokens": 181,
+        "total_tokens": 8186,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        },
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 7365
+      },
+      "duration_ms": 1274
+    },
+    {
+      "agent_id": "A08",
+      "charged_upper_cny": 0.026535,
+      "status": "RECEIVED",
+      "input_token_bound": 35701,
+      "output_token_limit": 2400,
+      "at": 1789812700.505194,
+      "usage": {
+        "prompt_tokens": 8053,
+        "completion_tokens": 198,
+        "total_tokens": 8251,
+        "prompt_tokens_details": {
+          "cached_tokens": 6912
+        },
+        "prompt_cache_hit_tokens": 6912,
+        "prompt_cache_miss_tokens": 1141
+      },
+      "duration_ms": 1244
+    },
+    {
+      "agent_id": "A02",
+      "charged_upper_cny": 0.016662,
+      "status": "RECEIVED",
+      "input_token_bound": 11545,
+      "output_token_limit": 4200,
+      "at": 1789812701.806581,
+      "usage": {
+        "prompt_tokens": 2286,
+        "completion_tokens": 817,
+        "total_tokens": 3103,
+        "prompt_tokens_details": {
+          "cached_tokens": 512
+        },
+        "prompt_cache_hit_tokens": 512,
+        "prompt_cache_miss_tokens": 1774
+      },
+      "duration_ms": 2843
+    },
+    {
+      "agent_id": "A03",
+      "charged_upper_cny": 0.016716,
+      "status": "RECEIVED",
+      "input_token_bound": 15270,
+      "output_token_limit": 2400,
+      "at": 1789812704.70802,
+      "usage": {
+        "prompt_tokens": 3208,
+        "completion_tokens": 591,
+        "total_tokens": 3799,
+        "prompt_tokens_details": {
+          "cached_tokens": 1280
+        },
+        "prompt_cache_hit_tokens": 1280,
+        "prompt_cache_miss_tokens": 1928
+      },
+      "duration_ms": 1998
+    },
+    {
+      "agent_id": "A04",
+      "charged_upper_cny": 0.012564,
+      "status": "RECEIVED",
+      "input_token_bound": 10013,
+      "output_token_limit": 2400,
+      "at": 1789812706.766714,
+      "usage": {
+        "prompt_tokens": 2128,
+        "completion_tokens": 515,
+        "total_tokens": 2643,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 2000
+      },
+      "duration_ms": 2065
+    },
+    {
+      "agent_id": "A05",
+      "charged_upper_cny": 0.023196,
+      "status": "RECEIVED",
+      "input_token_bound": 16699,
+      "output_token_limit": 2400,
+      "at": 1789812708.899918,
+      "usage": {
+        "prompt_tokens": 3604,
+        "completion_tokens": 1032,
+        "total_tokens": 4636,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 3220
+      },
+      "duration_ms": 4293
+    },
+    {
+      "agent_id": "A06",
+      "charged_upper_cny": 0.033219,
+      "status": "RECEIVED",
+      "input_token_bound": 21984,
+      "output_token_limit": 4200,
+      "at": 1789812713.2599208,
+      "usage": {
+        "prompt_tokens": 4789,
+        "completion_tokens": 1571,
+        "total_tokens": 6360,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 4661
+      },
+      "duration_ms": 5502
+    },
+    {
+      "agent_id": "A07",
+      "charged_upper_cny": 0.027762,
+      "status": "RECEIVED",
+      "input_token_bound": 19312,
+      "output_token_limit": 4200,
+      "at": 1789812718.827866,
+      "usage": {
+        "prompt_tokens": 3814,
+        "completion_tokens": 1360,
+        "total_tokens": 5174,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 3686
+      },
+      "duration_ms": 4663
+    },
+    {
+      "agent_id": "A09",
+      "charged_upper_cny": 0.017223,
+      "status": "RECEIVED",
+      "input_token_bound": 18534,
+      "output_token_limit": 2400,
+      "at": 1789812723.559145,
+      "usage": {
+        "prompt_tokens": 4077,
+        "completion_tokens": 416,
+        "total_tokens": 4493,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 3693
+      },
+      "duration_ms": 2077
+    },
+    {
+      "agent_id": "A10",
+      "charged_upper_cny": 0.009846,
+      "status": "RECEIVED",
+      "input_token_bound": 10776,
+      "output_token_limit": 2400,
+      "at": 1789812725.702413,
+      "usage": {
+        "prompt_tokens": 2134,
+        "completion_tokens": 287,
+        "total_tokens": 2421,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 1750
+      },
+      "duration_ms": 1575
+    },
+    {
+      "agent_id": "A08",
+      "charged_upper_cny": 0.026985,
+      "status": "RECEIVED",
+      "input_token_bound": 37185,
+      "output_token_limit": 2400,
+      "at": 1789812727.34383,
+      "usage": {
+        "prompt_tokens": 8299,
+        "completion_tokens": 174,
+        "total_tokens": 8473,
+        "prompt_tokens_details": {
+          "cached_tokens": 768
+        },
+        "prompt_cache_hit_tokens": 768,
+        "prompt_cache_miss_tokens": 7531
+      },
+      "duration_ms": 1318
+    },
+    {
+      "agent_id": "A11",
+      "charged_upper_cny": 0.00909,
+      "status": "RECEIVED",
+      "input_token_bound": 9755,
+      "output_token_limit": 2400,
+      "at": 1789812728.733036,
+      "usage": {
+        "prompt_tokens": 1886,
+        "completion_tokens": 286,
+        "total_tokens": 2172,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 1758
+      },
+      "duration_ms": 1820
+    },
+    {
+      "agent_id": "A12",
+      "charged_upper_cny": 0.012198,
+      "status": "RECEIVED",
+      "input_token_bound": 14147,
+      "output_token_limit": 2400,
+      "at": 1789812730.618685,
+      "usage": {
+        "prompt_tokens": 2950,
+        "completion_tokens": 279,
+        "total_tokens": 3229,
+        "prompt_tokens_details": {
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 2822
+      },
+      "duration_ms": 1879
+    }
+  ]
+}
