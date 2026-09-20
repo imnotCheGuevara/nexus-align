@@ -163,10 +163,21 @@ class SemanticTests(unittest.TestCase):
                 self.assertTrue(next(g for g in gaps if g["gap_id"] == "gap.retrieval.2")["blocking"])
                 self.assertNotEqual(result["decision"]["readiness"]["status"], "READY")
 
+    def test_new_untyped_gap_is_rejected_before_adoption(self):
+        candidate = deepcopy(FIXTURE["A02"])
+        candidate["missing_evidence"] = [{"question": "How should overcapacity be allocated?",
+            "blocking": True, "owner_role_id": "role.portfolio-director"}]
+        with patch.dict(FIXTURE, {"A02": candidate}):
+            result = self.start()
+        self.assertEqual(result["run_record"]["status"], "FAILED")
+        self.assertEqual(result["decision"]["meeting_gate"]["recommendation"], "HUMAN_REVIEW")
+        self.assertFalse(any(g["question"] == candidate["missing_evidence"][0]["question"]
+                             for g in result["decision"]["evidence_gaps"]))
+
     def test_missing_evidence_is_owned_by_information_holder(self):
         candidate = deepcopy(FIXTURE["A02"])
         candidate["missing_evidence"] = [{"question": "Will the design resource owner reserve the early block?",
-                                          "blocking": False, "owner_role_id": "role.design-resource-owner"}]
+                                          "blocking": False, "owner_role_id": "role.design-resource-owner", "check": "OTHER"}]
         with patch.dict(FIXTURE, {"A02": candidate}):
             r = self.start()
         self.assertEqual(r["decision"]["evidence_gaps"][0]["owner_role_ids"], ["role.design-resource-owner"])
@@ -181,9 +192,9 @@ class SemanticTests(unittest.TestCase):
         candidate = deepcopy(FIXTURE["A02"])
         candidate["missing_evidence"] = [
             {"question": "Will the design resource owner reserve the unallocated 18 September block?",
-             "blocking": True, "owner_role_id": "role.design-resource-owner"},
+             "blocking": True, "owner_role_id": "role.design-resource-owner", "check": "OTHER"},
             {"question": "Does the portfolio director record a P0 exception for Orbit?",
-             "blocking": False, "owner_role_id": "role.portfolio-director"},
+             "blocking": False, "owner_role_id": "role.portfolio-director", "check": "OTHER"},
             {"question": "How does the portfolio director resolve the eight-hour overcapacity?",
              "blocking": True, "owner_role_id": "role.portfolio-director", "check": "RESOURCE_PRIORITY_TRADEOFF"},
         ]
@@ -210,12 +221,13 @@ class SemanticTests(unittest.TestCase):
     def test_old_waiting_run_without_gap_owner_can_resume(self):
         candidate = deepcopy(FIXTURE["A02"])
         candidate["missing_evidence"] = [{"question": "Confirm the early block", "blocking": False,
-                                          "owner_role_id": "role.design-resource-owner"}]
+                                          "owner_role_id": "role.design-resource-owner", "check": "OTHER"}]
         with patch.dict(FIXTURE, {"A02": candidate}):
             r = self.start()
         rid = r["run_record"]["run_id"]
         old = next(a for a in self.store.load_artifacts(rid) if a["artifact_type"] == "EVIDENCE_CANDIDATES")
         old["content"]["missing_evidence"][0].pop("owner_role_id")
+        old["content"]["missing_evidence"][0].pop("check")
         self.store.save_artifact(rid, old["artifact_id"], old)
         reply = human_input("old-run-reply", answers={"request.orbit.asset-approval": {
             "response": "Approved on 16 September 2026."}})

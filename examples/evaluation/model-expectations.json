@@ -16,6 +16,7 @@
   },
   "approval": {
     "approved": {"status": "CONFIRMED", "approved_on": "2026-09-16"},
+    "approved-missing-schedule": {"status": "CONFIRMED", "approved_on": "2026-09-16"},
     "high": {"status": "CONFIRMED", "approved_on": "2026-09-16"},
     "denied": {"status": "REJECTED"}
   }

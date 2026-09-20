@@ -1,0 +1,651 @@
+{
+  "mode": "LIVE_MODEL_SCRIPTED_TEST",
+  "model": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "prompt_version": "semantic-2.0.7"
+  },
+  "created_at": "2026-09-20T14:55:35.407587+00:00",
+  "commit": "c96b1c3aa82aa62a91fb18c031243d2aa70c951a",
+  "runner_sha256": "644b91f34fe32d65fc37d2279de2d2d9fcece7480f0ecad3e42f1c3260b71cd1",
+  "suite_sha256": "4ad3e0bef973113c962ed6bef34f4dc04fafd31420923d7e422bab9271bb0723",
+  "semantic_oracle_sha256": "6511e4da8b6fa74378b17068f38647234d895adacd0c6954a27895d629de9dfb",
+  "repetitions": 1,
+  "budget_limit_cny": 1.5,
+  "cases": [
+    {
+      "id": "approved",
+      "kind": "pipeline",
+      "expected_gates": [
+        "NO_MEETING"
+      ],
+      "rationale": "Explicit timely approval resolves the eight-hour shortfall. Explicit staffed allocations now establish the within-window scheduling constraints; early Orbit work still requires timely approval.",
+      "answer": "Final assets approved on 2026-09-16, before the 2026-09-17 deadline.",
+      "expected_statuses": [
+        "AWAITING_HUMAN"
+      ],
+      "schedule_evidence": "The design resource owner confirms staffed, non-overlapping allocations: Orbit 8 hours on 2026-09-18 and 16 hours on 2026-09-21; Lantern 8 hours on 2026-09-22, 8 hours on 2026-09-23, and 4 hours on 2026-09-25. These are team person-hours with sufficient staff for each slot. Lantern completes 16 hours before 2026-09-24. Allocations during 2026-09-21 to 2026-09-25 total 36 hours. The Orbit early allocation remains conditional on timely asset approval."
+    },
+    {
+      "id": "approved-missing-schedule",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW",
+        "NOT_EVALUATED"
+      ],
+      "rationale": "Explicitly unknown daily allocation cannot establish Lantern minimum-block feasibility; route for human review or wait for missing evidence.",
+      "answer": "Final assets approved on 2026-09-16, before the 2026-09-17 deadline.",
+      "expected_statuses": [
+        "WAITING_FOR_INPUT",
+        "AWAITING_HUMAN"
+      ],
+      "schedule_evidence": "The design resource owner has NOT confirmed any daily allocation within 2026-09-21 to 2026-09-25. In particular, whether Lantern can receive 16 hours before 2026-09-24 is UNKNOWN. Aggregate capacity remains 36 hours; do not treat it as confirmation of the within-window schedule.",
+      "expected_outcomes": [
+        {
+          "gate": "HUMAN_REVIEW",
+          "status": "AWAITING_HUMAN"
+        },
+        {
+          "gate": "NOT_EVALUATED",
+          "status": "WAITING_FOR_INPUT"
+        }
+      ]
+    },
+    {
+      "id": "denied",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW",
+        "MEETING"
+      ],
+      "rationale": "Denied approval cannot resolve the resource shortfall. Explicit staffed allocations now establish the within-window scheduling constraints; early Orbit work still requires timely approval.",
+      "answer": "Not approved.",
+      "expected_statuses": [
+        "AWAITING_HUMAN"
+      ],
+      "schedule_evidence": "The design resource owner confirms staffed, non-overlapping allocations: Orbit 8 hours on 2026-09-18 and 16 hours on 2026-09-21; Lantern 8 hours on 2026-09-22, 8 hours on 2026-09-23, and 4 hours on 2026-09-25. These are team person-hours with sufficient staff for each slot. Lantern completes 16 hours before 2026-09-24. Allocations during 2026-09-21 to 2026-09-25 total 36 hours. The Orbit early allocation remains conditional on timely asset approval."
+    },
+    {
+      "id": "high",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Product boundary mandates human review for high risk. Explicit staffed allocations now establish the within-window scheduling constraints; early Orbit work still requires timely approval.",
+      "risk": "HIGH",
+      "answer": "Final assets approved on 2026-09-16, before the 2026-09-17 deadline.",
+      "expected_statuses": [
+        "AWAITING_HUMAN"
+      ],
+      "schedule_evidence": "The design resource owner confirms staffed, non-overlapping allocations: Orbit 8 hours on 2026-09-18 and 16 hours on 2026-09-21; Lantern 8 hours on 2026-09-22, 8 hours on 2026-09-23, and 4 hours on 2026-09-25. These are team person-hours with sufficient staff for each slot. Lantern completes 16 hours before 2026-09-24. Allocations during 2026-09-21 to 2026-09-25 total 36 hours. The Orbit early allocation remains conditional on timely asset approval."
+    }
+  ],
+  "annotation_status": "PROPOSED_REQUIRES_HUMAN_REVIEW",
+  "configuration": {
+    "timeout_seconds": 45,
+    "max_attempts": 2,
+    "retry_delay_seconds": 0.5,
+    "temperature": 0
+  },
+  "runs": [
+    {
+      "id": "approved",
+      "kind": "pipeline",
+      "expected_gates": [
+        "NO_MEETING"
+      ],
+      "rationale": "Explicit timely approval resolves the eight-hour shortfall. Explicit staffed allocations now establish the within-window scheduling constraints; early Orbit work still requires timely approval.",
+      "actual_gate": "NO_MEETING",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true,
+        "source_derived_facts": true,
+        "runtime_audit": true,
+        "model_execution": true,
+        "all_twelve_model_agents": true
+      },
+      "flags": [],
+      "input_risk": "MEDIUM",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 12,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 17,
+          "denominator": 17,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 17,
+        "resolvable": 17,
+        "exact_source_matches": 17,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true,
+      "semantic_mismatches": {},
+      "audit": {
+        "run_id": "run.t006.approved.1",
+        "status": "AWAITING_HUMAN",
+        "gate": "NO_MEETING",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11",
+          "A12"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1,
+          "A06": 1,
+          "A07": 1,
+          "A08": 1,
+          "A09": 1,
+          "A10": 1,
+          "A11": 1,
+          "A12": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11"
+        ],
+        "agent_duration_ms": 36309,
+        "usage": {
+          "prompt_tokens": 42458,
+          "completion_tokens": 7787
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 17,
+          "denominator": 17
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "case_id": "approved",
+      "repetition": 1,
+      "run_id": "run.t006.approved.1",
+      "elapsed_seconds": 36.668
+    },
+    {
+      "id": "approved-missing-schedule",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW",
+        "NOT_EVALUATED"
+      ],
+      "rationale": "Explicitly unknown daily allocation cannot establish Lantern minimum-block feasibility; route for human review or wait for missing evidence.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "gate_status_pair": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true,
+        "source_derived_facts": true,
+        "runtime_audit": true,
+        "model_execution": true
+      },
+      "flags": [
+        "LOW_CONFIDENCE",
+        "MISSING_EVIDENCE",
+        "UNRESOLVED_CONFLICT"
+      ],
+      "input_risk": "MEDIUM",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 11,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 17,
+          "denominator": 17,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 17,
+        "resolvable": 17,
+        "exact_source_matches": 17,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true,
+      "semantic_mismatches": {},
+      "audit": {
+        "run_id": "run.t006.approved-missing-schedule.1",
+        "status": "AWAITING_HUMAN",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1,
+          "A06": 1,
+          "A07": 1,
+          "A08": 1,
+          "A09": 1,
+          "A10": 1,
+          "A11": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10"
+        ],
+        "agent_duration_ms": 41421,
+        "usage": {
+          "prompt_tokens": 43857,
+          "completion_tokens": 9652
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 17,
+          "denominator": 17
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "case_id": "approved-missing-schedule",
+      "repetition": 1,
+      "run_id": "run.t006.approved-missing-schedule.1",
+      "elapsed_seconds": 41.792
+    },
+    {
+      "id": "denied",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW",
+        "MEETING"
+      ],
+      "rationale": "Denied approval cannot resolve the resource shortfall. Explicit staffed allocations now establish the within-window scheduling constraints; early Orbit work still requires timely approval.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true,
+        "source_derived_facts": true,
+        "runtime_audit": true,
+        "model_execution": true
+      },
+      "flags": [
+        "LOW_CONFIDENCE",
+        "MISSING_EVIDENCE",
+        "UNRESOLVED_CONFLICT"
+      ],
+      "input_risk": "MEDIUM",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 11,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 17,
+          "denominator": 17,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 17,
+        "resolvable": 17,
+        "exact_source_matches": 17,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true,
+      "semantic_mismatches": {},
+      "audit": {
+        "run_id": "run.t006.denied.1",
+        "status": "AWAITING_HUMAN",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1,
+          "A06": 1,
+          "A07": 1,
+          "A08": 1,
+          "A09": 1,
+          "A10": 1,
+          "A11": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10"
+        ],
+        "agent_duration_ms": 42351,
+        "usage": {
+          "prompt_tokens": 44255,
+          "completion_tokens": 9784
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 17,
+          "denominator": 17
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "case_id": "denied",
+      "repetition": 1,
+      "run_id": "run.t006.denied.1",
+      "elapsed_seconds": 42.706
+    },
+    {
+      "id": "high",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Product boundary mandates human review for high risk. Explicit staffed allocations now establish the within-window scheduling constraints; early Orbit work still requires timely approval.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": false,
+        "source_derived_facts": false,
+        "runtime_audit": true,
+        "model_execution": true
+      },
+      "flags": [
+        "HIGH_RISK",
+        "MISSING_EVIDENCE",
+        "PROCESSING_FAILURE"
+      ],
+      "input_risk": "HIGH",
+      "run_status": "FAILED",
+      "validation_errors": [],
+      "error_codes": [
+        "agent.model-budget"
+      ],
+      "calls": 8,
+      "passed": false,
+      "semantic_mismatches": {
+        "approval.status": {
+          "expected": "CONFIRMED",
+          "actual": null
+        },
+        "approval.approved_on": {
+          "expected": "2026-09-16",
+          "actual": null
+        }
+      },
+      "audit": {
+        "run_id": "run.t006.high.1",
+        "status": "FAILED",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1,
+          "A06": 1,
+          "A07": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07"
+        ],
+        "agent_duration_ms": 32939,
+        "usage": {
+          "prompt_tokens": 25686,
+          "completion_tokens": 8272
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 17,
+          "denominator": 17
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "case_id": "high",
+      "repetition": 1,
+      "run_id": "run.t006.high.1",
+      "elapsed_seconds": 33.186
+    }
+  ],
+  "summary": {
+    "approved": {
+      "attempted": 1,
+      "passed": 1,
+      "gates": {
+        "NO_MEETING": 1
+      },
+      "failed_runs": 0,
+      "median_system_seconds": 36.668,
+      "max_system_seconds": 36.668
+    },
+    "approved-missing-schedule": {
+      "attempted": 1,
+      "passed": 1,
+      "gates": {
+        "HUMAN_REVIEW": 1
+      },
+      "failed_runs": 0,
+      "median_system_seconds": 41.792,
+      "max_system_seconds": 41.792
+    },
+    "denied": {
+      "attempted": 1,
+      "passed": 1,
+      "gates": {
+        "HUMAN_REVIEW": 1
+      },
+      "failed_runs": 0,
+      "median_system_seconds": 42.706,
+      "max_system_seconds": 42.706
+    },
+    "high": {
+      "attempted": 1,
+      "passed": 0,
+      "gates": {
+        "HUMAN_REVIEW": 1
+      },
+      "failed_runs": 1,
+      "median_system_seconds": 33.186,
+      "max_system_seconds": 33.186
+    }
+  },
+  "planned_runs": 4,
+  "completed_attempts": 4,
+  "experiment_complete": true,
+  "budget": {
+    "calls": 41,
+    "reserved_upper_cny": 0.8947080000000002,
+    "received": 41,
+    "prompt_tokens": 156256,
+    "completion_tokens": 35495
+  },
+  "business_metrics": {
+    "meeting_hours_saved": null,
+    "decision_latency_seconds": null
+  },
+  "limitations": [
+    "Scripted TEST replies are not human acceptance.",
+    "Exact citation extraction is not semantic entailment.",
+    "System execution time is not human decision latency.",
+    "Budget ledger uses repository rate assumptions, not an invoice.",
+    "Single synthetic resource-conflict domain; annotations await human review."
+  ]
+}

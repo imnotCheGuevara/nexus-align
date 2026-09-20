@@ -1,12 +1,11 @@
 """Report integrity tests; never contact a model provider."""
-import hashlib
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
 from scripts.evaluate_t006 import CASES, run_case
-from scripts.evaluate_t006_model import summarize, write_report, assess_saved, semantic_checks
+from scripts.evaluate_t006_model import summarize, write_report, assess_saved, semantic_checks, annotation_hashes, model_inputs
 
 
 class ModelEvaluationTests(unittest.TestCase):
@@ -39,6 +38,38 @@ class ModelEvaluationTests(unittest.TestCase):
         self.assertTrue(result['checks']['valid_contract'])
         self.assertEqual(result['actual_gate'], 'HUMAN_REVIEW')
 
+    def test_changed_or_missing_oracle_fingerprint_cannot_rewrite_history(self):
+        with TemporaryDirectory() as directory:
+            output = Path(directory)
+            for fingerprint in ('outdated', None):
+                report = {**annotation_hashes(), 'runs': []}
+                if fingerprint is None:
+                    report.pop('semantic_oracle_sha256')
+                else:
+                    report['semantic_oracle_sha256'] = fingerprint
+                target = output/'model-report.json'
+                target.write_text(json.dumps(report))
+                before = target.read_bytes()
+                with self.assertRaisesRegex(ValueError, 'Annotations changed or are unversioned'):
+                    assess_saved(output)
+                self.assertEqual(target.read_bytes(), before)
+                self.assertFalse((output/'model-report.reassessed.json').exists())
+
+    def test_schedule_evidence_changes_input_and_expectation_together(self):
+        from scripts.evaluate_t006_model import CASES as MODEL_CASES
+        suite = json.loads(MODEL_CASES.read_text())
+        complete, incomplete = suite['cases'][:2]
+        self.assertEqual(complete['expected_gates'], ['NO_MEETING'])
+        self.assertNotIn('NO_MEETING', incomplete['expected_gates'])
+        for case in (complete, incomplete):
+            _, artifacts = model_inputs(case)
+            source = next(a for a in artifacts if a.get('content', {}).get('source_id') == 'src.shared-design-capacity')
+            excerpt = next(e for e in source['content']['excerpts'] if e['quote_span'] == 'capacity.schedule')
+            self.assertEqual(excerpt['text'], case['schedule_evidence'])
+            self.assertTrue(all('TEST' in a['artifact_id'] for a in artifacts if a['artifact_type'] == 'HUMAN_INPUT'))
+        self.assertIn('UNKNOWN', incomplete['schedule_evidence'])
+        self.assertIn('2026-09-23', complete['schedule_evidence'])
+
     def test_failed_attempt_is_in_gate_and_time_denominators(self):
         rows = [{'case_id': 'approved', 'passed': True, 'actual_gate': 'NO_MEETING', 'elapsed_seconds': 10},
                 {'case_id': 'approved', 'passed': False, 'execution_error': 'TimeoutError', 'elapsed_seconds': 30}]
@@ -59,9 +90,12 @@ class ModelEvaluationTests(unittest.TestCase):
                    'elapsed_seconds': 1, 'passed': False, 'execution_error': 'OldReportError'}
             settings = {'model': {'model': 'TEST', 'prompt_version': 'TEST'}, 'commit': 'TEST',
                         'repetitions': 2, 'cases': [case],
-                        'suite_sha256': hashlib.sha256(CASES.read_bytes()).hexdigest()}
+                        **annotation_hashes()}
             write_report(output, [row], settings)
+            original_bytes = (output/"model-report.json").read_bytes()
             report = assess_saved(output)
+            self.assertEqual((output/"model-report.json").read_bytes(), original_bytes)
+            self.assertTrue((output/"model-report.reassessed.json").exists())
             self.assertFalse(report['experiment_complete'])
             self.assertEqual(report['planned_runs'], 2)
             self.assertEqual(report['completed_attempts'], 1)

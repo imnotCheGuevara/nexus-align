@@ -22,7 +22,34 @@ from app.orchestrator import Orchestrator, OrchestratorConfig, build_initial_dec
 from app.semantic_agents import semantic_agents, SemanticAgent
 from app.store import JsonRunStore
 from scripts.audit_semantic_run import audit
-from scripts.evaluate_t006 import CASES, score_case
+from scripts.evaluate_t006 import score_case
+
+CASES = ROOT / "examples/evaluation/model-cases.json"
+ORACLE = ROOT / "examples/evaluation/model-expectations.json"
+
+
+def annotation_hashes():
+    return {'suite_sha256': hashlib.sha256(CASES.read_bytes()).hexdigest(),
+            'semantic_oracle_sha256': hashlib.sha256(ORACLE.read_bytes()).hexdigest()}
+
+
+def validate_annotations(settings):
+    if any(settings.get(key) != value for key, value in annotation_hashes().items()):
+        raise ValueError('Annotations changed or are unversioned; preserve the historical report and start a new experiment.')
+
+
+def model_inputs(case):
+    _, artifacts = load_demo_inputs(DEFAULT_PACKAGE, True)
+    artifacts[0]['content']['risk_level'] = case.get('risk', 'MEDIUM')
+    for artifact in artifacts:
+        if artifact['artifact_type'] == 'SOURCE_MATERIAL' and artifact['content']['source_id'] == 'src.shared-design-capacity':
+            artifact['content']['excerpts'].append({'quote_span': 'capacity.schedule', 'text': case['schedule_evidence']})
+            artifact['evidence_refs'].append({'source_id': 'src.shared-design-capacity', 'quote_span': 'capacity.schedule'})
+        if artifact['artifact_type'] == 'HUMAN_INPUT':
+            artifact['artifact_id'] += '.TEST'
+    artifacts.append(human_input('TEST-scripted-answer', answers={
+        'request.orbit.asset-approval': {'response': case['answer'], 'evidence_refs': []}}))
+    return build_initial_decision(artifacts[0]['content']), artifacts
 
 
 def load_settings(path):
@@ -37,7 +64,7 @@ def load_settings(path):
 
 def semantic_checks(artifacts, case_id):
     """Check concrete extracted facts against a separate source-derived oracle."""
-    expected = json.loads((ROOT/'examples/evaluation/model-expectations.json').read_text())
+    expected = json.loads(ORACLE.read_text())
     latest = {a['artifact_type']: a['content'] for a in artifacts}
     facts = latest.get('ISSUE_GRAPH', {}).get('resource_facts', {})
     answers = latest.get('CLARIFICATION', {}).get('normalized_answers', [])
@@ -67,7 +94,8 @@ def summarize(rows):
     return groups
 
 
-def write_report(output, rows, settings):
+def write_report(output, rows, settings, stem="model-report"):
+    validate_annotations(settings)
     ledger = json.loads((output/'budget.json').read_text()) if (output/'budget.json').exists() else {'entries': []}
     entries = ledger['entries']
     report = {**settings, 'runs': rows, 'summary': summarize(rows),
@@ -84,7 +112,7 @@ def write_report(output, rows, settings):
                              'System execution time is not human decision latency.',
                              'Budget ledger uses repository rate assumptions, not an invoice.',
                              'Single synthetic resource-conflict domain; annotations await human review.']}
-    (output/'model-report.json').write_text(json.dumps(report, indent=2)+'\n')
+    (output/(stem+'.json')).write_text(json.dumps(report, indent=2)+'\n')
     lines = ['# T-006 real-model evaluation', '', f"Model: {settings['model']['model']}; prompt: {settings['model']['prompt_version']}.",
              f"Commit: `{settings['commit']}`; repetitions requested: {settings['repetitions']}.", '',
              '| Scenario | Passed / attempted | Gate counts | Failed runs | Median / max seconds |',
@@ -97,15 +125,14 @@ def write_report(output, rows, settings):
             failures = [key for key, value in row.get('checks', {}).items() if not value]
             lines.append(f"- {row['run_id']}: {row.get('execution_error') or ', '.join(failures)}; errors={row.get('error_codes', [])}")
     lines += ['', '## Limits', *['- '+item for item in report['limitations']]]
-    (output/'model-report.md').write_text('\n'.join(lines)+'\n')
+    (output/(stem+'.md')).write_text('\n'.join(lines)+'\n')
     return report
 
 
 def assess_saved(output):
     """Rebuild reports from persisted evidence without sending model requests."""
     previous = json.loads((output/'model-report.json').read_text())
-    if previous['suite_sha256'] != hashlib.sha256(CASES.read_bytes()).hexdigest():
-        raise ValueError('Suite changed: do not silently rescore historical evidence against new annotations.')
+    validate_annotations(previous)
     suite = json.loads(CASES.read_text())
     cases = {case['id']: case for case in previous['cases']}
     store = JsonRunStore(output/'runs')
@@ -132,9 +159,8 @@ def assess_saved(output):
         rows.append(row)
     settings = {key: value for key, value in previous.items()
                 if key not in ('runs', 'summary', 'budget', 'business_metrics', 'limitations', 'planned_runs', 'completed_attempts', 'experiment_complete')}
-    settings['semantic_oracle_sha256'] = hashlib.sha256((ROOT/'examples/evaluation/model-expectations.json').read_bytes()).hexdigest()
     settings['reporter_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
-    return write_report(output, rows, settings)
+    return write_report(output, rows, settings, stem="model-report.reassessed")
 
 
 def main():
@@ -160,16 +186,12 @@ def main():
         parser.error('This evaluation requires local storage, not a shared database budget.')
     client = DeepSeekClient(args.output/'budget.json', limit=args.budget_cny, timeout=45)
     suite = json.loads(CASES.read_text())
-    cases = [dict(c) for c in suite['cases'] if c['id'] in ('approved', 'high', 'denied')]
-    # Use a full explicit date required by the semantic adapter. No final human action.
-    for case in cases:
-        if case['id'] != 'denied':
-            case['answer'] = 'Final assets approved on 2026-09-16, before the 2026-09-17 deadline.'
+    cases = suite['cases']
     settings = {'mode': 'LIVE_MODEL_SCRIPTED_TEST', 'model': SemanticAgent.model_info,
                 'created_at': datetime.now(timezone.utc).isoformat(),
                 'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                 'runner_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
-                'suite_sha256': hashlib.sha256(CASES.read_bytes()).hexdigest(),
+                **annotation_hashes(),
                 'repetitions': args.repetitions, 'budget_limit_cny': client.limit,
                 'cases': cases, 'annotation_status': suite['annotation_status'],
                 'configuration': {'timeout_seconds': 45, 'max_attempts': 2, 'retry_delay_seconds': 0.5, 'temperature': 0}}
@@ -182,14 +204,8 @@ def main():
             started = time.monotonic()
             print(f'START {run_id}', flush=True)
             try:
-                _, artifacts = load_demo_inputs(DEFAULT_PACKAGE, True)
-                artifacts[0]['content']['risk_level'] = case.get('risk', 'MEDIUM')
-                for artifact in artifacts:
-                    if artifact['artifact_type'] == 'HUMAN_INPUT':
-                        artifact['artifact_id'] += '.TEST'
-                artifacts.append(human_input('TEST-scripted-answer', answers={
-                    'request.orbit.asset-approval': {'response': case['answer'], 'evidence_refs': []}}))
-                decision = build_initial_decision(artifacts[0]['content'])
+                validate_annotations(settings)
+                decision, artifacts = model_inputs(case)
                 orchestrator = Orchestrator(semantic_agents(client), store, OrchestratorConfig(
                     max_attempts=2, timeout_seconds=50, retry_delay_seconds=0.5, max_clarification_rounds=8))
                 result = orchestrator.start(decision, artifacts, run_id=run_id)

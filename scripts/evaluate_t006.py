@@ -91,6 +91,8 @@ def score_case(case, decision, record, artifacts, expected_roles, critical_refs)
         checks['valid_contract'] = not errors
         checks['no_automatic_completion'] = record['status'] != 'COMPLETED'
         checks['execution_status'] = record['status'] in case['expected_statuses']
+        if 'expected_outcomes' in case:
+            checks['gate_status_pair'] = {'gate': gate, 'status': record['status']} in case['expected_outcomes']
         if case['kind'] == 'failure':
             checks['explicit_failure'] = bool(decision['errors']) and len(record['calls']) == 2
         row.update(run_status=record['status'], validation_errors=errors,
