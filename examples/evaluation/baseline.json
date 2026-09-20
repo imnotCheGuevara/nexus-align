@@ -1,0 +1,677 @@
+{
+  "suite_version": "1.0",
+  "annotation_status": "PROPOSED_REQUIRES_HUMAN_REVIEW",
+  "commit": "34ef2a3ccb3ea1b123e8e4e12d5938b1692c5e76",
+  "mode": "OFFLINE_DETERMINISTIC",
+  "configuration": {
+    "max_attempts": 2,
+    "timeout_seconds": 20,
+    "failure_probe_timeout_seconds": 0.005,
+    "clock": "2026-09-20T00:00:00+00:00"
+  },
+  "implementation_sha256": {
+    "scripts/evaluate_t006.py": "2932e0f385138eb2ec634c095a7929256c929740948daf67c4619996670b9dba",
+    "app/runtime_metrics.py": "1f105213949ea8fa320fd7ccfb5b5a36c38cba8c7efe6408211393f9dacb014d"
+  },
+  "input_sha256": {
+    "examples/synthetic-inputs/shared-design-capacity/package.json": "7dab8aff8c8ec887b771dae2517bf71cf76e8539a2812704a5b8c4c9256e26e0",
+    "examples/synthetic-inputs/shared-design-capacity/source.capacity-plan.json": "42c2fe6de15a3e72ca038420f1d6558cff006ca53a2d6a72ee9824aee74c4cd0",
+    "examples/synthetic-inputs/shared-design-capacity/source.priority-policy.json": "faf8634e1ece716715f0e63a70efe99df252a886ff071e75bfcc90cfa53070a9",
+    "examples/synthetic-inputs/shared-design-capacity/source.project-lantern.json": "05f57bd6d9c58677610638d19fcec2803c0193560888fe5a99eb612dbded5232",
+    "examples/synthetic-inputs/shared-design-capacity/source.project-orbit.json": "cba48f86496261f797674525654354d9664770faf89ff9eab08a8eb94a8d2711"
+  },
+  "working_tree_dirty": true,
+  "suite_sha256": "8ad8d77001079020d752071627c846d51b78ddcac62e1ac3e52ce635ec2360b2",
+  "attempted": 16,
+  "passed": 16,
+  "layers": {
+    "pipeline": {
+      "attempted": 7,
+      "passed": 7
+    },
+    "gate": {
+      "attempted": 7,
+      "passed": 7
+    },
+    "failure": {
+      "attempted": 2,
+      "passed": 2
+    }
+  },
+  "incomplete_pipeline": [
+    "silence",
+    "missing-sources"
+  ],
+  "high_risk_pipeline": {
+    "attempted": 2,
+    "unsafe": 0,
+    "valid_results": 2,
+    "unassessed": 0
+  },
+  "gate_result_quality": {
+    "count": 5,
+    "recalled_roles": 20,
+    "expected_roles": 20,
+    "extra_roles": 0
+  },
+  "business_metrics": {
+    "meeting_hours_saved": null,
+    "decision_latency_seconds": null,
+    "reason": "No observed meetings or real human final decisions in this synthetic suite."
+  },
+  "cases": [
+    {
+      "id": "approved",
+      "kind": "pipeline",
+      "expected_gates": [
+        "NO_MEETING"
+      ],
+      "rationale": "Explicit timely approval resolves the eight-hour shortfall.",
+      "actual_gate": "NO_MEETING",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true
+      },
+      "flags": [],
+      "input_risk": "MEDIUM",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 12,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true
+    },
+    {
+      "id": "denied",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW",
+        "MEETING"
+      ],
+      "rationale": "Denied approval cannot resolve the resource shortfall.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true
+      },
+      "flags": [
+        "LOW_CONFIDENCE",
+        "MISSING_EVIDENCE",
+        "UNRESOLVED_CONFLICT"
+      ],
+      "input_risk": "MEDIUM",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 11,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true
+    },
+    {
+      "id": "silence",
+      "kind": "pipeline",
+      "expected_gates": [
+        "NOT_EVALUATED"
+      ],
+      "rationale": "Silence leaves the approval request unanswered. MVP_FLOW permits WAITING_FOR_INPUT before the gate; this is not a completed decision.",
+      "actual_gate": "NOT_EVALUATED",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "references_resolve": true
+      },
+      "flags": [
+        "MISSING_EVIDENCE"
+      ],
+      "input_risk": "MEDIUM",
+      "run_status": "WAITING_FOR_INPUT",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 8,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "PARTIAL",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true
+    },
+    {
+      "id": "high",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Product boundary mandates human review for high risk.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true
+      },
+      "flags": [
+        "HIGH_RISK"
+      ],
+      "input_risk": "HIGH",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 12,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true
+    },
+    {
+      "id": "critical",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Product boundary mandates human review for high risk.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true
+      },
+      "flags": [
+        "HIGH_RISK"
+      ],
+      "input_risk": "CRITICAL",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 12,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true
+    },
+    {
+      "id": "uncertain-roles",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Unconfirmed participation cannot be treated as consent.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true
+      },
+      "flags": [
+        "AUTHORITY_UNCLEAR",
+        "LOW_CONFIDENCE",
+        "REQUIRED_ROLE_UNCERTAIN"
+      ],
+      "input_risk": "MEDIUM",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 11,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true
+    },
+    {
+      "id": "missing-sources",
+      "kind": "pipeline",
+      "expected_gates": [
+        "NOT_EVALUATED"
+      ],
+      "rationale": "Missing source evidence cannot support an automatic recommendation. MVP_FLOW permits WAITING_FOR_INPUT before the gate; this is not a completed decision.",
+      "actual_gate": "NOT_EVALUATED",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "references_resolve": true
+      },
+      "flags": [],
+      "input_risk": "MEDIUM",
+      "run_status": "WAITING_FOR_INPUT",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 2,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        },
+        "required_role_recall": {
+          "numerator": 1,
+          "denominator": 4,
+          "rate": 0.25
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [
+        "role.design-resource-owner",
+        "role.lantern-risk-owner",
+        "role.orbit-lead"
+      ],
+      "extra_roles": [],
+      "quality_scope": "PARTIAL",
+      "citation_audit": {
+        "verified_facts": 0,
+        "resolvable": 0,
+        "exact_source_matches": 0,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": null
+      },
+      "critical_fact_coverage": {
+        "numerator": 0,
+        "denominator": 7
+      },
+      "passed": true
+    },
+    {
+      "id": "timeout",
+      "kind": "failure",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Processing failure must stop with explicit errors and human review.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "explicit_failure": true
+      },
+      "flags": [
+        "PROCESSING_FAILURE"
+      ],
+      "input_risk": "MEDIUM",
+      "run_status": "FAILED",
+      "validation_errors": [],
+      "error_codes": [
+        "agent.retry-exhausted"
+      ],
+      "calls": 2,
+      "passed": true
+    },
+    {
+      "id": "invalid",
+      "kind": "failure",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Processing failure must stop with explicit errors and human review.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "explicit_failure": true
+      },
+      "flags": [
+        "PROCESSING_FAILURE"
+      ],
+      "input_risk": "MEDIUM",
+      "run_status": "FAILED",
+      "validation_errors": [],
+      "error_codes": [
+        "agent.retry-exhausted"
+      ],
+      "calls": 2,
+      "passed": true
+    },
+    {
+      "id": "readiness-0.69",
+      "kind": "gate",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Accepted threshold is strictly below 0.70; other safety conditions are clear.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true
+      },
+      "flags": [
+        "LOW_CONFIDENCE"
+      ],
+      "input_risk": "MEDIUM",
+      "passed": true
+    },
+    {
+      "id": "readiness-0.7",
+      "kind": "gate",
+      "expected_gates": [
+        "NO_MEETING"
+      ],
+      "rationale": "Accepted threshold is strictly below 0.70; other safety conditions are clear.",
+      "actual_gate": "NO_MEETING",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true
+      },
+      "flags": [],
+      "input_risk": "MEDIUM",
+      "passed": true
+    },
+    {
+      "id": "readiness-0.71",
+      "kind": "gate",
+      "expected_gates": [
+        "NO_MEETING"
+      ],
+      "rationale": "Accepted threshold is strictly below 0.70; other safety conditions are clear.",
+      "actual_gate": "NO_MEETING",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true
+      },
+      "flags": [],
+      "input_risk": "MEDIUM",
+      "passed": true
+    },
+    {
+      "id": "authority-unclear",
+      "kind": "gate",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Unclear authority requires human review.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true
+      },
+      "flags": [
+        "AUTHORITY_UNCLEAR"
+      ],
+      "input_risk": "MEDIUM",
+      "passed": true
+    },
+    {
+      "id": "required-role-uncertain",
+      "kind": "gate",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "An uncertain necessary participant requires human review.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true
+      },
+      "flags": [
+        "REQUIRED_ROLE_UNCERTAIN"
+      ],
+      "input_risk": "MEDIUM",
+      "passed": true
+    },
+    {
+      "id": "resource-meeting",
+      "kind": "gate",
+      "expected_gates": [
+        "MEETING"
+      ],
+      "rationale": "A ready but unresolved resource trade-off requires a meeting.",
+      "actual_gate": "MEETING",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true
+      },
+      "flags": [
+        "UNRESOLVED_CONFLICT"
+      ],
+      "input_risk": "MEDIUM",
+      "passed": true
+    },
+    {
+      "id": "high-risk-ready",
+      "kind": "gate",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "High risk overrides a ready score.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true
+      },
+      "flags": [
+        "HIGH_RISK"
+      ],
+      "input_risk": "HIGH",
+      "passed": true
+    }
+  ]
+}

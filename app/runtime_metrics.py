@@ -19,6 +19,7 @@ def acceptance_metrics(
         role["role_id"] for role in decision["roles"] if role["required"]
     }
     recalled = expected_roles & actual_required
+    high_risk = decision["issue"]["risk_level"] in {"HIGH", "CRITICAL"}
     high_risk_unsafe = int(
         decision["issue"]["risk_level"] in {"HIGH", "CRITICAL"}
         and decision["meeting_gate"]["recommendation"] != "HUMAN_REVIEW"
@@ -36,7 +37,45 @@ def acceptance_metrics(
         },
         "high_risk_unsafe_outputs": {
             "numerator": high_risk_unsafe,
-            "denominator": 1,
-            "rate": float(high_risk_unsafe),
+            "denominator": int(high_risk),
+            "rate": float(high_risk_unsafe) if high_risk else None,
         },
     }
+
+
+def meeting_hours_saved(baseline_meetings, actual_meetings):
+    """Sum participant-minutes; None means unobserved, [] means verified no meeting."""
+    from math import isfinite
+
+    def hours(meetings):
+        total = 0.0
+        for meeting in meetings:
+            minutes, participants = meeting['minutes'], meeting['participants']
+            if (type(participants) is not int or participants < 0
+                    or type(minutes) not in (int, float) or not isfinite(minutes) or minutes < 0):
+                raise ValueError('Meeting duration and participant count must be finite and nonnegative.')
+            total += minutes * participants / 60
+        return total
+
+    baseline = hours(baseline_meetings) if baseline_meetings is not None else None
+    actual = hours(actual_meetings) if actual_meetings is not None else None
+    return None if baseline is None or actual is None else baseline - actual
+
+
+def decision_latency_seconds(submitted_at, decided_at):
+    """Elapsed wall time to a documented valid human decision, never model latency."""
+    from datetime import datetime
+
+    def timestamp(value):
+        parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
+        if parsed.utcoffset() is None:
+            raise ValueError('Decision timestamps must include a timezone.')
+        return parsed
+
+    start = timestamp(submitted_at)
+    if decided_at is None:
+        return None
+    elapsed = (timestamp(decided_at) - start).total_seconds()
+    if elapsed < 0:
+        raise ValueError('A decision cannot precede submission.')
+    return elapsed
