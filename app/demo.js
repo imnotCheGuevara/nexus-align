@@ -502,6 +502,7 @@ function failurePanel() {
       "agent.model-credit": "DeepSeek 账户额度不足，请检查账户余额。",
       "agent.model-rate-limit": "DeepSeek 请求频率受限，请稍后重试。",
       "agent.model-unavailable": "DeepSeek 生成服务繁忙（503），请稍后重新尝试。",
+      "agent.routing-disclosure": "模型分发的信息超出角色范围，已停止采用该结果。请重试分析或交由人工处理。",
       "agent.model-transport": "模型网络或服务暂不可用，请检查连接后重试。",
     }[failure?.code] ||
     (failure?.category === "MODEL_TIMEOUT"

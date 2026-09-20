@@ -127,6 +127,10 @@ class ModelCandidateError(ValueError):
     """A well-formed model candidate failed a retryable content check."""
 
 
+class RoutingDisclosureError(ValueError):
+    """A candidate exceeded the role-specific disclosure boundary."""
+
+
 def unique(items, key):
     ids = [item[key] for item in items]
     if len(ids) != len(set(ids)):
@@ -166,7 +170,7 @@ def _human_stated_date(reply, approved_on):
 class SemanticAgent(BaseAgent):
     mode = "MODEL"
     latest_inputs_only = True
-    model_info = {"provider": "deepseek", "model": "deepseek-flash", "prompt_version": "semantic-2.0.3"}
+    model_info = {"provider": "deepseek", "model": "deepseek-flash", "prompt_version": "semantic-2.0.4"}
 
     def __init__(self, agent_id, client):
         self.agent_id, self.client = agent_id, client
@@ -194,6 +198,8 @@ class SemanticAgent(BaseAgent):
             code = "agent.model-failure"
             if isinstance(error, BudgetExceeded):
                 category, code = "DEPENDENCY_FAILURE", "agent.model-budget"
+            elif isinstance(error, RoutingDisclosureError):
+                code = "agent.routing-disclosure"
             elif not timed_out and isinstance(error, (HTTPError, URLError, ConnectionError, ModelTransportError)):
                 category, code = "DEPENDENCY_FAILURE", "agent.model-transport"
                 status_code = error.code if isinstance(error, HTTPError) else getattr(error, "status", None)
@@ -241,6 +247,14 @@ class SemanticAgent(BaseAgent):
         if self.agent_id == "A04":
             data["role_contract"] = StakeholderMappingAgent.RESPONSIBILITIES
             data["role_rule"] = "Use exactly these frozen responsibility enum lists for these roles, and substantiate their relevance with sources."
+        if self.agent_id == "A06":
+            available = {ref for item in view["evidence_items"] for ref in item["source_refs"]}
+            data["routing_rule"] = (
+                "Choose a minimal sufficient subset for EACH role, including role.portfolio-director. "
+                "The entire evidence set must not be sent to ANY one role, not just all roles at once. "
+                "Explain role-specific inclusions and exclusions. Never duplicate references.")
+            if len(available) > 4:
+                data["max_evidence_refs_per_role"] = len(available) - 1
         if self.agent_id in {"A08", "A09", "A10", "A11", "A12"}:
             data["decision"] = {key: view[key] for key in ("roles", "requests", "conflicts", "readiness", "issue") if key in view}
         if self.agent_id == "A11":
@@ -377,7 +391,7 @@ class SemanticAgent(BaseAgent):
             routes = []
             for route in a["routes"]:
                 if len(route["evidence_refs"]) >= len(by_ref) and len(by_ref) > 4:
-                    raise ValueError("Whole-package disclosure is not a role-specific route")
+                    raise RoutingDisclosureError("Whole-package disclosure is not a role-specific route")
                 routes.append({**route, "facts": [{"text": by_ref[r]["statement"], "ref": r} for r in route["evidence_refs"]]})
             requests = deepcopy(view["requests"])
             graph = latest(request, "ISSUE_GRAPH")
@@ -395,7 +409,7 @@ class SemanticAgent(BaseAgent):
                 rid = packet["role_id"]
                 route = routes[rid]
                 if not set(packet["refs"]) <= set(route["evidence_refs"]):
-                    raise ValueError("Packet discloses unrouted evidence")
+                    raise RoutingDisclosureError("Packet discloses unrouted evidence")
                 packets.append({**packet, "facts": deepcopy(route["facts"]), "audience_profile": profiles[rid],
                                 "constraints_preserved": True})
                 refs.extend(route["evidence_refs"])

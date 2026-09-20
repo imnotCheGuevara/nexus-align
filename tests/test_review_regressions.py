@@ -148,6 +148,30 @@ class ReplyAndRetryTests(unittest.TestCase):
             self.assertEqual(result["run_record"]["calls"][-1]["error"]["code"], "agent.model-unavailable")
             self.assertEqual(result["decision"]["meeting_gate"]["recommendation"], "HUMAN_REVIEW")
 
+    def test_portfolio_whole_package_route_is_blocked_without_retry(self):
+        original = self.client.call
+        captured = {}
+        all_refs = [item["ref"] for item in FIXTURE["A02"]["selections"]]
+        def broad_route(agent_id, task, data, schema, **kwargs):
+            candidate, receipt = original(agent_id, task, data, schema, **kwargs)
+            if agent_id == "A06":
+                captured.update(data)
+                for route in candidate["routes"]:
+                    if route["role_id"] == "role.portfolio-director":
+                        route["evidence_refs"] = all_refs
+            return candidate, receipt
+        with patch.object(self.client, "call", side_effect=broad_route):
+            result = self.start()
+        record = result["run_record"]
+        self.assertEqual(record["status"], "FAILED")
+        self.assertEqual(record["calls"][-1]["agent_id"], "A06")
+        self.assertEqual(record["calls"][-1]["error"]["code"], "agent.routing-disclosure")
+        self.assertFalse(record["calls"][-1]["error"]["retryable"])
+        self.assertEqual(sum(c["agent_id"] == "A06" for c in record["calls"]), 1)
+        self.assertEqual(captured["max_evidence_refs_per_role"], len(set(all_refs)) - 1)
+        self.assertFalse(any(a["artifact_type"] == "ROUTING_PLAN"
+                             for a in self.store.load_artifacts(record["run_id"])))
+
     def test_initial_failure_recovers_from_original_inputs_without_partial_outputs(self):
         for failed_agent in ("A01", "A04"):
             with self.subTest(failed_agent=failed_agent):
