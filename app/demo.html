@@ -1,27 +1,41 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nexus Align · 决策前置协作</title>
-<style>
-:root{font-family:system-ui,sans-serif;color:#16352f;background:#f4f6f2}body{max-width:1000px;margin:40px auto;padding:0 24px}header{border-bottom:1px solid #b7cac0;padding-bottom:24px}h1{font-size:36px;margin:12px 0}p{line-height:1.7;color:#425c55}.eyebrow{font-size:12px;letter-spacing:3px}section{background:white;padding:24px;margin:20px 0;border:1px solid #d9e4dc;border-radius:12px}button{background:#18634f;color:white;border:0;padding:12px 20px;border-radius:6px;cursor:pointer;margin:8px 8px 8px 0;font:inherit}button:disabled{opacity:.5}input,select,textarea{font:inherit;padding:10px;border:1px solid #a9beb4;border-radius:5px;max-width:100%;box-sizing:border-box}textarea{display:block;width:100%;min-height:90px;margin:10px 0}label{display:block;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.agent{padding:12px;background:#edf4ef;border-radius:6px;font-size:13px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}details{margin:14px 0}summary{cursor:pointer}#status{padding:16px;border-left:4px solid #367d66}small{color:#62736b}.badge{background:#e4ecdb;padding:5px 10px;border-radius:15px;font-size:12px}a{color:#18634f}
-</style>
-<header><div class="eyebrow">NEXUS ALIGN / BEFORE THE MEETING</div><h1>让需要讨论的问题，先变清楚。</h1><p>12 个 Agent 整理证据、定向澄清与识别冲突。建议是否开会，最终由人决定。</p><span class="badge">共享设计资源 · 合成案例</span></header>
-<section><h2>开始一次新决策</h2><p>Orbit 与 Lantern 共申请 44 小时设计资源，同一窗口只有 36 小时。提前的 8 小时空档能否使用，取决于明确的资产审批。</p>
-<label>运行方式 <select id="mode"><option value="MODEL">真实模型 · DeepSeek / 12 Agents</option><option value="DETERMINISTIC">离线规则演示 · 不属于模型验收</option></select></label>
-<label>演示访问码 <input id="code" type="password" autocomplete="off" placeholder="外网访问时，两种模式均需填写"></label>
-<label><input id="roles" type="checkbox"> 我作为演示操作者，模拟确认四个角色参与；这不验证真实身份。</label>
-<button id="start">开始分析</button><small>不会自动安排会议或执行资源分配。</small></section>
-<p id="status" role="status">准备就绪。每次开始均创建全新状态。</p><main id="result"></main>
-<script>
-const $=id=>document.getElementById(id);let current=null;
-function el(tag,text,parent){let node=document.createElement(tag);if(text!==undefined)node.textContent=text;if(parent)parent.append(node);return node}
-async function action(payload){$('start').disabled=true;$('status').textContent='正在处理，Agent 按依赖逐步分析…';try{let r=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,mode:$('mode').value,access_code:$('code').value})});let j=await r.json();if(!r.ok)throw Error(j.error);while(true){await new Promise(resolve=>setTimeout(resolve,1500));j=await(await fetch('/jobs/'+j.job_id)).json().then(v=>({...v,job_id:j.job_id}));if(j.status==='ERROR')throw Error(j.error);if(j.status==='DONE'){current=j.result;history.replaceState(null,'','?run='+encodeURIComponent(current.run_record.run_id));render();break}}}catch(e){$('status').textContent=e.message}finally{$('start').disabled=false}}
-$('start').onclick=()=>action({action:'start',confirm_roles:$('roles').checked});
-async function loadRun(id){try{let r=await fetch('/runs/'+encodeURIComponent(id));if(!r.ok)throw Error();current=await r.json();$('mode').value=current.mode;history.replaceState(null,'','?run='+encodeURIComponent(id));render()}catch{$('status').textContent='旧运行无法载入，请开始新决策。'}}
-let savedRun=new URLSearchParams(location.search).get('run');if(savedRun)loadRun(savedRun);else fetch('/latest').then(r=>r.ok?r.json():Promise.reject()).then(r=>loadRun(r.run_id)).catch(()=>{});
-function render(){let root=$('result');root.replaceChildren();let d=current.decision,r=current.run_record;$('status').textContent=r.status+' · '+d.workflow.stage+' · '+current.mode;let s=el('section',undefined,root);el('h2','协作记录',s);if(r.supersedes_run_id)el('p','此轮恢复自 '+r.supersedes_run_id+'；未重复运行的前置 Agent 结果沿用原记录，本轮不计作完整的 12-Agent 验收。',s);let grid=el('div',undefined,s);grid.className='grid';for(let i=1;i<=12;i++){let id='A'+String(i).padStart(2,'0'),calls=r.calls.filter(c=>c.agent_id===id);let x=el('div',id+' · '+(calls.length?calls.at(-1).status:r.supersedes_run_id?'沿用原记录':'等待上游'),grid);x.className='agent'}el('p',d.issue.summary,s);
-let packets=current.artifacts.filter(a=>a.artifact_type==='ROLE_PACKET');if(packets.length){let x=el('section',undefined,root);el('h2','按角色查看信息',x);for(let p of packets.at(-1).content.packets){let det=el('details',undefined,x);el('summary',p.role_id,det);el('p',p.explanation||'离线原文包',det);if(p.impact)el('p',p.impact,det);for(let f of p.facts)el('p',f.text,det)}}
-let open=d.requests.filter(q=>q.status!=='ANSWERED');if(open.length&&r.status==='WAITING_FOR_INPUT'){let x=el('section',undefined,root);el('h2','需要你的澄清',x);let inputs={};for(let q of open){el('p','模拟 '+q.to_role_id+' 提供事实：'+q.question,x);inputs[q.request_id]=el('textarea',undefined,x);inputs[q.request_id].setAttribute('aria-label',q.question)}let b=el('button','提交回复并重新分析',x);b.onclick=()=>{let answers={};for(let [id,input]of Object.entries(inputs))if(input.value.trim())answers[id]={response:input.value.trim(),evidence_refs:[]};if(!Object.keys(answers).length){$('status').textContent='请先填写审批日期；若日期未知，请明确写出日期未知。';return}action({action:'answer',run_id:r.run_id,answers})}}
-let g=el('section',undefined,root);el('h2','Meeting Gate · '+d.meeting_gate.recommendation,g);el('p','这是是否开会的建议；资源时段预留、优先级例外和最终分配仍需责任人在线下确认或执行。',g);el('p',d.meeting_gate.reason,g);for(let c of d.conflicts)el('p',c.type+' / '+c.status+'：'+c.summary,g);if(r.status==='FAILED'){el('p','这轮因处理错误中断。已提交的回复仍保存在记录中，可以建立关联的新运行继续分析。',g);let retry=el('button','从已保存回复恢复分析',g);retry.onclick=()=>action({action:'recover',run_id:r.run_id})}if(r.status==='COMPLETED'){el('p','演示流程已完成，会议建议已记录人工确认；没有自动执行资源分配。',g)}if(r.status==='AWAITING_HUMAN'){el('p','请核对证据、角色和未决事项后提交。此操作仅记录对会议建议的人工确认或覆盖。',g);el('p','最终确认须由已确认的决策负责人提交；本演示中的该角色是项目组合负责人。',g);let role=el('select',undefined,g);for(let x of d.roles.filter(x=>x.responsibilities.includes('DECISION_AUTHORITY')&&x.participation==='CONFIRMED'&&x.authority==='CONFIRMED')){let o=el('option',x.name,role);o.value=x.role_id}if(!role.options.length){role.disabled=true;el('p','目前没有已确认的决策负责人，请先纠正角色确认。',g)}let reason=el('textarea',undefined,g);reason.placeholder='写下你的确认或覆盖理由';reason.setAttribute('aria-label','人工审核理由');let selected=el('select',undefined,g);for(let x of ['NO_MEETING','MEETING','HUMAN_REVIEW']){let o=el('option',x,selected);o.value=x}for(let [label,type]of [['确认建议','CONFIRM'],['覆盖建议','OVERRIDE']]){let b=el('button',label,g);b.disabled=!role.options.length;b.onclick=()=>{if(!reason.value.trim()){reason.focus();return}action({action:'review',run_id:r.run_id,actor_role_id:role.value,review_action:type,reason:reason.value,selected_outcome:selected.value})}}}
-let correction=el('details',undefined,root);el('summary','纠正角色或冲突分类，并重新分析',correction);el('p','会创建关联的新运行，重新计算下游建议；请填写纠正理由。',correction);let checks={},types={};for(let role of d.roles){let label=el('label',role.name+' 已确认参与与权责 ',correction);let check=el('input',undefined,label);check.type='checkbox';check.checked=role.participation==='CONFIRMED';checks[role.role_id]=check}for(let conflict of d.conflicts){let label=el('label',conflict.summary,correction);let select=el('select',undefined,label);for(let type of ['FACT','MEANING','PREFERENCE','RESOURCE','AUTHORITY','RISK']){let option=el('option',type,select);option.value=type}select.value=conflict.type;types[conflict.conflict_id]={select,original:conflict.type}}let why=el('textarea',undefined,correction);why.setAttribute('aria-label','纠正理由');let correct=el('button','提交纠正并重新分析',correction);correct.onclick=()=>{if(!why.value.trim()){why.focus();return}let changes={};for(let[id,item]of Object.entries(types))if(item.select.value!==item.original)changes[id]=item.select.value;action({action:'correct',run_id:r.run_id,reason:why.value,role_confirmations:Object.fromEntries(Object.entries(checks).map(([id,c])=>[id,c.checked])),conflict_types:changes})};
-let det=el('details',undefined,root);el('summary','查看证据与完整运行记录',det);el('pre',JSON.stringify(current,null,2),det);let download=el('button','下载本次记录',root);download.onclick=()=>{let url=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));let a=el('a');a.href=url;a.download=r.run_id+'.json';a.click();URL.revokeObjectURL(url)}}
-</script></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nexus Align · 会前决策准备</title>
+    <link rel="stylesheet" href="/demo.css" />
+    <script src="/demo.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到主要内容</a>
+    <header class="topbar">
+      <a class="brand" href="#entry"
+        ><img src="/assets/logo.png" alt="" width="36" height="36" />Nexus
+        Align</a
+      >
+      <span class="demo-label">合成案例 · 模拟角色切换</span
+      ><span id="mode-label" class="mode-label">离线演示</span>
+      <label class="role-picker"
+        ><span>当前模拟角色</span
+        ><select id="role" aria-label="当前模拟角色"></select
+      ></label>
+    </header>
+    <div class="shell">
+      <nav aria-label="主要导航" id="nav"></nav>
+      <aside class="queue" id="queue" aria-label="本次协作" hidden></aside>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+    <dialog id="evidence" aria-labelledby="evidence-title">
+      <div class="drawer-head">
+        <h2 id="evidence-title">依据</h2>
+        <button class="icon-button" id="close-evidence" aria-label="关闭依据">
+          <img src="/assets/x.svg" alt="" />
+        </button>
+      </div>
+      <div id="evidence-body"></div>
+    </dialog>
+    <noscript>此演示需要 JavaScript 才能提交回复与查看分析结果。</noscript>
+  </body>
+</html>

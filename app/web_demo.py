@@ -11,11 +11,16 @@ from urllib.parse import urlsplit
 from uuid import uuid4
 
 from app.demo import DEFAULT_PACKAGE, load_demo_inputs, human_input
+from app.web_inputs import browser_inputs, template
 from app.agents import default_agents
-from app.model_budget import DeepSeekClient
+from app.model_budget import DeepSeekClient, BudgetExceeded, ModelTransportError, ModelOutputError
+from urllib.error import HTTPError, URLError
 from app.semantic_agents import semantic_agents
 from app.orchestrator import Orchestrator, OrchestratorConfig
 from app.store import JsonRunStore, StoreError
+
+from app.local_config import load_local_config
+
 
 START_PLAN = ("A01", "A02", "A03", "A04", "A05", "A06", "A07", "A09", "A10", "A08", "A11", "A12")
 FEEDBACK_PLAN = ("A08", "A02", "A03", "A04", "A05", "A06", "A07", "A09", "A10", "A08", "A11", "A12")
@@ -33,6 +38,33 @@ JOB_TTL_SECONDS = 600
 MAX_COMPLETED_JOBS = 100
 MAX_PENDING_JOBS = 8
 BOOT_ID = uuid4().hex
+
+
+def budget_status():
+    if os.getenv("DATABASE_URL"):
+        return {"limit_cny": 4.5, "remaining_cny": None, "blocked": False}
+    try:
+        path = STORE.root / "budget.json"
+        value = json.loads(path.read_text()) if path.exists() else {"entries": []}
+        remaining = max(0, 4.5 - sum(e["charged_upper_cny"] for e in value["entries"]))
+        return {"limit_cny": 4.5, "remaining_cny": round(remaining, 3),
+                "blocked": bool(value.get("blocked") or remaining <= 0 or len(value["entries"]) >= 180)}
+    except (OSError, ValueError, KeyError):
+        return {"limit_cny": 4.5, "remaining_cny": None, "blocked": True}
+
+
+def presentation_artifacts(run_id):
+    # Synthetic demo records only; role switching is not an authorization boundary.
+    return [a for a in STORE.load_artifacts(run_id) if a["artifact_type"] != "DECISION_VIEW"]
+
+
+def acknowledge_reply(job, run_id, artifact):
+    """Publish a receipt only after the orchestrator has persisted the input."""
+    receipt = {"run_id": run_id, "artifact_id": artifact["artifact_id"],
+               "answers": artifact["content"]["answers"]}
+    with JOBS_LOCK:
+        job["saved_reply"] = receipt
+        STORE._write(STORE.root / "jobs" / (job["job_id"] + ".json"), job)
 
 
 def prune_jobs():
@@ -69,7 +101,7 @@ def execute(job, payload):
             mode = payload.get("mode", "DETERMINISTIC")
             o = orchestrator(mode)
             if payload["action"] == "start":
-                decision, artifacts = load_demo_inputs(DEFAULT_PACKAGE, payload.get("confirm_roles") is True)
+                decision, artifacts = browser_inputs(payload.get("materials"), payload.get("confirm_roles") is True, mode)
                 result = o.start(decision, artifacts, plan=START_PLAN)
             elif payload["action"] == "answer":
                 run_id = payload["run_id"]
@@ -78,9 +110,14 @@ def execute(job, payload):
                 valid_ids = {r["request_id"] for r in decision["requests"] if r["status"] != "ANSWERED"}
                 answers = payload["answers"]
                 if not answers or not set(answers) <= valid_ids:
-                    raise ValueError("Answer must target an outstanding request")
+                    raise DemoActionError("问题已更新，请刷新本轮状态后再提交。")
+                if any(not isinstance(a, dict) or not isinstance(a.get("response"), str)
+                       or not a["response"].strip() for a in answers.values()):
+                    raise DemoActionError("请填写回复；无法确认时可以明确说明。")
                 artifact = human_input("reply." + uuid4().hex, answers=answers)
-                result = o.resume(run_id, [artifact], FEEDBACK_PLAN)
+                result = o.resume(run_id, [artifact], FEEDBACK_PLAN,
+                                  on_saved=lambda: acknowledge_reply(job, run_id, artifact))
+                result["previous_decision"] = decision
             elif payload["action"] == "recover":
                 run_id = payload["run_id"]
                 previous = STORE.load_run(run_id)
@@ -107,21 +144,39 @@ def execute(job, payload):
             elif payload["action"] == "correct":
                 if not payload.get("reason", "").strip():
                     raise ValueError("Correction requires reason")
-                correction = human_input("correction." + uuid4().hex, role_confirmations=payload["role_confirmations"])
+                record = STORE.load_run(payload["run_id"])
+                before = STORE.load_snapshot(payload["run_id"], record["decision_snapshot_ids"][-1])
+                answers = payload.get("answers", {})
+                if (not isinstance(answers, dict) or not set(answers) <= {r["request_id"] for r in before["requests"]}
+                        or any(not isinstance(a, dict) or not isinstance(a.get("response"), str)
+                               or not a["response"].strip() for a in answers.values())):
+                    raise DemoActionError("更正回复必须对应本轮已有问题，并填写明确内容。")
+                correction = human_input("correction." + uuid4().hex,
+                                         role_confirmations=payload["role_confirmations"], answers=answers)
                 correction["content"]["conflict_corrections"] = [
                     {"conflict_id": cid, "type": kind, "reason": payload["reason"]}
                     for cid, kind in payload.get("conflict_types", {}).items()]
                 correction["content"]["reason"] = payload["reason"]
-                result = o.recompute(payload["run_id"], [correction], plan=CORRECTION_PLAN)
+                result = o.recompute(payload["run_id"], [correction], plan=CORRECTION_PLAN,
+                                     on_saved=(lambda rid: acknowledge_reply(job, rid, correction)) if answers else None)
+                result["previous_decision"] = before
             else:
                 raise ValueError("Unknown action")
             run_id = result["run_record"]["run_id"]
-            outputs = [a for a in STORE.load_artifacts(run_id) if a["artifact_type"] not in {"DECISION_VIEW", "HUMAN_INPUT"}]
+            outputs = presentation_artifacts(run_id)
             job.update(status="DONE", result={**result, "artifacts": outputs, "mode": mode})
     except DemoActionError as error:
         job.update(status="ERROR", error=str(error))
+    except BudgetExceeded:
+        job.update(status="ERROR", error="调用预算或单次输入上限已达到；未发送新的模型请求。请检查预算或缩短材料。")
+    except (TimeoutError, URLError):
+        job.update(status="ERROR", error="模型网络连接失败或超时。已保存记录保留，请检查网络后恢复分析。")
+    except ModelTransportError:
+        job.update(status="ERROR", error="DeepSeek 请求失败，请检查密钥权限、账户额度或服务可用性后重试。")
+    except ModelOutputError:
+        job.update(status="ERROR", error="模型返回的内容不完整；未采用该结果，请重试或交人工复核。")
     except Exception:
-        job.update(status="ERROR", error="运行未完成，请检查配置、预算或输入；未产生人工批准。")
+        job.update(status="ERROR", error="运行内部校验失败；未产生有效建议。请查看运行记录或交人工复核。")
     finally:
         with JOBS_LOCK:
             STORE._write(STORE.root / "jobs" / (job["job_id"] + ".json"), job)
@@ -130,6 +185,13 @@ def execute(job, payload):
 
 
 class Handler(BaseHTTPRequestHandler):
+    def can_read_run(self):
+        local = (self.client_address[0] in {"127.0.0.1", "::1"}
+                 and self.headers.get("Host", "").split(":")[0] in {"127.0.0.1", "localhost"}
+                 and not self.headers.get("CF-Connecting-IP") and not self.headers.get("X-Forwarded-For"))
+        expected = os.getenv("NEXUS_DEMO_ACCESS_CODE", "")
+        return local or bool(expected and hmac.compare_digest(self.headers.get("X-Demo-Access-Code", ""), expected))
+
     def log_message(self, *args):
         pass  # Never log access credentials or request bodies.
 
@@ -144,6 +206,27 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        path = urlsplit(self.path).path
+        static = {"/demo.css": "text/css", "/demo.js": "text/javascript"}
+        if path in static:
+            return self.send(200, (ROOT / path[1:]).read_text(), static[path])
+        if path.startswith("/assets/") and Path(path).name == path[len("/assets/"):] and Path(path).suffix in {".svg", ".png"}:
+            asset = ROOT / "assets" / Path(path).name
+            if asset.is_file():
+                body = asset.read_bytes()
+                self.send_response(200)
+                self.send_header("Content-Type", "image/svg+xml" if asset.suffix == ".svg" else "image/png")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                self.wfile.write(body)
+                return
+        if path == "/demo-context":
+            _, artifacts = load_demo_inputs(DEFAULT_PACKAGE, False)
+            package = json.loads(DEFAULT_PACKAGE.read_text())
+            return self.send(200, {"sources": [a["content"] for a in artifacts if a["artifact_type"] == "SOURCE_MATERIAL"],
+                                   "roles": package["roles"], "input_template": template(),
+                                   "model_ready": bool(os.getenv("DEEPSEEK_API_KEY")), "model": "deepseek-flash", "budget": budget_status()})
         if urlsplit(self.path).path == "/":
             return self.send(200, (ROOT / "demo.html").read_text(), "text/html")
         if self.path == "/health":
@@ -163,12 +246,14 @@ class Handler(BaseHTTPRequestHandler):
             local = (self.client_address[0] in {"127.0.0.1", "::1"}
                      and self.headers.get("Host", "").split(":")[0] in {"127.0.0.1", "localhost"}
                      and not self.headers.get("CF-Connecting-IP") and not self.headers.get("X-Forwarded-For"))
-            if not local or not identifier.startswith("run.") or len(identifier) != 36 or any(c not in "0123456789abcdef" for c in identifier[4:]):
+            if not self.can_read_run():
+                return self.send(403, {"error": "请输入演示访问码以读取本轮记录。"})
+            if not identifier.startswith("run.") or len(identifier) != 36 or any(c not in "0123456789abcdef" for c in identifier[4:]):
                 return self.send(404, {"error": "Unknown run"})
             try:
                 record = STORE.load_run(identifier)
                 decision = STORE.load_snapshot(identifier, record["decision_snapshot_ids"][-1])
-                artifacts = [a for a in STORE.load_artifacts(identifier) if a["artifact_type"] not in {"DECISION_VIEW", "HUMAN_INPUT"}]
+                artifacts = presentation_artifacts(identifier)
             except StoreError:
                 return self.send(409, {"error": "运行记录无法安全读取，请检查记录完整性及回复顺序。"})
             except (FileNotFoundError, KeyError, IndexError):
@@ -176,6 +261,8 @@ class Handler(BaseHTTPRequestHandler):
             mode = "MODEL" if any(c["mode"] == "MODEL" for c in record["calls"]) else "DETERMINISTIC"
             return self.send(200, {"run_record": record, "decision": decision, "artifacts": artifacts, "mode": mode})
         if self.path.startswith("/jobs/"):
+            if not self.can_read_run():
+                return self.send(403, {"error": "请输入演示访问码以读取任务进度。"})
             identifier = self.path[6:]
             if len(identifier) != 32 or any(c not in "0123456789abcdef" for c in identifier):
                 return self.send(404, {"error": "Unknown job"})
@@ -186,7 +273,7 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     job = STORE._read(STORE.root / "jobs" / (identifier + ".json"))
                     if job.get("boot_id") != BOOT_ID and job["status"] not in {"DONE", "ERROR"}:
-                        job = {"status": "ERROR", "error": "服务重启中断了此运行；预算预留仍保留，请创建新运行。"}
+                        job = {**job, "status": "ERROR", "error": "服务重启中断了此运行；请核对已保存回复与运行记录。"}
                 except Exception:
                     job = None
             return self.send(200 if job else 404, job or {"error": "Unknown job"})
@@ -200,7 +287,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, {"error": "Cross-origin action forbidden"})
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size <= 20000:
+            if not 0 < size <= 80000:
                 raise ValueError("Invalid body size")
             payload = json.loads(self.rfile.read(size))
             if (not isinstance(payload, dict) or payload.get("action") not in {"start", "answer", "review", "correct", "recover"}
@@ -217,7 +304,16 @@ class Handler(BaseHTTPRequestHandler):
                 record = STORE.load_run(payload["run_id"])
                 recorded_mode = "MODEL" if any(c["mode"] == "MODEL" for c in record["calls"]) else "DETERMINISTIC"
                 if payload.get("mode") != recorded_mode:
-                    return self.send(403, {"error": "Run mode cannot be changed"})
+                    return self.send(403, {"error": "本轮运行方式不能更改；请使用原运行方式继续。"})
+            if payload["action"] == "start":
+                try:
+                    browser_inputs(payload.get("materials"), payload.get("confirm_roles") is True, payload["mode"])
+                except ValueError as error:
+                    return self.send(400, {"error": str(error)})
+                if payload["mode"] == "MODEL" and budget_status()["blocked"]:
+                    return self.send(400, {"error": "模型调用预算不可用，请检查预算账本后再开始。"})
+                if payload["mode"] == "MODEL" and not os.getenv("DEEPSEEK_API_KEY"):
+                    return self.send(400, {"error": "DeepSeek 尚未配置，请在本机设置密钥并重启服务。"})
             with JOBS_LOCK:
                 prune_jobs()
                 if sum(job["status"] in {"QUEUED", "RUNNING"} for job in JOBS.values()) >= MAX_PENDING_JOBS:
@@ -235,8 +331,9 @@ class Handler(BaseHTTPRequestHandler):
                     job["finished_at"] = time.monotonic()
             self.send(202, {"job_id": identifier})
         except (ValueError, TypeError, KeyError, StoreError):
-            self.send(400, {"error": "Invalid input"})
+            self.send(400, {"error": "输入无效或运行记录不可用，请核对后重试。"})
 
 
 if __name__ == "__main__":
+    load_local_config()
     ThreadingHTTPServer((os.getenv("HOST", "127.0.0.1"), int(os.getenv("PORT", "8765"))), Handler).serve_forever()

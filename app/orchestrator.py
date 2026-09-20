@@ -94,6 +94,7 @@ class Orchestrator:
         plan: Iterable[str] = DEFAULT_PLAN,
         run_id: str | None = None,
         supersedes_run_id: str | None = None,
+        on_saved: Callable[[str], None] | None = None,
     ) -> dict[str, Any]:
         self._assert_decision(decision)
         run_id = run_id or f"run.{uuid4().hex}"
@@ -115,6 +116,8 @@ class Orchestrator:
         self.store.save_snapshot(run_id, snapshot_id, decision)
         artifact_pool = self._save_new_artifacts(run_id, [], list(artifacts))
         self._save_record(record)
+        if on_saved is not None:
+            on_saved(run_id)
         return self._execute(record, decision, artifact_pool, tuple(plan))
 
     def recompute(
@@ -122,6 +125,8 @@ class Orchestrator:
         run_id: str,
         correction_artifacts: Iterable[dict[str, Any]],
         plan: Iterable[str] = DEFAULT_PLAN,
+        *,
+        on_saved: Callable[[str], None] | None = None,
     ) -> dict[str, Any]:
         """Start a clean successor run after a human corrects prior inputs."""
 
@@ -143,6 +148,7 @@ class Orchestrator:
             original + list(correction_artifacts),
             plan=plan,
             supersedes_run_id=run_id,
+            on_saved=on_saved,
         )
 
     def resume(
@@ -150,6 +156,8 @@ class Orchestrator:
         run_id: str,
         artifacts: Iterable[dict[str, Any]],
         plan: Iterable[str],
+        *,
+        on_saved: Callable[[], None] | None = None,
     ) -> dict[str, Any]:
         record = self.store.load_run(run_id)
         if record["status"] not in {"WAITING_FOR_INPUT", "AWAITING_HUMAN"}:
@@ -162,6 +170,8 @@ class Orchestrator:
         record["status"] = "ACTIVE"
         record["completed_at"] = None
         self._save_record(record)
+        if on_saved is not None:
+            on_saved()
         return self._execute(record, decision, artifact_pool, tuple(plan))
 
     def human_action(

@@ -7,6 +7,7 @@ from copy import deepcopy
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
 import io
+import os
 import json
 import subprocess
 from pathlib import Path
@@ -19,6 +20,7 @@ from urllib.error import HTTPError
 from jsonschema import Draft202012Validator
 
 from app import web_demo
+from app.agents import default_agents
 from app.demo import DEFAULT_PACKAGE, ROLE_IDS, human_input, load_demo_inputs
 from app.model_budget import BudgetExceeded, DeepSeekClient, ModelTransportError, ModelOutputError
 from app.orchestrator import Orchestrator, OrchestratorConfig
@@ -384,10 +386,12 @@ class WebAdmissionTests(unittest.TestCase):
         self.worker.join(timeout=3)
         self.server.server_close()
 
-    def request(self, payload=None, path="/action", host=None):
+    def request(self, payload=None, path="/action", host=None, access_code=None):
         conn = HTTPConnection(*self.server.server_address, timeout=5)
         try:
             headers = {"Content-Type": "application/json"}
+            if access_code is not None:
+                headers["X-Demo-Access-Code"] = access_code
             if host:
                 headers["Host"] = host
             conn.request("POST" if payload is not None else "GET", path,
@@ -396,6 +400,23 @@ class WebAdmissionTests(unittest.TestCase):
             return response.status, json.loads(response.read())
         finally:
             conn.close()
+
+    def test_external_run_reload_requires_valid_access_code(self):
+        decision, artifacts = load_demo_inputs(DEFAULT_PACKAGE, True)
+        result = Orchestrator(default_agents(), self.store).start(decision, artifacts)
+        path = "/runs/" + result["run_record"]["run_id"]
+        self.assertEqual(self.request(path=path, host="demo.example")[0], 403)
+        self.assertEqual(self.request(path=path, host="demo.example", access_code="wrong")[0], 403)
+        code, restored = self.request(path=path, host="demo.example", access_code="test-code")
+        self.assertEqual(code, 200)
+        self.assertEqual(restored["run_record"]["run_id"], result["run_record"]["run_id"])
+
+    def test_external_job_progress_requires_valid_access_code(self):
+        code, queued = self.request({"action":"start", "mode":"DETERMINISTIC", "access_code":"test-code"}, host="demo.example")
+        self.assertEqual(code, 202)
+        path = "/jobs/" + queued["job_id"]
+        self.assertEqual(self.request(path=path, host="demo.example")[0], 403)
+        self.assertEqual(self.request(path=path, host="demo.example", access_code="test-code")[0], 200)
 
     def test_completed_jobs_do_not_block_and_evicted_results_remain_readable(self):
         for i in range(101):
@@ -421,6 +442,7 @@ class WebAdmissionTests(unittest.TestCase):
         self.assertEqual(results.count(202), web_demo.MAX_PENDING_JOBS)
         self.assertEqual(results.count(429), 16 - web_demo.MAX_PENDING_JOBS)
 
+    @patch.dict(os.environ, {"DEEPSEEK_API_KEY": "synthetic-test-key"})
     def test_external_actions_require_code_for_both_modes(self):
         for mode in ("MODEL", "DETERMINISTIC"):
             payload = {"action": "start", "mode": mode}

@@ -15,9 +15,10 @@ class BudgetExceeded(RuntimeError):
 
 
 class ModelTransportError(RuntimeError):
-    def __init__(self, retryable):
+    def __init__(self, retryable, status=None):
         super().__init__("Model transport failed; reservation retained")
         self.retryable = retryable
+        self.status = status
 
 
 class ModelOutputError(ValueError):
@@ -102,7 +103,7 @@ class DeepSeekClient:
                     raise ModelTransportError(False)
                 status = int(status)
                 if not 200 <= status < 300:
-                    raise ModelTransportError(status in {408, 429} or 500 <= status < 600)
+                    raise ModelTransportError(status in {408, 429} or 500 <= status < 600, status=status)
                 result = json.loads(body_text)
         else:
             with urlopen(request, timeout=self.timeout) as response:

@@ -54,6 +54,28 @@ class SemanticTests(unittest.TestCase):
         d, a = load_demo_inputs(DEFAULT_PACKAGE, True)
         return self.o.start(d, a, plan=START)
 
+    def test_stale_model_readiness_prose_cannot_override_final_state(self):
+        original = self.client.call
+        seen = []
+        def stale(aid, task, data, schema, **kwargs):
+            candidate, receipt = original(aid, task, data, schema, **kwargs)
+            if aid == "A11":
+                seen.append(data["decision"])
+                candidate["reasons"] = ["readiness NOT_ASSESSED score null"]
+            if aid == "A12":
+                candidate["reason"] = "readiness NOT_ASSESSED score null"
+            return candidate, receipt
+        with patch.object(self.client, "call", side_effect=stale):
+            first = self.start()
+            reply = human_input("test-audit", answers={"request.orbit.asset-approval": {"response":"Approved on 16 September 2026."}})
+            result = self.o.resume(first["run_record"]["run_id"], [reply], FEEDBACK)
+        self.assertTrue(seen)
+        self.assertNotIn("readiness", seen[0])
+        self.assertEqual(result["decision"]["readiness"]["status"], "READY")
+        self.assertNotIn("NOT_ASSESSED", str(result["decision"]["readiness"]["reasons"]))
+        self.assertNotIn("NOT_ASSESSED", result["decision"]["meeting_gate"]["reason"])
+        self.assertTrue(any(a["content"].get("model_analysis", {}).get("reason") == "readiness NOT_ASSESSED score null" for a in self.store.load_artifacts(result["run_record"]["run_id"])))
+
     def test_twelve_independent_entries_and_feedback_recompute(self):
         r = self.start()
         self.assertEqual(r["run_record"]["status"], "WAITING_FOR_INPUT")
