@@ -2,12 +2,21 @@
 
 import fcntl
 import json
+import math
 import os
 import subprocess
 import time
 import tempfile
 from pathlib import Path
 from urllib.request import Request, urlopen
+
+
+def budget_limits():
+    limit = float(os.getenv("NEXUS_BUDGET_CNY", "4.5"))
+    calls = int(os.getenv("NEXUS_MAX_MODEL_CALLS", "180"))
+    if not math.isfinite(limit) or limit <= 0 or calls <= 0:
+        raise ValueError("Budget limits must be finite and positive")
+    return limit, calls
 
 
 class BudgetExceeded(RuntimeError):
@@ -34,10 +43,11 @@ class DeepSeekClient:
     bound text input. No tools, images, hidden thinking, or automatic retry.
     """
 
-    def __init__(self, ledger, api_key=None, limit=4.5, timeout=60):
+    def __init__(self, ledger, api_key=None, limit=None, timeout=60):
         self.ledger = Path(ledger)
         self.api_key = api_key or os.environ.get("DEEPSEEK_API_KEY")
-        self.limit = min(float(limit), 4.5)  # 0.50 CNY remains outside the test budget.
+        configured_limit, self.max_calls = budget_limits()
+        self.limit = min(float(limit), configured_limit) if limit is not None else configured_limit
         self.timeout = timeout
         if not self.api_key:
             raise ValueError("DEEPSEEK_API_KEY is required")
@@ -68,7 +78,7 @@ class DeepSeekClient:
         reservation = (input_bound * 3 + max_tokens * 12) / 1_000_000
 
         def reserve(value):
-            if value.get("blocked") or len(value["entries"]) >= 180 or sum(e["charged_upper_cny"] for e in value["entries"]) + reservation > self.limit:
+            if value.get("blocked") or len(value["entries"]) >= self.max_calls or sum(e["charged_upper_cny"] for e in value["entries"]) + reservation > self.limit:
                 raise BudgetExceeded("Cumulative paid-call budget exhausted; no request sent")
             value["entries"].append({"agent_id": agent_id, "charged_upper_cny": reservation,
                                      "status": "RESERVED", "input_token_bound": input_bound,

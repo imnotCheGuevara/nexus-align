@@ -13,7 +13,7 @@ from uuid import uuid4
 from app.demo import DEFAULT_PACKAGE, load_demo_inputs, human_input
 from app.web_inputs import browser_inputs, template
 from app.agents import default_agents
-from app.model_budget import DeepSeekClient, BudgetExceeded, ModelTransportError, ModelOutputError
+from app.model_budget import DeepSeekClient, budget_limits, BudgetExceeded, ModelTransportError, ModelOutputError
 from urllib.error import HTTPError, URLError
 from app.semantic_agents import semantic_agents
 from app.orchestrator import Orchestrator, OrchestratorConfig
@@ -41,16 +41,17 @@ BOOT_ID = uuid4().hex
 
 
 def budget_status():
+    limit, max_calls = budget_limits()
     if os.getenv("DATABASE_URL"):
-        return {"limit_cny": 4.5, "remaining_cny": None, "blocked": False}
+        return {"limit_cny": limit, "remaining_cny": None, "blocked": False}
     try:
         path = STORE.root / "budget.json"
         value = json.loads(path.read_text()) if path.exists() else {"entries": []}
-        remaining = max(0, 4.5 - sum(e["charged_upper_cny"] for e in value["entries"]))
-        return {"limit_cny": 4.5, "remaining_cny": round(remaining, 3),
-                "blocked": bool(value.get("blocked") or remaining <= 0 or len(value["entries"]) >= 180)}
+        remaining = max(0, limit - sum(e["charged_upper_cny"] for e in value["entries"]))
+        return {"limit_cny": limit, "remaining_cny": round(remaining, 3),
+                "blocked": bool(value.get("blocked") or remaining <= 0 or len(value["entries"]) >= max_calls)}
     except (OSError, ValueError, KeyError):
-        return {"limit_cny": 4.5, "remaining_cny": None, "blocked": True}
+        return {"limit_cny": limit, "remaining_cny": None, "blocked": True}
 
 
 def presentation_artifacts(run_id):

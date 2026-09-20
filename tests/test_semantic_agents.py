@@ -312,6 +312,22 @@ class SemanticTests(unittest.TestCase):
 
 
 class BudgetTests(unittest.TestCase):
+    def test_expanded_budget_preserves_cumulative_usage(self):
+        with TemporaryDirectory() as directory, patch.dict("os.environ", {"NEXUS_BUDGET_CNY": "10", "NEXUS_MAX_MODEL_CALLS": "400"}):
+            ledger = Path(directory) / "ledger.json"
+            ledger.write_text(json.dumps({"entries": [{"charged_upper_cny": .02}] * 180}))
+            client = DeepSeekClient(ledger, "not-a-real-key")
+            self.assertEqual((client.limit, client.max_calls), (10, 400))
+            with patch("app.model_budget.urlopen", side_effect=TimeoutError):
+                with self.assertRaises(TimeoutError):
+                    client.call("A01", "task", {}, SCHEMAS["A01"])
+            self.assertEqual(len(json.loads(ledger.read_text())["entries"]), 181)
+            client.max_calls = 181
+            with patch("app.model_budget.urlopen") as network:
+                with self.assertRaises(BudgetExceeded):
+                    client.call("A01", "task", {}, SCHEMAS["A01"])
+                network.assert_not_called()
+
     def test_budget_denies_before_network_and_reservations_survive_failure(self):
         with TemporaryDirectory() as directory:
             client=DeepSeekClient(Path(directory)/"ledger.json", "not-a-real-key", limit=.0001)
