@@ -1,0 +1,193 @@
+{
+  "artifact_id": "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.005.a05.cognitive_profile",
+  "artifact_type": "COGNITIVE_PROFILE",
+  "content": {
+    "profiles": [
+      {
+        "role_id": "role.orbit-lead",
+        "focus": "Orbit's 24-hour demand, the 17 September asset-approval dependency for shifting 8 hours to 18 September, and the P0/P1 classification of the customer-visible launch.",
+        "explanation_depth": "Detailed: include the capacity shortfall, the conditional early-slot option, and the policy basis for priority classification.",
+        "rationale": "As information holder and affected party, the orbit lead needs the facts that determine whether Orbit can reduce its contested-window demand and how its priority is assessed.",
+        "refs": [
+          "src.project-orbit-brief#orbit.request",
+          "src.project-orbit-brief#orbit.deadline",
+          "src.project-orbit-brief#orbit.priority-wording",
+          "src.project-orbit-brief#orbit.flexibility",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.portfolio-priority-policy#policy.p0-definition",
+          "src.portfolio-priority-policy#policy.customer-launch"
+        ],
+        "known": {
+          "responsibilities": [
+            "INFORMATION_HOLDER",
+            "AFFECTED_PARTY"
+          ]
+        },
+        "unknown": [
+          "preferred_format",
+          "domain_familiarity",
+          "accessibility_needs"
+        ]
+      },
+      {
+        "role_id": "role.lantern-risk-owner",
+        "focus": "Lantern's 20-hour demand, the fixed 25 September regulatory deadline, the minimum 16-hour block before 24 September, and the P0 regulatory classification.",
+        "explanation_depth": "Detailed: include the capacity shortfall, the immovable regulatory constraint, and the policy basis for P0 classification.",
+        "rationale": "As information holder and risk owner, the lantern risk owner needs the facts that establish the regulatory constraint and its priority relative to competing demand.",
+        "refs": [
+          "src.project-lantern-brief#lantern.request",
+          "src.project-lantern-brief#lantern.deadline",
+          "src.project-lantern-brief#lantern.priority-wording",
+          "src.project-lantern-brief#lantern.minimum-block",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.portfolio-priority-policy#policy.p0-definition"
+        ],
+        "known": {
+          "responsibilities": [
+            "INFORMATION_HOLDER",
+            "RISK_OWNER"
+          ]
+        },
+        "unknown": [
+          "preferred_format",
+          "domain_familiarity",
+          "accessibility_needs"
+        ]
+      },
+      {
+        "role_id": "role.design-resource-owner",
+        "focus": "Confirmed 36-hour capacity, the 44-hour combined demand and 8-hour shortfall, and the unallocated 8-hour block on 18 September.",
+        "explanation_depth": "Concise: state capacity, demand, shortfall, and the early-slot option without priority trade-off analysis.",
+        "rationale": "As information holder and resource owner, this role confirms capacity but cannot choose between business priorities, so the profile should stay within capacity facts.",
+        "refs": [
+          "src.shared-design-capacity#capacity.window",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.shared-design-capacity#capacity.authority"
+        ],
+        "known": {
+          "responsibilities": [
+            "INFORMATION_HOLDER",
+            "RESOURCE_OWNER"
+          ]
+        },
+        "unknown": [
+          "preferred_format",
+          "domain_familiarity",
+          "accessibility_needs"
+        ]
+      },
+      {
+        "role_id": "role.portfolio-director",
+        "focus": "The 8-hour shortfall, the competing Orbit and Lantern demands, the P0 policy definition, and the unresolved exception question for Orbit's customer-visible launch.",
+        "explanation_depth": "Decision-level: present the trade-off, the policy criteria, and the open exception question without operational detail.",
+        "rationale": "As decision authority, the portfolio director owns the final priority trade-off when demand exceeds capacity and needs the policy basis and unresolved question.",
+        "refs": [
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.project-orbit-brief#orbit.request",
+          "src.project-lantern-brief#lantern.request",
+          "src.portfolio-priority-policy#policy.p0-definition",
+          "src.portfolio-priority-policy#policy.customer-launch",
+          "src.portfolio-priority-policy#policy.decision-authority"
+        ],
+        "known": {
+          "responsibilities": [
+            "DECISION_AUTHORITY"
+          ]
+        },
+        "unknown": [
+          "preferred_format",
+          "domain_familiarity",
+          "accessibility_needs"
+        ]
+      }
+    ],
+    "inferences": [],
+    "model_analysis": {
+      "profiles": [
+        {
+          "role_id": "role.orbit-lead",
+          "focus": "Orbit's 24-hour demand, the 17 September asset-approval dependency for shifting 8 hours to 18 September, and the P0/P1 classification of the customer-visible launch.",
+          "explanation_depth": "Detailed: include the capacity shortfall, the conditional early-slot option, and the policy basis for priority classification.",
+          "rationale": "As information holder and affected party, the orbit lead needs the facts that determine whether Orbit can reduce its contested-window demand and how its priority is assessed.",
+          "refs": [
+            "src.project-orbit-brief#orbit.request",
+            "src.project-orbit-brief#orbit.deadline",
+            "src.project-orbit-brief#orbit.priority-wording",
+            "src.project-orbit-brief#orbit.flexibility",
+            "src.shared-design-capacity#capacity.shortfall",
+            "src.shared-design-capacity#capacity.early-slot",
+            "src.portfolio-priority-policy#policy.p0-definition",
+            "src.portfolio-priority-policy#policy.customer-launch"
+          ]
+        },
+        {
+          "role_id": "role.lantern-risk-owner",
+          "focus": "Lantern's 20-hour demand, the fixed 25 September regulatory deadline, the minimum 16-hour block before 24 September, and the P0 regulatory classification.",
+          "explanation_depth": "Detailed: include the capacity shortfall, the immovable regulatory constraint, and the policy basis for P0 classification.",
+          "rationale": "As information holder and risk owner, the lantern risk owner needs the facts that establish the regulatory constraint and its priority relative to competing demand.",
+          "refs": [
+            "src.project-lantern-brief#lantern.request",
+            "src.project-lantern-brief#lantern.deadline",
+            "src.project-lantern-brief#lantern.priority-wording",
+            "src.project-lantern-brief#lantern.minimum-block",
+            "src.shared-design-capacity#capacity.shortfall",
+            "src.portfolio-priority-policy#policy.p0-definition"
+          ]
+        },
+        {
+          "role_id": "role.design-resource-owner",
+          "focus": "Confirmed 36-hour capacity, the 44-hour combined demand and 8-hour shortfall, and the unallocated 8-hour block on 18 September.",
+          "explanation_depth": "Concise: state capacity, demand, shortfall, and the early-slot option without priority trade-off analysis.",
+          "rationale": "As information holder and resource owner, this role confirms capacity but cannot choose between business priorities, so the profile should stay within capacity facts.",
+          "refs": [
+            "src.shared-design-capacity#capacity.window",
+            "src.shared-design-capacity#capacity.shortfall",
+            "src.shared-design-capacity#capacity.early-slot",
+            "src.shared-design-capacity#capacity.authority"
+          ]
+        },
+        {
+          "role_id": "role.portfolio-director",
+          "focus": "The 8-hour shortfall, the competing Orbit and Lantern demands, the P0 policy definition, and the unresolved exception question for Orbit's customer-visible launch.",
+          "explanation_depth": "Decision-level: present the trade-off, the policy criteria, and the open exception question without operational detail.",
+          "rationale": "As decision authority, the portfolio director owns the final priority trade-off when demand exceeds capacity and needs the policy basis and unresolved question.",
+          "refs": [
+            "src.shared-design-capacity#capacity.shortfall",
+            "src.project-orbit-brief#orbit.request",
+            "src.project-lantern-brief#lantern.request",
+            "src.portfolio-priority-policy#policy.p0-definition",
+            "src.portfolio-priority-policy#policy.customer-launch",
+            "src.portfolio-priority-policy#policy.decision-authority"
+          ]
+        }
+      ]
+    },
+    "model_receipt": {
+      "agent_id": "A05",
+      "charged_upper_cny": 0.019242,
+      "status": "RECEIVED",
+      "input_token_bound": 13767,
+      "output_token_limit": 2400,
+      "at": 1789614189.604921,
+      "usage": {
+        "prompt_tokens": 2954,
+        "completion_tokens": 865,
+        "total_tokens": 3819,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 2570
+      },
+      "duration_ms": 4242
+    },
+    "consumed_artifact_ids": [
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.002.a02.evidence_candidates",
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.003.a03.issue_graph",
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.004.a04.stakeholder_map"
+    ]
+  },
+  "evidence_refs": []
+}

@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: nexus-align-demo
+    runtime: python
+    plan: free
+    branch: feat/wang-t005-runtime-protocol
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m app.web_demo
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nexus-align-demo-db
+          property: connectionString
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: NEXUS_DEMO_ACCESS_CODE
+        sync: false
+      - key: NEXUS_PRIOR_SPEND_CNY
+        sync: false
+databases:
+  - name: nexus-align-demo-db
+    plan: free
+    databaseName: nexus_demo

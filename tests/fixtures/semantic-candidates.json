@@ -1,0 +1,621 @@
+{
+  "A01": {
+    "summary": "Two synthetic projects, Orbit and Lantern, request overlapping shared design capacity during 21-25 September 2026. Orbit requests 24 hours with a 28 September launch; Lantern requests 20 hours with a fixed 25 September regulatory submission. Confirmed capacity is 36 hours, an eight-hour shortfall, with an unallocated eight-hour block on 18 September. The portfolio director must allocate capacity while preserving the regulatory deadline and evaluating the launch constraint.",
+    "decision": "Choose a feasible allocation of shared design capacity between Project Orbit and Project Lantern for the 21-25 September 2026 window while preserving the regulatory deadline and evaluating the launch constraint.",
+    "missing_fields": [],
+    "source_ids": [
+      "src.project-orbit-brief",
+      "src.project-lantern-brief",
+      "src.shared-design-capacity",
+      "src.portfolio-priority-policy"
+    ]
+  },
+  "A02": {
+    "selections": [
+      {
+        "ref": "src.project-orbit-brief#orbit.request",
+        "relevance": "Orbit demands 24 hours in the 21-25 September window.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.project-orbit-brief#orbit.deadline",
+        "relevance": "Orbit launch 28 September; moving triggers MOP 30,000 rebooking cost.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.project-orbit-brief#orbit.priority-wording",
+        "relevance": "Sponsor labels customer-visible launch P0, conflicting with policy default.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.project-orbit-brief#orbit.flexibility",
+        "relevance": "Eight Orbit hours can shift to 18 September if assets approved 17 September.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.project-lantern-brief#lantern.request",
+        "relevance": "Lantern demands 20 hours of same shared capacity in that window.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.project-lantern-brief#lantern.deadline",
+        "relevance": "Regulatory submission due 25 September; project team cannot move it.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.project-lantern-brief#lantern.priority-wording",
+        "relevance": "Risk owner classifies regulatory submission as P0.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.project-lantern-brief#lantern.minimum-block",
+        "relevance": "At least 16 Lantern hours before 24 September; four may slip to 25th.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.shared-design-capacity#capacity.window",
+        "relevance": "Only 36 allocatable shared design hours exist in 21-25 September window.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.shared-design-capacity#capacity.shortfall",
+        "relevance": "Combined 44-hour demand exceeds confirmed capacity by eight hours.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.shared-design-capacity#capacity.early-slot",
+        "relevance": "Unallocated eight-hour block on 18 September could absorb overflow.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.shared-design-capacity#capacity.authority",
+        "relevance": "Resource owner confirms capacity but cannot choose between business priorities.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.portfolio-priority-policy#policy.p0-definition",
+        "relevance": "P0 reserved for legal/regulatory deadline or outage absent director exception.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.portfolio-priority-policy#policy.customer-launch",
+        "relevance": "Customer-visible campaign defaults to P1; visibility alone is not P0.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.portfolio-priority-policy#policy.decision-authority",
+        "relevance": "Portfolio director owns final priority trade-off when demand exceeds capacity.",
+        "classification": "VERIFIED_FACT"
+      },
+      {
+        "ref": "src.portfolio-priority-policy#policy.disclosure",
+        "relevance": "Each role receives only evidence and question needed for its responsibility.",
+        "classification": "VERIFIED_FACT"
+      }
+    ],
+    "missing_evidence": []
+  },
+  "A03": {
+    "questions": [
+      {
+        "question": "Has the portfolio director recorded an exception elevating Orbit's customer-visible launch to P0?",
+        "depends_on": [],
+        "refs": [
+          "src.portfolio-priority-policy#policy.p0-definition",
+          "src.project-orbit-brief#orbit.priority-wording"
+        ]
+      },
+      {
+        "question": "Will Orbit's final assets be approved by 17 September, enabling the eight-hour shift to 18 September?",
+        "depends_on": [],
+        "refs": [
+          "src.project-orbit-brief#orbit.flexibility"
+        ]
+      },
+      {
+        "question": "Can the 18 September eight-hour block be used for Lantern's pre-24 September minimum instead of Orbit's flexible hours?",
+        "depends_on": [],
+        "refs": [
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.project-lantern-brief#lantern.minimum-block"
+        ]
+      },
+      {
+        "question": "Can Lantern's 16-hour pre-24 September minimum be met within the 21-25 September window alongside any Orbit allocation?",
+        "depends_on": [],
+        "refs": [
+          "src.project-lantern-brief#lantern.minimum-block",
+          "src.shared-design-capacity#capacity.window"
+        ]
+      },
+      {
+        "question": "Can the 25 September four-hour Lantern remainder be completed on the submission due date without risk?",
+        "depends_on": [],
+        "refs": [
+          "src.project-lantern-brief#lantern.minimum-block",
+          "src.project-lantern-brief#lantern.deadline"
+        ]
+      }
+    ],
+    "project_demands": {
+      "ORBIT": {
+        "value": 24,
+        "refs": [
+          "src.project-orbit-brief#orbit.request"
+        ]
+      },
+      "LANTERN": {
+        "value": 20,
+        "refs": [
+          "src.project-lantern-brief#lantern.request"
+        ]
+      }
+    },
+    "capacity": {
+      "value": 36,
+      "refs": [
+        "src.shared-design-capacity#capacity.window"
+      ]
+    },
+    "movable_early": {
+      "value": 8,
+      "refs": [
+        "src.project-orbit-brief#orbit.flexibility"
+      ]
+    },
+    "early_capacity": {
+      "value": 8,
+      "refs": [
+        "src.shared-design-capacity#capacity.early-slot"
+      ]
+    },
+    "delivery_start": "2026-09-21",
+    "delivery_end": "2026-09-25",
+    "movable_early_date": "2026-09-18",
+    "early_capacity_date": "2026-09-18",
+    "approval_deadline": "2026-09-17",
+    "regulatory_deadline": "2026-09-25",
+    "date_refs": [
+      "src.project-orbit-brief#orbit.deadline",
+      "src.project-lantern-brief#lantern.deadline",
+      "src.project-orbit-brief#orbit.flexibility",
+      "src.shared-design-capacity#capacity.early-slot"
+    ],
+    "contradictions": []
+  },
+  "A04": {
+    "roles": [
+      {
+        "role_id": "role.orbit-lead",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "AFFECTED_PARTY"
+        ],
+        "reason": "The Orbit brief is provided by this role and supplies the demand, deadline, priority wording, and flexibility facts needed to resolve the capacity conflict; Orbit is also directly affected by any allocation or priority trade-off.",
+        "refs": [
+          "src.project-orbit-brief#orbit.request",
+          "src.project-orbit-brief#orbit.deadline",
+          "src.project-orbit-brief#orbit.priority-wording",
+          "src.project-orbit-brief#orbit.flexibility"
+        ]
+      },
+      {
+        "role_id": "role.lantern-risk-owner",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "RISK_OWNER"
+        ],
+        "reason": "The Lantern brief is provided by this role and supplies the demand, regulatory deadline, priority wording, and minimum-block constraints; the role also owns the regulatory risk that drives the pre-24 September requirement.",
+        "refs": [
+          "src.project-lantern-brief#lantern.request",
+          "src.project-lantern-brief#lantern.deadline",
+          "src.project-lantern-brief#lantern.priority-wording",
+          "src.project-lantern-brief#lantern.minimum-block"
+        ]
+      },
+      {
+        "role_id": "role.design-resource-owner",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "RESOURCE_OWNER"
+        ],
+        "reason": "The capacity plan is provided by this role and supplies the 36-hour window, the eight-hour shortfall, and the unallocated 18 September block; the role may confirm capacity but not choose between competing business priorities.",
+        "refs": [
+          "src.shared-design-capacity#capacity.window",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.shared-design-capacity#capacity.authority"
+        ]
+      },
+      {
+        "role_id": "role.portfolio-director",
+        "responsibilities": [
+          "DECISION_AUTHORITY"
+        ],
+        "reason": "The priority policy is provided by this role and reserves P0 for legal or regulatory deadlines or production outages unless an exception is recorded; the role owns the final priority trade-off when confirmed demand exceeds shared capacity.",
+        "refs": [
+          "src.portfolio-priority-policy#policy.p0-definition",
+          "src.portfolio-priority-policy#policy.customer-launch",
+          "src.portfolio-priority-policy#policy.decision-authority",
+          "src.portfolio-priority-policy#policy.disclosure"
+        ]
+      }
+    ]
+  },
+  "A05": {
+    "profiles": [
+      {
+        "role_id": "role.orbit-lead",
+        "focus": "Orbit's 24-hour demand, the 8-hour shift to 18 September contingent on 17 September asset approval, and the MOP 30,000 rebooking cost if the 28 September launch moves.",
+        "explanation_depth": "Concise: state the capacity shortfall, the conditional early-slot option, and the approval dependency; avoid portfolio-policy interpretation.",
+        "rationale": "Orbit lead is an information holder and affected party for Orbit's request, flexibility, and deadline. The disclosure policy limits this role to evidence needed for its responsibility, so priority-policy reasoning and Lantern's internal minimum are excluded.",
+        "refs": [
+          "src.project-orbit-brief#orbit.request",
+          "src.project-orbit-brief#orbit.flexibility",
+          "src.project-orbit-brief#orbit.deadline",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.portfolio-priority-policy#policy.disclosure"
+        ]
+      },
+      {
+        "role_id": "role.lantern-risk-owner",
+        "focus": "Lantern's 20-hour demand, the 16-hour pre-24 September minimum, the 25 September regulatory deadline, and the risk of the four-hour remainder on the due date.",
+        "explanation_depth": "Concise: state the regulatory deadline, the minimum block, and the capacity conflict; avoid Orbit's commercial cost and priority-policy interpretation.",
+        "rationale": "Lantern risk owner is an information holder and risk owner for Lantern's regulatory submission and minimum block. The disclosure policy limits this role to evidence needed for its responsibility, so Orbit's flexibility and portfolio-policy reasoning are excluded.",
+        "refs": [
+          "src.project-lantern-brief#lantern.request",
+          "src.project-lantern-brief#lantern.minimum-block",
+          "src.project-lantern-brief#lantern.deadline",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.portfolio-priority-policy#policy.disclosure"
+        ]
+      },
+      {
+        "role_id": "role.design-resource-owner",
+        "focus": "Confirmed 36-hour capacity, the 44-hour combined demand, the 8-hour shortfall, and the unallocated 18 September block.",
+        "explanation_depth": "Concise: state capacity, demand, shortfall, and the early-slot option; avoid choosing between business priorities.",
+        "rationale": "Design resource owner is an information holder and resource owner who may confirm capacity but may not choose between competing business priorities. The disclosure policy limits this role to capacity evidence, so project priority reasoning is excluded.",
+        "refs": [
+          "src.shared-design-capacity#capacity.window",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.shared-design-capacity#capacity.authority",
+          "src.portfolio-priority-policy#policy.disclosure"
+        ]
+      },
+      {
+        "role_id": "role.portfolio-director",
+        "focus": "The unresolved P0 exception for Orbit, the P0 regulatory deadline for Lantern, the 8-hour shortfall, and the final priority trade-off.",
+        "explanation_depth": "Full: present the priority-policy default, the missing exception, the capacity shortfall, and the decision authority; include the conditional 18 September option and its approval dependency.",
+        "rationale": "Portfolio director is the decision authority for the final priority trade-off when confirmed demand exceeds shared capacity. The disclosure policy permits the evidence and questions needed for this responsibility, including the unresolved exception and both projects' priority claims.",
+        "refs": [
+          "src.portfolio-priority-policy#policy.p0-definition",
+          "src.portfolio-priority-policy#policy.customer-launch",
+          "src.portfolio-priority-policy#policy.decision-authority",
+          "src.project-orbit-brief#orbit.priority-wording",
+          "src.project-lantern-brief#lantern.priority-wording",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.project-orbit-brief#orbit.flexibility",
+          "src.portfolio-priority-policy#policy.disclosure"
+        ]
+      }
+    ]
+  },
+  "A06": {
+    "routes": [
+      {
+        "role_id": "role.orbit-lead",
+        "evidence_refs": [
+          "src.project-orbit-brief#orbit.request",
+          "src.project-orbit-brief#orbit.flexibility",
+          "src.project-orbit-brief#orbit.deadline",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.portfolio-priority-policy#policy.disclosure"
+        ],
+        "reason": "Orbit lead is an information holder and affected party for Orbit's demand, flexibility, and deadline. The disclosure policy limits this role to evidence needed for its responsibility, so priority-policy reasoning and Lantern's internal minimum are excluded.",
+        "need_to_answer": [
+          "Will Orbit's final assets be approved by 17 September, enabling the eight-hour shift to 18 September?"
+        ],
+        "need_to_provide": [
+          "Confirmation of whether Orbit's final assets will be approved by 17 September.",
+          "Orbit's flexibility on moving eight hours to 18 September.",
+          "Orbit's 24-hour demand and 28 September launch deadline."
+        ],
+        "excluded_reason": "Excluded Lantern's minimum block, regulatory deadline, and priority wording, and the portfolio-policy P0 definition and decision authority, because Orbit lead does not need them to state its own request, flexibility, and deadline."
+      },
+      {
+        "role_id": "role.lantern-risk-owner",
+        "evidence_refs": [
+          "src.project-lantern-brief#lantern.request",
+          "src.project-lantern-brief#lantern.minimum-block",
+          "src.project-lantern-brief#lantern.deadline",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.portfolio-priority-policy#policy.disclosure"
+        ],
+        "reason": "Lantern risk owner is an information holder and risk owner for Lantern's regulatory submission and minimum block. The disclosure policy limits this role to evidence needed for its responsibility, so Orbit's flexibility and portfolio-policy reasoning are excluded.",
+        "need_to_answer": [
+          "Can Lantern's 16-hour pre-24 September minimum be met within the 21-25 September window alongside any Orbit allocation?",
+          "Can the 25 September four-hour Lantern remainder be completed on the submission due date without risk?"
+        ],
+        "need_to_provide": [
+          "Confirmation of Lantern's 16-hour pre-24 September minimum and the four-hour remainder.",
+          "Lantern's 20-hour demand and 25 September regulatory deadline.",
+          "Risk assessment of completing the four-hour remainder on the due date."
+        ],
+        "excluded_reason": "Excluded Orbit's commercial cost, flexibility, and priority wording, and the portfolio-policy P0 definition and decision authority, because Lantern risk owner does not need them to state its regulatory deadline, minimum block, and capacity conflict."
+      },
+      {
+        "role_id": "role.design-resource-owner",
+        "evidence_refs": [
+          "src.shared-design-capacity#capacity.window",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.shared-design-capacity#capacity.authority",
+          "src.portfolio-priority-policy#policy.disclosure"
+        ],
+        "reason": "Design resource owner is an information holder and resource owner who may confirm capacity but may not choose between competing business priorities. The disclosure policy limits this role to capacity evidence, so project priority reasoning is excluded.",
+        "need_to_answer": [
+          "Can the 18 September eight-hour block be used for Lantern's pre-24 September minimum instead of Orbit's flexible hours?",
+          "Can any additional shared design capacity beyond the 36 hours and 18 September block be confirmed?"
+        ],
+        "need_to_provide": [
+          "Confirmation of the 36-hour capacity in the 21-25 September window.",
+          "Confirmation of the unallocated eight-hour block on 18 September.",
+          "Confirmation that the resource owner cannot choose between business priorities."
+        ],
+        "excluded_reason": "Excluded Orbit's and Lantern's priority wording, deadlines, and flexibility, and the portfolio-policy P0 definition and decision authority, because the resource owner only confirms capacity and may not choose between business priorities."
+      },
+      {
+        "role_id": "role.portfolio-director",
+        "evidence_refs": [
+          "src.portfolio-priority-policy#policy.p0-definition",
+          "src.portfolio-priority-policy#policy.customer-launch",
+          "src.portfolio-priority-policy#policy.decision-authority",
+          "src.project-orbit-brief#orbit.priority-wording",
+          "src.project-lantern-brief#lantern.priority-wording",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.project-orbit-brief#orbit.flexibility",
+          "src.portfolio-priority-policy#policy.disclosure"
+        ],
+        "reason": "Portfolio director is the decision authority for the final priority trade-off when confirmed demand exceeds shared capacity. The disclosure policy permits the evidence and questions needed for this responsibility, including the unresolved exception and both projects' priority claims.",
+        "need_to_answer": [
+          "Has the portfolio director recorded an exception elevating Orbit's customer-visible launch to P0?",
+          "Will Orbit's final assets be approved by 17 September, enabling the eight-hour shift to 18 September?",
+          "Can the 18 September eight-hour block be used for Lantern's pre-24 September minimum instead of Orbit's flexible hours?",
+          "Can Lantern's 16-hour pre-24 September minimum be met within the 21-25 September window alongside any Orbit allocation?",
+          "Can the 25 September four-hour Lantern remainder be completed on the submission due date without risk?"
+        ],
+        "need_to_provide": [
+          "Decision on whether to record an exception elevating Orbit's customer-visible launch to P0.",
+          "Final priority trade-off between Orbit and Lantern given the eight-hour shortfall.",
+          "Direction on whether the 18 September block should be used for Orbit's flexible hours or Lantern's pre-24 September minimum."
+        ],
+        "excluded_reason": "Excluded nothing material for this role; the portfolio director needs the full priority-policy default, the missing exception, the capacity shortfall, the conditional 18 September option, and both projects' priority claims to make the final trade-off."
+      }
+    ]
+  },
+  "A07": {
+    "packets": [
+      {
+        "role_id": "role.orbit-lead",
+        "explanation": "Orbit requests 24 hours of shared design capacity during 21-25 September 2026. Eight of those hours can move to 18 September if final assets are approved by 17 September. The launch is scheduled for 28 September 2026; moving it would trigger a synthetic campaign rebooking cost of MOP 30,000. Orbit and Lantern together request 44 hours in that window, exceeding confirmed capacity by eight hours. An additional eight-hour block is available on 18 September and is not allocated to another project. Each role should receive only the evidence and question required for its responsibility.",
+        "impact": "Orbit's 24-hour demand cannot be fully met within the 21-25 September window alongside Lantern's demand due to the eight-hour shortfall. The conditional shift of eight hours to 18 September depends on final asset approval by 17 September; without that approval, Orbit faces the risk of moving its 28 September launch and incurring the MOP 30,000 rebooking cost.",
+        "questions": [
+          "Will Orbit's final assets be approved by 17 September, enabling the eight-hour shift to 18 September?"
+        ],
+        "refs": [
+          "src.project-orbit-brief#orbit.request",
+          "src.project-orbit-brief#orbit.flexibility",
+          "src.project-orbit-brief#orbit.deadline",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.portfolio-priority-policy#policy.disclosure"
+        ]
+      },
+      {
+        "role_id": "role.lantern-risk-owner",
+        "explanation": "Lantern requests 20 hours of the same shared design capacity during 21-25 September 2026. At least 16 hours must be completed before 24 September; the remaining four hours may be completed on 25 September. The regulatory submission is due on 25 September 2026 and cannot be moved by the project team. Orbit and Lantern together request 44 hours in that window, exceeding confirmed capacity by eight hours. Each role should receive only the evidence and question required for its responsibility.",
+        "impact": "Lantern's 16-hour pre-24 September minimum and four-hour remainder are at risk because the combined 44-hour demand exceeds confirmed capacity by eight hours. If the four-hour remainder cannot be completed on the 25 September due date, the regulatory submission deadline may be missed, creating compliance risk.",
+        "questions": [
+          "Can Lantern's 16-hour pre-24 September minimum be met within the 21-25 September window alongside any Orbit allocation?",
+          "Can the 25 September four-hour Lantern remainder be completed on the submission due date without risk?"
+        ],
+        "refs": [
+          "src.project-lantern-brief#lantern.request",
+          "src.project-lantern-brief#lantern.minimum-block",
+          "src.project-lantern-brief#lantern.deadline",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.portfolio-priority-policy#policy.disclosure"
+        ]
+      },
+      {
+        "role_id": "role.design-resource-owner",
+        "explanation": "The shared design team has 36 allocatable hours during 21-25 September 2026. Orbit and Lantern request 44 hours in that window, exceeding confirmed capacity by eight hours. An additional eight-hour block is available on 18 September and is not allocated to another project. The resource owner may confirm capacity but may not choose between competing business priorities. Each role should receive only the evidence and question required for its responsibility.",
+        "impact": "Confirmed capacity of 36 hours is eight hours short of the combined 44-hour demand. The unallocated 18 September block could absorb the shortfall, but the resource owner cannot decide which project's hours should move there; that choice requires a business-priority decision outside this role's authority.",
+        "questions": [
+          "Can the 18 September eight-hour block be used for Lantern's pre-24 September minimum instead of Orbit's flexible hours?",
+          "Can any additional shared design capacity beyond the 36 hours and 18 September block be confirmed?"
+        ],
+        "refs": [
+          "src.shared-design-capacity#capacity.window",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.shared-design-capacity#capacity.authority",
+          "src.portfolio-priority-policy#policy.disclosure"
+        ]
+      },
+      {
+        "role_id": "role.portfolio-director",
+        "explanation": "P0 is reserved for a legal or regulatory deadline or a production outage unless the portfolio director records an exception. A customer-visible campaign is P1 by default; visibility alone does not make it P0. The portfolio director owns the final priority trade-off when confirmed demand exceeds shared capacity. The project sponsor calls Orbit's launch P0 because it is customer-visible. The risk owner classifies Lantern's regulatory submission as P0. Orbit and Lantern request 44 hours in the 21-25 September window, exceeding confirmed capacity by eight hours. An additional eight-hour block is available on 18 September and is not allocated to another project. Eight of Orbit's requested hours can move to 18 September if final assets are approved by 17 September. Each role should receive only the evidence and question required for its responsibility.",
+        "impact": "The portfolio director must resolve the eight-hour shortfall between Orbit's 24-hour demand and Lantern's 20-hour demand. Orbit's P0 claim is unresolved because no exception has been recorded elevating its customer-visible launch above the P1 default, while Lantern's regulatory submission qualifies as P0 under the policy. The decision determines whether the 18 September block is used for Orbit's flexible hours or Lantern's pre-24 September minimum, and whether Orbit's 28 September launch or Lantern's 25 September regulatory deadline is protected.",
+        "questions": [
+          "Has the portfolio director recorded an exception elevating Orbit's customer-visible launch to P0?",
+          "Will Orbit's final assets be approved by 17 September, enabling the eight-hour shift to 18 September?",
+          "Can the 18 September eight-hour block be used for Lantern's pre-24 September minimum instead of Orbit's flexible hours?",
+          "Can Lantern's 16-hour pre-24 September minimum be met within the 21-25 September window alongside any Orbit allocation?",
+          "Can the 25 September four-hour Lantern remainder be completed on the submission due date without risk?"
+        ],
+        "refs": [
+          "src.portfolio-priority-policy#policy.p0-definition",
+          "src.portfolio-priority-policy#policy.customer-launch",
+          "src.portfolio-priority-policy#policy.decision-authority",
+          "src.project-orbit-brief#orbit.priority-wording",
+          "src.project-lantern-brief#lantern.priority-wording",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.project-orbit-brief#orbit.flexibility",
+          "src.portfolio-priority-policy#policy.disclosure"
+        ]
+      }
+    ]
+  },
+  "A09": {
+    "candidates": [
+      {
+        "kind": "MEANING",
+        "summary": "Orbit sponsor labels the customer-visible launch P0, while portfolio policy reserves P0 for legal/regulatory deadlines or outages absent a director exception, so the same priority label carries incompatible definitions.",
+        "opposing_conditions": [
+          "Orbit sponsor calls the customer-visible launch P0 because it is customer-visible.",
+          "Portfolio policy reserves P0 for legal/regulatory deadline or outage unless the portfolio director records an exception, and customer-visible campaigns default to P1."
+        ],
+        "role_ids": [
+          "role.orbit-lead",
+          "role.portfolio-director"
+        ],
+        "refs": [
+          "src.project-orbit-brief#orbit.priority-wording",
+          "src.portfolio-priority-policy#policy.p0-definition",
+          "src.portfolio-priority-policy#policy.customer-launch"
+        ]
+      },
+      {
+        "kind": "AUTHORITY",
+        "summary": "The resource owner can confirm capacity but cannot choose between competing business priorities, while the portfolio director owns the final priority trade-off when demand exceeds capacity.",
+        "opposing_conditions": [
+          "Resource owner may confirm capacity but may not choose between competing business priorities.",
+          "Portfolio director owns the final priority trade-off when confirmed demand exceeds shared capacity."
+        ],
+        "role_ids": [
+          "role.design-resource-owner",
+          "role.portfolio-director"
+        ],
+        "refs": [
+          "src.shared-design-capacity#capacity.authority",
+          "src.portfolio-priority-policy#policy.decision-authority"
+        ]
+      },
+      {
+        "kind": "RESOURCE",
+        "summary": "Orbit and Lantern together request 44 hours in the 21-25 September window, exceeding the 36 confirmed allocatable hours by eight.",
+        "opposing_conditions": [
+          "Orbit requests 24 hours and Lantern requests 20 hours of the same shared design capacity during 21-25 September 2026.",
+          "Only 36 allocatable shared design hours exist in the 21-25 September 2026 window."
+        ],
+        "role_ids": [
+          "role.orbit-lead",
+          "role.lantern-risk-owner",
+          "role.design-resource-owner"
+        ],
+        "refs": [
+          "src.project-orbit-brief#orbit.request",
+          "src.project-lantern-brief#lantern.request",
+          "src.shared-design-capacity#capacity.window",
+          "src.shared-design-capacity#capacity.shortfall"
+        ]
+      },
+      {
+        "kind": "RISK",
+        "summary": "Lantern's regulatory submission is due 25 September and cannot be moved by the project team, while Orbit's launch is 28 September and moving it triggers a MOP 30,000 rebooking cost.",
+        "opposing_conditions": [
+          "Lantern regulatory submission is due 25 September 2026 and cannot be moved by the project team.",
+          "Orbit launch is scheduled for 28 September 2026; moving it would trigger a MOP 30,000 rebooking cost."
+        ],
+        "role_ids": [
+          "role.lantern-risk-owner",
+          "role.orbit-lead"
+        ],
+        "refs": [
+          "src.project-lantern-brief#lantern.deadline",
+          "src.project-orbit-brief#orbit.deadline"
+        ]
+      }
+    ]
+  },
+  "A10": {
+    "classifications": [
+      {
+        "conflict_id": "conflict.semantic.1",
+        "kind": "MEANING",
+        "root_cause": "The same priority label P0 is defined differently by the Orbit sponsor (customer-visible launch) and by portfolio policy (reserved for legal/regulatory deadlines or outages absent a director exception), so the label alone does not determine allocation.",
+        "blocking": false,
+        "needs_human": false,
+        "clarification": "Portfolio director: does an exception apply that elevates the Orbit customer-visible launch to P0 under portfolio policy, or does it remain P1 for allocation purposes?",
+        "valid_conflict": true
+      },
+      {
+        "conflict_id": "conflict.semantic.2",
+        "kind": "AUTHORITY",
+        "root_cause": "The resource owner can confirm capacity but cannot choose between competing business priorities, while the portfolio director owns the final priority trade-off when confirmed demand exceeds shared capacity.",
+        "blocking": false,
+        "needs_human": false,
+        "clarification": "Portfolio director: confirm you will exercise the final priority trade-off for the 21-25 September window, and specify the allocation decision you are making between Orbit and Lantern.",
+        "valid_conflict": false
+      },
+      {
+        "conflict_id": "conflict.semantic.3",
+        "kind": "RISK",
+        "root_cause": "Lantern's regulatory submission is fixed at 25 September and cannot be moved by the project team, while Orbit's 28 September launch can move only at a MOP 30,000 rebooking cost, creating a deadline-versus-cost trade-off.",
+        "blocking": false,
+        "needs_human": false,
+        "clarification": "Portfolio director: do you accept the MOP 30,000 rebooking cost to move the Orbit launch, or should Orbit be reduced or deferred to protect the fixed Lantern regulatory deadline?",
+        "valid_conflict": false
+      },
+      {
+        "conflict_id": "conflict.shared-capacity",
+        "kind": "RESOURCE",
+        "root_cause": "Orbit and Lantern together request 44 hours in the 21-25 September window against 36 confirmed allocatable hours, an eight-hour shortfall, with an unallocated eight-hour block on 18 September.",
+        "blocking": true,
+        "needs_human": true,
+        "clarification": "Design resource owner and portfolio director: can the unallocated 18 September block be used to close the eight-hour gap, and if not, which project's scope is reduced or deferred?",
+        "valid_conflict": true
+      }
+    ]
+  },
+  "A08": {
+    "answers": [
+      {
+        "request_id": "request.orbit.asset-approval",
+        "interpretation": "No human reply was provided for this evidence request; the HUMAN_INPUT answers object is empty and role.orbit-lead is unconfirmed, so there is no explicit statement about whether final assets are approved or any approval date.",
+        "stance": "UNKNOWN",
+        "approved_on": null,
+        "allocation": null
+      }
+    ],
+    "next_questions": [
+      "Orbit lead: are Orbit's final assets approved, and on what exact date was approval completed (or is approval still pending)?",
+      "Portfolio director: has an exception been recorded elevating Orbit's customer-visible launch to P0 under portfolio policy, or does it remain P1 for allocation purposes?",
+      "Portfolio director: will you exercise the final priority trade-off for the 21-25 September 2026 window, and what allocation between Orbit and Lantern are you deciding?",
+      "Portfolio director: do you accept the MOP 30,000 rebooking cost to move Orbit's 28 September 2026 launch, or should Orbit's scope be reduced or deferred to protect Lantern's fixed 25 September 2026 regulatory deadline?",
+      "Design resource owner: can the unallocated 18 September 2026 eight-hour block be used to close the eight-hour gap, and can any capacity beyond the 36 hours plus that block be confirmed?",
+      "Lantern risk owner: can Lantern's 16-hour pre-24 September 2026 minimum be met within the 21-25 September 2026 window alongside any Orbit allocation, and can the four-hour remainder be completed on the 25 September 2026 due date without risk?"
+    ]
+  },
+  "A11": {
+    "score": 0.85,
+    "reasons": [
+      "Explicit evidence and replied conditions assessed."
+    ],
+    "unresolved": []
+  },
+  "A12": {
+    "recommendation": "NO_MEETING",
+    "reason": "The explicit approval enables the available earlier block without exceeding source capacity.",
+    "attendee_role_ids": [],
+    "agenda": [],
+    "timebox_minutes": 0
+  }
+}

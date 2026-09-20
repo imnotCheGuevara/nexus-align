@@ -1,0 +1,335 @@
+{
+  "document_type": "AGENT_RESPONSE",
+  "protocol_version": "1.0.0",
+  "message_id": "msg.call.run.8acabda7e9ea4653be68bfd962f7ae1b.014.a04.01.response",
+  "parent_message_id": "msg.call.run.8acabda7e9ea4653be68bfd962f7ae1b.014.a04.01.request",
+  "run_id": "run.8acabda7e9ea4653be68bfd962f7ae1b",
+  "call_id": "call.run.8acabda7e9ea4653be68bfd962f7ae1b.014.a04",
+  "decision_ref": {
+    "decision_id": "decision.shared-design-capacity",
+    "schema_version": "1.0.0",
+    "snapshot_id": "snapshot.run.8acabda7e9ea4653be68bfd962f7ae1b.014"
+  },
+  "agent_id": "A04",
+  "attempt": 1,
+  "created_at": "2026-09-17T03:03:38.218304Z",
+  "status": "SUCCEEDED",
+  "candidate_updates": [
+    {
+      "section": "roles",
+      "operation": "REPLACE",
+      "value": [
+        {
+          "role_id": "role.orbit-lead",
+          "name": "orbit lead",
+          "responsibilities": [
+            "INFORMATION_HOLDER",
+            "AFFECTED_PARTY"
+          ],
+          "required": true,
+          "participation": "CONFIRMED",
+          "authority": "NONE"
+        },
+        {
+          "role_id": "role.lantern-risk-owner",
+          "name": "lantern risk owner",
+          "responsibilities": [
+            "INFORMATION_HOLDER",
+            "RISK_OWNER"
+          ],
+          "required": true,
+          "participation": "CONFIRMED",
+          "authority": "NONE"
+        },
+        {
+          "role_id": "role.design-resource-owner",
+          "name": "design resource owner",
+          "responsibilities": [
+            "INFORMATION_HOLDER",
+            "RESOURCE_OWNER"
+          ],
+          "required": true,
+          "participation": "CONFIRMED",
+          "authority": "NONE"
+        },
+        {
+          "role_id": "role.portfolio-director",
+          "name": "portfolio director",
+          "responsibilities": [
+            "DECISION_AUTHORITY"
+          ],
+          "required": true,
+          "participation": "CONFIRMED",
+          "authority": "CONFIRMED"
+        }
+      ],
+      "reason": "Evidence-supported role mapping with user-owned confirmation.",
+      "evidence_refs": []
+    }
+  ],
+  "output_artifacts": [
+    {
+      "artifact_id": "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.014.a04.stakeholder_map",
+      "artifact_type": "STAKEHOLDER_MAP",
+      "content": {
+        "roles": [
+          {
+            "role_id": "role.orbit-lead",
+            "name": "orbit lead",
+            "responsibilities": [
+              "INFORMATION_HOLDER",
+              "AFFECTED_PARTY"
+            ],
+            "required": true,
+            "participation": "CONFIRMED",
+            "authority": "NONE"
+          },
+          {
+            "role_id": "role.lantern-risk-owner",
+            "name": "lantern risk owner",
+            "responsibilities": [
+              "INFORMATION_HOLDER",
+              "RISK_OWNER"
+            ],
+            "required": true,
+            "participation": "CONFIRMED",
+            "authority": "NONE"
+          },
+          {
+            "role_id": "role.design-resource-owner",
+            "name": "design resource owner",
+            "responsibilities": [
+              "INFORMATION_HOLDER",
+              "RESOURCE_OWNER"
+            ],
+            "required": true,
+            "participation": "CONFIRMED",
+            "authority": "NONE"
+          },
+          {
+            "role_id": "role.portfolio-director",
+            "name": "portfolio director",
+            "responsibilities": [
+              "DECISION_AUTHORITY"
+            ],
+            "required": true,
+            "participation": "CONFIRMED",
+            "authority": "CONFIRMED"
+          }
+        ],
+        "model_analysis": {
+          "roles": [
+            {
+              "role_id": "role.orbit-lead",
+              "responsibilities": [
+                "INFORMATION_HOLDER",
+                "AFFECTED_PARTY"
+              ],
+              "reason": "Orbit's brief is the source of the 24-hour request, the 28 September launch date, the sponsor's P0 wording, and the flexibility that eight hours can move to 18 September if final assets are approved by 17 September. These facts are needed to resolve both open questions: whether an exception elevates Orbit to P0, and whether the early-slot shift is feasible. Orbit is also an affected party because the priority trade-off and capacity shortfall directly determine whether its requested hours are met.",
+              "refs": [
+                "src.project-orbit-brief#orbit.request",
+                "src.project-orbit-brief#orbit.deadline",
+                "src.project-orbit-brief#orbit.priority-wording",
+                "src.project-orbit-brief#orbit.flexibility"
+              ]
+            },
+            {
+              "role_id": "role.lantern-risk-owner",
+              "responsibilities": [
+                "INFORMATION_HOLDER",
+                "RISK_OWNER"
+              ],
+              "reason": "Lantern's brief supplies the competing 20-hour request, the immovable 25 September regulatory deadline, the P0 classification, and the minimum-block constraint of 16 hours before 24 September. These are required to evaluate the priority conflict and the capacity shortfall. As risk owner, this role is accountable for the regulatory risk that the priority decision must weigh.",
+              "refs": [
+                "src.project-lantern-brief#lantern.request",
+                "src.project-lantern-brief#lantern.deadline",
+                "src.project-lantern-brief#lantern.priority-wording",
+                "src.project-lantern-brief#lantern.minimum-block"
+              ]
+            },
+            {
+              "role_id": "role.design-resource-owner",
+              "responsibilities": [
+                "INFORMATION_HOLDER",
+                "RESOURCE_OWNER"
+              ],
+              "reason": "The capacity plan provides the 36-hour window, the eight-hour shortfall, and the unallocated eight-hour block on 18 September. These facts are needed to test whether the early-slot shift can relieve the conflict. The resource owner may confirm capacity but may not choose between competing business priorities, so its responsibility is limited to capacity facts rather than priority selection.",
+              "refs": [
+                "src.shared-design-capacity#capacity.window",
+                "src.shared-design-capacity#capacity.shortfall",
+                "src.shared-design-capacity#capacity.early-slot",
+                "src.shared-design-capacity#capacity.authority"
+              ]
+            },
+            {
+              "role_id": "role.portfolio-director",
+              "responsibilities": [
+                "DECISION_AUTHORITY"
+              ],
+              "reason": "The policy reserves P0 for a legal or regulatory deadline or production outage unless the portfolio director records an exception, states that customer visibility alone does not make a campaign P0, and assigns the portfolio director the final priority trade-off when confirmed demand exceeds shared capacity. This role is therefore needed to resolve the first question about an Orbit exception and to decide the Orbit-versus-Lantern priority conflict.",
+              "refs": [
+                "src.portfolio-priority-policy#policy.p0-definition",
+                "src.portfolio-priority-policy#policy.customer-launch",
+                "src.portfolio-priority-policy#policy.decision-authority"
+              ]
+            }
+          ]
+        },
+        "model_receipt": {
+          "agent_id": "A04",
+          "charged_upper_cny": 0.013863,
+          "status": "RECEIVED",
+          "input_token_bound": 9454,
+          "output_token_limit": 2400,
+          "at": 1789614218.2193532,
+          "usage": {
+            "prompt_tokens": 2009,
+            "completion_tokens": 653,
+            "total_tokens": 2662,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 1881
+          },
+          "duration_ms": 3529
+        },
+        "consumed_artifact_ids": [
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.003.a03.issue_graph",
+          "artifact.human.role-confirmations",
+          "artifact.source.portfolio-priority-policy",
+          "artifact.source.project-lantern-brief",
+          "artifact.source.project-orbit-brief",
+          "artifact.source.shared-design-capacity",
+          "artifact.human.TEST-INPUT-not-human-acceptance",
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.013.a03.issue_graph"
+        ]
+      },
+      "evidence_refs": [
+        {
+          "source_id": "src.project-orbit-brief",
+          "quote_span": "orbit.request"
+        },
+        {
+          "source_id": "src.project-orbit-brief",
+          "quote_span": "orbit.deadline"
+        },
+        {
+          "source_id": "src.project-orbit-brief",
+          "quote_span": "orbit.priority-wording"
+        },
+        {
+          "source_id": "src.project-orbit-brief",
+          "quote_span": "orbit.flexibility"
+        },
+        {
+          "source_id": "src.project-lantern-brief",
+          "quote_span": "lantern.request"
+        },
+        {
+          "source_id": "src.project-lantern-brief",
+          "quote_span": "lantern.deadline"
+        },
+        {
+          "source_id": "src.project-lantern-brief",
+          "quote_span": "lantern.priority-wording"
+        },
+        {
+          "source_id": "src.project-lantern-brief",
+          "quote_span": "lantern.minimum-block"
+        },
+        {
+          "source_id": "src.shared-design-capacity",
+          "quote_span": "capacity.window"
+        },
+        {
+          "source_id": "src.shared-design-capacity",
+          "quote_span": "capacity.shortfall"
+        },
+        {
+          "source_id": "src.shared-design-capacity",
+          "quote_span": "capacity.early-slot"
+        },
+        {
+          "source_id": "src.shared-design-capacity",
+          "quote_span": "capacity.authority"
+        },
+        {
+          "source_id": "src.portfolio-priority-policy",
+          "quote_span": "policy.p0-definition"
+        },
+        {
+          "source_id": "src.portfolio-priority-policy",
+          "quote_span": "policy.customer-launch"
+        },
+        {
+          "source_id": "src.portfolio-priority-policy",
+          "quote_span": "policy.decision-authority"
+        }
+      ]
+    }
+  ],
+  "evidence_refs": [
+    {
+      "source_id": "src.project-orbit-brief",
+      "quote_span": "orbit.request"
+    },
+    {
+      "source_id": "src.project-orbit-brief",
+      "quote_span": "orbit.deadline"
+    },
+    {
+      "source_id": "src.project-orbit-brief",
+      "quote_span": "orbit.priority-wording"
+    },
+    {
+      "source_id": "src.project-orbit-brief",
+      "quote_span": "orbit.flexibility"
+    },
+    {
+      "source_id": "src.project-lantern-brief",
+      "quote_span": "lantern.request"
+    },
+    {
+      "source_id": "src.project-lantern-brief",
+      "quote_span": "lantern.deadline"
+    },
+    {
+      "source_id": "src.project-lantern-brief",
+      "quote_span": "lantern.priority-wording"
+    },
+    {
+      "source_id": "src.project-lantern-brief",
+      "quote_span": "lantern.minimum-block"
+    },
+    {
+      "source_id": "src.shared-design-capacity",
+      "quote_span": "capacity.window"
+    },
+    {
+      "source_id": "src.shared-design-capacity",
+      "quote_span": "capacity.shortfall"
+    },
+    {
+      "source_id": "src.shared-design-capacity",
+      "quote_span": "capacity.early-slot"
+    },
+    {
+      "source_id": "src.shared-design-capacity",
+      "quote_span": "capacity.authority"
+    },
+    {
+      "source_id": "src.portfolio-priority-policy",
+      "quote_span": "policy.p0-definition"
+    },
+    {
+      "source_id": "src.portfolio-priority-policy",
+      "quote_span": "policy.customer-launch"
+    },
+    {
+      "source_id": "src.portfolio-priority-policy",
+      "quote_span": "policy.decision-authority"
+    }
+  ],
+  "error": null
+}

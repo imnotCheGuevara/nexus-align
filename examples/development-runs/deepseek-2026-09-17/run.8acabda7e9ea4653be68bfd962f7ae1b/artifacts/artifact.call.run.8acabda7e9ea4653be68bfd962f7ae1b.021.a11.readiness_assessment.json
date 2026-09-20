@@ -1,0 +1,59 @@
+{
+  "artifact_id": "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.021.a11.readiness_assessment",
+  "artifact_type": "READINESS_ASSESSMENT",
+  "content": {
+    "score": 0.82,
+    "reasons": [
+      "All required roles are confirmed participants, including the portfolio director with confirmed decision authority.",
+      "The only open request (request.orbit.asset-approval) has been answered with explicit evidence: assets approved on 16 September 2026, satisfying the 17 September deadline.",
+      "The blocking resource conflict (conflict.shared-capacity) is resolved by validated arithmetic: 8h early slot + 16h Orbit + 20h Lantern = 36h capacity, preserving both deadlines.",
+      "The remaining semantic conflict (conflict.semantic.1) is non-blocking and does not require human intervention; it concerns classification criteria, not facts or feasibility.",
+      "No unrecorded necessary approvals remain; the only optional next question is non-blocking and does not affect readiness."
+    ],
+    "unresolved": [
+      "Whether the portfolio director has recorded a P0 exception for Orbit's customer-visible launch, or whether Orbit should be treated as P1 under policy (non-blocking classification clarification)."
+    ],
+    "status": "READY",
+    "blocker_refs": [],
+    "model_analysis": {
+      "score": 0.85,
+      "reasons": [
+        "All required roles are confirmed participants, including the portfolio director with confirmed decision authority.",
+        "The only open request (request.orbit.asset-approval) has been answered with explicit evidence: assets approved on 16 September 2026, satisfying the 17 September deadline.",
+        "The blocking resource conflict (conflict.shared-capacity) is resolved by validated arithmetic: 8h early slot + 16h Orbit + 20h Lantern = 36h capacity, preserving both deadlines.",
+        "The remaining semantic conflict (conflict.semantic.1) is non-blocking and does not require human intervention; it concerns classification criteria, not facts or feasibility.",
+        "No unrecorded necessary approvals remain; the only optional next question is non-blocking and does not affect readiness."
+      ],
+      "unresolved": [
+        "Whether the portfolio director has recorded a P0 exception for Orbit's customer-visible launch, or whether Orbit should be treated as P1 under policy (non-blocking classification clarification)."
+      ]
+    },
+    "model_receipt": {
+      "agent_id": "A11",
+      "charged_upper_cny": 0.008112,
+      "status": "RECEIVED",
+      "input_token_bound": 9249,
+      "output_token_limit": 2400,
+      "at": 1789614245.654093,
+      "usage": {
+        "prompt_tokens": 1780,
+        "completion_tokens": 231,
+        "total_tokens": 2011,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 1780
+      },
+      "duration_ms": 2205
+    },
+    "consumed_artifact_ids": [
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.009.a10.classified_conflicts",
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.010.a08.clarification",
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.011.a08.clarification",
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.019.a10.classified_conflicts",
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.020.a08.clarification"
+    ]
+  },
+  "evidence_refs": []
+}

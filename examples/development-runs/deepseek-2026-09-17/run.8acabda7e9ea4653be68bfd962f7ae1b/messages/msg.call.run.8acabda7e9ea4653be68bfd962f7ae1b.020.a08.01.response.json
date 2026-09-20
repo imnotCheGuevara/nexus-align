@@ -1,0 +1,113 @@
+{
+  "document_type": "AGENT_RESPONSE",
+  "protocol_version": "1.0.0",
+  "message_id": "msg.call.run.8acabda7e9ea4653be68bfd962f7ae1b.020.a08.01.response",
+  "parent_message_id": "msg.call.run.8acabda7e9ea4653be68bfd962f7ae1b.020.a08.01.request",
+  "run_id": "run.8acabda7e9ea4653be68bfd962f7ae1b",
+  "call_id": "call.run.8acabda7e9ea4653be68bfd962f7ae1b.020.a08",
+  "decision_ref": {
+    "decision_id": "decision.shared-design-capacity",
+    "schema_version": "1.0.0",
+    "snapshot_id": "snapshot.run.8acabda7e9ea4653be68bfd962f7ae1b.020"
+  },
+  "agent_id": "A08",
+  "attempt": 1,
+  "created_at": "2026-09-17T03:04:04.208578Z",
+  "status": "SUCCEEDED",
+  "candidate_updates": [
+    {
+      "section": "requests",
+      "operation": "REPLACE",
+      "value": [
+        {
+          "request_id": "request.orbit.asset-approval",
+          "to_role_id": "role.orbit-lead",
+          "type": "EVIDENCE",
+          "question": "请明确说明最终资产是否已获批，以及完整批准日期；未确认请保留未知。",
+          "status": "ANSWERED",
+          "evidence_refs": [],
+          "response": "Approved on 16 September 2026."
+        }
+      ],
+      "reason": "Interpret explicit replies without inventing participation.",
+      "evidence_refs": []
+    }
+  ],
+  "output_artifacts": [
+    {
+      "artifact_id": "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.020.a08.clarification",
+      "artifact_type": "CLARIFICATION",
+      "content": {
+        "answers": [
+          {
+            "request_id": "request.orbit.asset-approval",
+            "interpretation": "The orbit lead explicitly confirmed that Orbit's final assets were approved on 16 September 2026, which is on or before the 17 September 2026 approval deadline, satisfying the condition for shifting eight Orbit hours to the 18 September 2026 early block.",
+            "stance": "CONFIRMED",
+            "approved_on": "2026-09-16",
+            "allocation": null
+          }
+        ],
+        "next_questions": [
+          "Has the portfolio director recorded an exception elevating Orbit's customer-visible launch to P0, or should Orbit be treated as P1 under policy?"
+        ],
+        "normalized_answers": [
+          {
+            "request_id": "request.orbit.asset-approval",
+            "response_data": {
+              "kind": "ASSET_APPROVAL",
+              "status": "CONFIRMED",
+              "approved_on": "2026-09-16"
+            }
+          }
+        ],
+        "open_request_ids": [],
+        "model_analysis": {
+          "answers": [
+            {
+              "request_id": "request.orbit.asset-approval",
+              "interpretation": "The orbit lead explicitly confirmed that Orbit's final assets were approved on 16 September 2026, which is on or before the 17 September 2026 approval deadline, satisfying the condition for shifting eight Orbit hours to the 18 September 2026 early block.",
+              "stance": "CONFIRMED",
+              "approved_on": "2026-09-16",
+              "allocation": null
+            }
+          ],
+          "next_questions": [
+            "Has the portfolio director recorded an exception elevating Orbit's customer-visible launch to P0, or should Orbit be treated as P1 under policy?"
+          ]
+        },
+        "model_receipt": {
+          "agent_id": "A08",
+          "charged_upper_cny": 0.023196,
+          "status": "RECEIVED",
+          "input_token_bound": 31860,
+          "output_token_limit": 2400,
+          "at": 1789614244.2106292,
+          "usage": {
+            "prompt_tokens": 7172,
+            "completion_tokens": 140,
+            "total_tokens": 7312,
+            "prompt_tokens_details": {
+              "cached_tokens": 640
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 6532
+          },
+          "duration_ms": 1404
+        },
+        "consumed_artifact_ids": [
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.003.a03.issue_graph",
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.007.a07.role_packet",
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.009.a10.classified_conflicts",
+          "artifact.human.role-confirmations",
+          "artifact.human.TEST-INPUT-not-human-acceptance",
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.013.a03.issue_graph",
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.017.a07.role_packet",
+          "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.019.a10.classified_conflicts"
+        ]
+      },
+      "evidence_refs": []
+    }
+  ],
+  "evidence_refs": [],
+  "error": null
+}

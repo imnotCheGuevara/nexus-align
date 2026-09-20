@@ -1,5 +1,6 @@
 .DS_Store
 .env
+.nexus-runs/
 .env.*
 !.env.example
 .venv/

@@ -1,0 +1,87 @@
+{
+  "document_type": "AGENT_RESPONSE",
+  "protocol_version": "1.0.0",
+  "message_id": "msg.call.run.5f785557ed074ff08419a96e6c4e79cb.005.a05.01.response",
+  "parent_message_id": "msg.call.run.5f785557ed074ff08419a96e6c4e79cb.005.a05.01.request",
+  "run_id": "run.5f785557ed074ff08419a96e6c4e79cb",
+  "call_id": "call.run.5f785557ed074ff08419a96e6c4e79cb.005.a05",
+  "decision_ref": {
+    "decision_id": "decision.shared-design-capacity",
+    "schema_version": "1.0.0",
+    "snapshot_id": "snapshot.run.5f785557ed074ff08419a96e6c4e79cb.005"
+  },
+  "agent_id": "A05",
+  "attempt": 1,
+  "created_at": "2026-09-16T14:28:58Z",
+  "status": "SUCCEEDED",
+  "candidate_updates": [],
+  "output_artifacts": [
+    {
+      "artifact_id": "artifact.call.run.5f785557ed074ff08419a96e6c4e79cb.005.a05.cognitive_profile",
+      "artifact_type": "COGNITIVE_PROFILE",
+      "content": {
+        "profiles": [
+          {
+            "role_id": "role.orbit-lead",
+            "known": {
+              "responsibilities": [
+                "INFORMATION_HOLDER",
+                "AFFECTED_PARTY"
+              ]
+            },
+            "unknown": [
+              "preferred_format",
+              "domain_familiarity",
+              "accessibility_needs"
+            ]
+          },
+          {
+            "role_id": "role.lantern-risk-owner",
+            "known": {
+              "responsibilities": [
+                "INFORMATION_HOLDER",
+                "RISK_OWNER"
+              ]
+            },
+            "unknown": [
+              "preferred_format",
+              "domain_familiarity",
+              "accessibility_needs"
+            ]
+          },
+          {
+            "role_id": "role.design-resource-owner",
+            "known": {
+              "responsibilities": [
+                "INFORMATION_HOLDER",
+                "RESOURCE_OWNER"
+              ]
+            },
+            "unknown": [
+              "preferred_format",
+              "domain_familiarity",
+              "accessibility_needs"
+            ]
+          },
+          {
+            "role_id": "role.portfolio-director",
+            "known": {
+              "responsibilities": [
+                "DECISION_AUTHORITY"
+              ]
+            },
+            "unknown": [
+              "preferred_format",
+              "domain_familiarity",
+              "accessibility_needs"
+            ]
+          }
+        ],
+        "inferences": []
+      },
+      "evidence_refs": []
+    }
+  ],
+  "evidence_refs": [],
+  "error": null
+}

@@ -1,0 +1,64 @@
+{
+  "artifact_id": "artifact.view.run.8acabda7e9ea4653be68bfd962f7ae1b.002",
+  "artifact_type": "DECISION_VIEW",
+  "content": {
+    "issue": {
+      "summary": "Two synthetic projects, Orbit and Lantern, request overlapping shared design capacity during 21-25 September 2026. Orbit requests 24 hours with a 28 September launch; Lantern requests 20 hours with a fixed 25 September regulatory submission. Confirmed capacity is 36 hours, an eight-hour shortfall, with an unallocated eight-hour block on 18 September. The portfolio director must allocate capacity while preserving the regulatory deadline and evaluating the launch constraint.",
+      "decision_needed": "Choose a feasible allocation of shared design capacity between Project Orbit and Project Lantern for the 21-25 September 2026 window while preserving the regulatory deadline and evaluating the launch constraint.",
+      "submitted_at": "2026-09-14T02:00:00Z",
+      "desired_by": "2026-09-17T09:00:00Z",
+      "submitted_by_role_id": "role.portfolio-director",
+      "risk_level": "MEDIUM",
+      "constraints": [
+        "Preserve the regulatory deadline.",
+        "Do not infer approval from silence."
+      ]
+    },
+    "roles": [
+      {
+        "role_id": "role.portfolio-director",
+        "name": "Portfolio Director",
+        "responsibilities": [
+          "DECISION_AUTHORITY"
+        ],
+        "required": true,
+        "participation": "CONFIRMED",
+        "authority": "CONFIRMED"
+      }
+    ],
+    "requests": [],
+    "evidence_items": [],
+    "evidence_gaps": [],
+    "conflicts": [],
+    "readiness": {
+      "status": "NOT_ASSESSED",
+      "score": null,
+      "reasons": [
+        "Readiness has not been assessed."
+      ],
+      "blocker_refs": []
+    },
+    "workflow": {
+      "stage": "EVIDENCE",
+      "status": "ACTIVE",
+      "flags": [],
+      "history": [
+        {
+          "from_stage": null,
+          "to_stage": "INTAKE",
+          "at": "2026-09-14T02:00:00Z",
+          "by": "SYSTEM",
+          "reason": "Run created"
+        },
+        {
+          "from_stage": "INTAKE",
+          "to_stage": "EVIDENCE",
+          "at": "2026-09-17T03:03:01.176737Z",
+          "by": "SYSTEM",
+          "reason": "Route to A02"
+        }
+      ]
+    }
+  },
+  "evidence_refs": []
+}

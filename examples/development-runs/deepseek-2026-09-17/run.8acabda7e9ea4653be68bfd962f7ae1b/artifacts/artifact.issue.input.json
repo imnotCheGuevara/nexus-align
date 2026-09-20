@@ -1,0 +1,20 @@
+{
+  "artifact_id": "artifact.issue.input",
+  "artifact_type": "ISSUE_INPUT",
+  "content": {
+    "decision_id": "decision.shared-design-capacity",
+    "title": "Competing projects for shared design capacity",
+    "summary": "Two fictional projects request the same design capacity in an overlapping delivery window.",
+    "decision_needed": "Choose a feasible allocation while preserving the regulatory deadline and evaluating the launch constraint.",
+    "submitted_at": "2026-09-14T02:00:00Z",
+    "desired_by": "2026-09-17T09:00:00Z",
+    "submitted_by_role_id": "role.portfolio-director",
+    "submitted_by_name": "Portfolio Director",
+    "risk_level": "MEDIUM",
+    "constraints": [
+      "Preserve the regulatory deadline.",
+      "Do not infer approval from silence."
+    ]
+  },
+  "evidence_refs": []
+}

@@ -67,6 +67,14 @@ class DecisionObjectSchemaTests(unittest.TestCase):
         instance["requests"][1]["status"] = "NO_RESPONSE"
         self.assert_rejected(instance, "response")
 
+    def test_runtime_response_data_is_not_persisted_in_v1_requests(self) -> None:
+        instance = deepcopy(self.normal)
+        instance["requests"][0]["response_data"] = {
+            "kind": "ALLOCATION",
+            "status": "CONFIRMED",
+        }
+        self.assert_rejected(instance, "response_data")
+
     def test_agent_cannot_record_final_action(self) -> None:
         instance = deepcopy(self.normal)
         instance["human_review"]["action"]["by"]["actor_type"] = "AGENT"

@@ -1,0 +1,115 @@
+{
+  "artifact_id": "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.009.a10.classified_conflicts",
+  "artifact_type": "CLASSIFIED_CONFLICTS",
+  "content": {
+    "classifications": [
+      {
+        "conflict_id": "conflict.semantic.1",
+        "kind": "MEANING",
+        "valid_conflict": true,
+        "root_cause": "Orbit's sponsor uses P0 as a customer-impact label while portfolio policy defines P0 by legal/regulatory or outage criteria; the same term carries different meanings, and no director exception is recorded.",
+        "blocking": false,
+        "needs_human": false,
+        "clarification": "Confirm whether the portfolio director has recorded a P0 exception for the Orbit launch; if not, treat Orbit's P0 label as a customer-impact priority claim rather than a policy P0, and proceed on the policy definition."
+      },
+      {
+        "conflict_id": "conflict.semantic.2",
+        "kind": "AUTHORITY",
+        "valid_conflict": false,
+        "root_cause": "The two statements are complementary authority boundaries, not opposing claims: the resource owner confirms capacity, and the portfolio director owns the priority trade-off when demand exceeds capacity.",
+        "blocking": false,
+        "needs_human": false,
+        "clarification": "No clarification needed; record that capacity confirmation sits with the resource owner and the allocation trade-off sits with the portfolio director."
+      },
+      {
+        "conflict_id": "conflict.shared-capacity",
+        "kind": "RESOURCE",
+        "valid_conflict": true,
+        "root_cause": "Combined Orbit (24h) and Lantern (20h) demand of 44h exceeds the 36h confirmed allocatable in 21-25 September by 8h, and the unallocated 18 September block is outside the requested window.",
+        "blocking": true,
+        "needs_human": true,
+        "clarification": "Portfolio director: state whether the 8h unallocated 18 September block may be used to cover the shortfall, or which project's scope is reduced/deferred within 21-25 September, given Lantern's fixed 25 September regulatory submission must be preserved."
+      }
+    ],
+    "conflicts": [
+      {
+        "conflict_id": "conflict.semantic.1",
+        "type": "MEANING",
+        "summary": "Orbit's sponsor labels the customer-visible launch P0, while portfolio policy reserves P0 for legal/regulatory deadlines or outages absent a recorded director exception.",
+        "role_ids": [
+          "role.orbit-lead",
+          "role.portfolio-director"
+        ],
+        "blocking": false,
+        "status": "OPEN"
+      },
+      {
+        "conflict_id": "conflict.shared-capacity",
+        "type": "RESOURCE",
+        "summary": "Demand 44h; capacity 36h; gap 8h.",
+        "role_ids": [
+          "role.design-resource-owner",
+          "role.lantern-risk-owner",
+          "role.orbit-lead",
+          "role.portfolio-director"
+        ],
+        "blocking": true,
+        "status": "OPEN"
+      }
+    ],
+    "model_analysis": {
+      "classifications": [
+        {
+          "conflict_id": "conflict.semantic.1",
+          "kind": "MEANING",
+          "valid_conflict": true,
+          "root_cause": "Orbit's sponsor uses P0 as a customer-impact label while portfolio policy defines P0 by legal/regulatory or outage criteria; the same term carries different meanings, and no director exception is recorded.",
+          "blocking": false,
+          "needs_human": false,
+          "clarification": "Confirm whether the portfolio director has recorded a P0 exception for the Orbit launch; if not, treat Orbit's P0 label as a customer-impact priority claim rather than a policy P0, and proceed on the policy definition."
+        },
+        {
+          "conflict_id": "conflict.semantic.2",
+          "kind": "AUTHORITY",
+          "valid_conflict": false,
+          "root_cause": "The two statements are complementary authority boundaries, not opposing claims: the resource owner confirms capacity, and the portfolio director owns the priority trade-off when demand exceeds capacity.",
+          "blocking": false,
+          "needs_human": false,
+          "clarification": "No clarification needed; record that capacity confirmation sits with the resource owner and the allocation trade-off sits with the portfolio director."
+        },
+        {
+          "conflict_id": "conflict.shared-capacity",
+          "kind": "RESOURCE",
+          "valid_conflict": true,
+          "root_cause": "Combined Orbit (24h) and Lantern (20h) demand of 44h exceeds the 36h confirmed allocatable in 21-25 September by 8h, and the unallocated 18 September block is outside the requested window.",
+          "blocking": true,
+          "needs_human": true,
+          "clarification": "Portfolio director: state whether the 8h unallocated 18 September block may be used to cover the shortfall, or which project's scope is reduced/deferred within 21-25 September, given Lantern's fixed 25 September regulatory submission must be preserved."
+        }
+      ]
+    },
+    "model_receipt": {
+      "agent_id": "A10",
+      "charged_upper_cny": 0.010758,
+      "status": "RECEIVED",
+      "input_token_bound": 10523,
+      "output_token_limit": 2400,
+      "at": 1789614206.752465,
+      "usage": {
+        "prompt_tokens": 2030,
+        "completion_tokens": 389,
+        "total_tokens": 2419,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 2030
+      },
+      "duration_ms": 2526
+    },
+    "consumed_artifact_ids": [
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.008.a09.conflict_candidates"
+    ]
+  },
+  "evidence_refs": []
+}

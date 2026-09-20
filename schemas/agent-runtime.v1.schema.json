@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nexus-align:schema:agent-runtime:1.0.0",
+  "title": "Nexus Align Agent Runtime Protocol",
+  "description": "Shared request, response, and run-record envelopes for A01-A12. Agent outputs are candidates until the orchestrator validates and applies them.",
+  "oneOf": [
+    { "$ref": "#/$defs/requestEnvelope" },
+    { "$ref": "#/$defs/responseEnvelope" },
+    { "$ref": "#/$defs/runRecord" }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9._:-]{2,127}$"
+    },
+    "nonEmptyText": {
+      "type": "string",
+      "pattern": "^.*\\S.*$"
+    },
+    "agentId": {
+      "enum": ["A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "A10", "A11", "A12"]
+    },
+    "decisionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision_id", "schema_version", "snapshot_id"],
+      "properties": {
+        "decision_id": { "$ref": "#/$defs/identifier" },
+        "schema_version": { "const": "1.0.0" },
+        "snapshot_id": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "evidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "quote_span"],
+      "properties": {
+        "source_id": { "$ref": "#/$defs/identifier" },
+        "quote_span": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_id", "artifact_type", "content", "evidence_refs"],
+      "properties": {
+        "artifact_id": { "$ref": "#/$defs/identifier" },
+        "artifact_type": {
+          "enum": [
+            "ISSUE_INPUT",
+            "SOURCE_MATERIAL",
+            "DECISION_VIEW",
+            "CONTEXT_SUMMARY",
+            "EVIDENCE_CANDIDATES",
+            "ISSUE_GRAPH",
+            "STAKEHOLDER_MAP",
+            "COGNITIVE_PROFILE",
+            "ROUTING_PLAN",
+            "ROLE_PACKET",
+            "CLARIFICATION",
+            "CONFLICT_CANDIDATES",
+            "CLASSIFIED_CONFLICTS",
+            "READINESS_ASSESSMENT",
+            "GATE_RECOMMENDATION",
+            "HUMAN_INPUT"
+          ]
+        },
+        "content": { "type": "object" },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidenceRef" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "candidateUpdate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["section", "operation", "value", "reason", "evidence_refs"],
+      "properties": {
+        "section": {
+          "enum": [
+            "issue",
+            "evidence_items",
+            "evidence_gaps",
+            "roles",
+            "requests",
+            "conflicts",
+            "readiness",
+            "meeting_gate"
+          ]
+        },
+        "operation": { "enum": ["APPEND", "REPLACE"] },
+        "value": {},
+        "reason": { "$ref": "#/$defs/nonEmptyText" },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidenceRef" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "processingError": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "category", "message", "retryable"],
+      "properties": {
+        "code": { "$ref": "#/$defs/identifier" },
+        "category": {
+          "enum": [
+            "INVALID_INPUT",
+            "MODEL_TIMEOUT",
+            "INVALID_OUTPUT",
+            "DEPENDENCY_FAILURE",
+            "RETRY_EXHAUSTED",
+            "INTERNAL"
+          ]
+        },
+        "message": { "$ref": "#/$defs/nonEmptyText" },
+        "retryable": { "type": "boolean" }
+      }
+    },
+    "requestEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_type",
+        "protocol_version",
+        "message_id",
+        "run_id",
+        "call_id",
+        "decision_ref",
+        "agent_id",
+        "attempt",
+        "created_at",
+        "input_artifacts"
+      ],
+      "properties": {
+        "document_type": { "const": "AGENT_REQUEST" },
+        "protocol_version": { "const": "1.0.0" },
+        "message_id": { "$ref": "#/$defs/identifier" },
+        "run_id": { "$ref": "#/$defs/identifier" },
+        "call_id": { "$ref": "#/$defs/identifier" },
+        "decision_ref": { "$ref": "#/$defs/decisionRef" },
+        "agent_id": { "$ref": "#/$defs/agentId" },
+        "attempt": { "type": "integer", "minimum": 1 },
+        "created_at": { "type": "string", "format": "date-time" },
+        "input_artifacts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/artifact" }
+        }
+      }
+    },
+    "responseEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_type",
+        "protocol_version",
+        "message_id",
+        "parent_message_id",
+        "run_id",
+        "call_id",
+        "decision_ref",
+        "agent_id",
+        "attempt",
+        "created_at",
+        "status",
+        "candidate_updates",
+        "output_artifacts",
+        "evidence_refs",
+        "error"
+      ],
+      "properties": {
+        "document_type": { "const": "AGENT_RESPONSE" },
+        "protocol_version": { "const": "1.0.0" },
+        "message_id": { "$ref": "#/$defs/identifier" },
+        "parent_message_id": { "$ref": "#/$defs/identifier" },
+        "run_id": { "$ref": "#/$defs/identifier" },
+        "call_id": { "$ref": "#/$defs/identifier" },
+        "decision_ref": { "$ref": "#/$defs/decisionRef" },
+        "agent_id": { "$ref": "#/$defs/agentId" },
+        "attempt": { "type": "integer", "minimum": 1 },
+        "created_at": { "type": "string", "format": "date-time" },
+        "status": { "enum": ["SUCCEEDED", "NEEDS_INPUT", "FAILED"] },
+        "candidate_updates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/candidateUpdate" }
+        },
+        "output_artifacts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/artifact" }
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidenceRef" },
+          "uniqueItems": true
+        },
+        "error": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/processingError" }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "FAILED" } } },
+          "then": {
+            "properties": {
+              "error": { "$ref": "#/$defs/processingError" },
+              "candidate_updates": { "maxItems": 0 }
+            }
+          },
+          "else": { "properties": { "error": { "type": "null" } } }
+        }
+      ]
+    },
+    "modelInfo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "model", "prompt_version"],
+      "properties": {
+        "provider": { "$ref": "#/$defs/nonEmptyText" },
+        "model": { "$ref": "#/$defs/nonEmptyText" },
+        "prompt_version": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "callRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "call_id",
+        "agent_id",
+        "attempt",
+        "mode",
+        "model",
+        "status",
+        "request_message_id",
+        "response_message_id",
+        "started_at",
+        "completed_at",
+        "duration_ms",
+        "input_artifact_ids",
+        "output_artifact_ids",
+        "error"
+      ],
+      "properties": {
+        "call_id": { "$ref": "#/$defs/identifier" },
+        "agent_id": { "$ref": "#/$defs/agentId" },
+        "attempt": { "type": "integer", "minimum": 1 },
+        "mode": { "enum": ["DETERMINISTIC", "MODEL", "MOCK", "REPLAY"] },
+        "model": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/modelInfo" }
+          ]
+        },
+        "status": { "enum": ["ACTIVE", "SUCCEEDED", "NEEDS_INPUT", "FAILED"] },
+        "request_message_id": { "$ref": "#/$defs/identifier" },
+        "response_message_id": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/identifier" }
+          ]
+        },
+        "started_at": { "type": "string", "format": "date-time" },
+        "completed_at": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "format": "date-time" }
+          ]
+        },
+        "duration_ms": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "integer", "minimum": 0 }
+          ]
+        },
+        "input_artifact_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" },
+          "uniqueItems": true
+        },
+        "output_artifact_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" },
+          "uniqueItems": true
+        },
+        "error": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/processingError" }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "mode": { "const": "MODEL" } } },
+          "then": { "properties": { "model": { "$ref": "#/$defs/modelInfo" } } },
+          "else": { "properties": { "model": { "type": "null" } } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "FAILED" } } },
+          "then": { "properties": { "error": { "$ref": "#/$defs/processingError" } } }
+        }
+      ]
+    },
+    "runRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "document_type",
+        "protocol_version",
+        "run_id",
+        "decision_id",
+        "status",
+        "started_at",
+        "completed_at",
+        "calls",
+        "decision_snapshot_ids"
+      ],
+      "properties": {
+        "document_type": { "const": "RUN_RECORD" },
+        "protocol_version": { "const": "1.0.0" },
+        "run_id": { "$ref": "#/$defs/identifier" },
+        "decision_id": { "$ref": "#/$defs/identifier" },
+        "supersedes_run_id": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/identifier" }
+          ]
+        },
+        "status": { "enum": ["ACTIVE", "WAITING_FOR_INPUT", "AWAITING_HUMAN", "COMPLETED", "FAILED"] },
+        "started_at": { "type": "string", "format": "date-time" },
+        "completed_at": {
+          "oneOf": [
+            { "type": "null" },
+            { "type": "string", "format": "date-time" }
+          ]
+        },
+        "calls": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/callRecord" }
+        },
+        "decision_snapshot_ids": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/identifier" },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      }
+    }
+  }
+}

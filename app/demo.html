@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nexus Align · 会前决策准备</title>
+    <link rel="stylesheet" href="/demo.css" />
+    <script src="/demo.js" defer></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">跳到主要内容</a>
+    <header class="topbar">
+      <a class="brand" href="#entry"
+        ><img src="/assets/logo.png" alt="" width="36" height="36" />Nexus
+        Align</a
+      >
+      <span class="demo-label">合成案例 · 模拟角色切换</span
+      ><span id="mode-label" class="mode-label">离线演示</span>
+      <label class="role-picker"
+        ><span>当前模拟角色</span
+        ><select id="role" aria-label="当前模拟角色"></select
+      ></label>
+    </header>
+    <div class="shell">
+      <nav aria-label="主要导航" id="nav"></nav>
+      <aside class="queue" id="queue" aria-label="本次协作" hidden></aside>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
+    <dialog id="evidence" aria-labelledby="evidence-title">
+      <div class="drawer-head">
+        <h2 id="evidence-title">依据</h2>
+        <button class="icon-button" id="close-evidence" aria-label="关闭依据">
+          <img src="/assets/x.svg" alt="" />
+        </button>
+      </div>
+      <div id="evidence-body"></div>
+    </dialog>
+    <noscript>此演示需要 JavaScript 才能提交回复与查看分析结果。</noscript>
+  </body>
+</html>

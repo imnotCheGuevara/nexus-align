@@ -1,0 +1,214 @@
+{
+  "artifact_id": "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.015.a05.cognitive_profile",
+  "artifact_type": "COGNITIVE_PROFILE",
+  "content": {
+    "profiles": [
+      {
+        "role_id": "role.orbit-lead",
+        "focus": "Orbit's 24-hour request, the 28 September launch date, the MOP 30,000 rebooking cost if moved, and the condition that eight hours can shift to 18 September only if final assets are approved by 17 September.",
+        "explanation_depth": "Concise: state the confirmed capacity shortfall, Orbit's requested hours, the flexible eight-hour option and its 17 September approval dependency, and that the portfolio director owns the priority trade-off.",
+        "rationale": "As information holder and affected party, the orbit lead needs the facts that determine whether Orbit's hours can be met and what action (asset approval by 17 September) is within its control; it does not need Lantern's internal minimum-block detail or the full policy text.",
+        "refs": [
+          "src.shared-design-capacity#capacity.window",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.project-orbit-brief#orbit.request",
+          "src.project-orbit-brief#orbit.deadline",
+          "src.project-orbit-brief#orbit.flexibility",
+          "src.portfolio-priority-policy#policy.decision-authority"
+        ],
+        "known": {
+          "responsibilities": [
+            "INFORMATION_HOLDER",
+            "AFFECTED_PARTY"
+          ]
+        },
+        "unknown": [
+          "preferred_format",
+          "domain_familiarity",
+          "accessibility_needs"
+        ]
+      },
+      {
+        "role_id": "role.lantern-risk-owner",
+        "focus": "Lantern's 20-hour request, the fixed 25 September regulatory deadline, the requirement that at least 16 hours complete before 24 September with four possibly on 25 September, and the P0 classification of the regulatory submission.",
+        "explanation_depth": "Concise: state the confirmed capacity shortfall, Lantern's requested hours and minimum block, the immovable regulatory deadline, and that the portfolio director owns the priority trade-off.",
+        "rationale": "As information holder and risk owner, the lantern risk owner needs the facts that determine whether the regulatory submission can be delivered on time and which hours are non-negotiable; it does not need Orbit's rebooking cost or flexibility detail.",
+        "refs": [
+          "src.shared-design-capacity#capacity.window",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.project-lantern-brief#lantern.request",
+          "src.project-lantern-brief#lantern.deadline",
+          "src.project-lantern-brief#lantern.minimum-block",
+          "src.project-lantern-brief#lantern.priority-wording",
+          "src.portfolio-priority-policy#policy.decision-authority"
+        ],
+        "known": {
+          "responsibilities": [
+            "INFORMATION_HOLDER",
+            "RISK_OWNER"
+          ]
+        },
+        "unknown": [
+          "preferred_format",
+          "domain_familiarity",
+          "accessibility_needs"
+        ]
+      },
+      {
+        "role_id": "role.design-resource-owner",
+        "focus": "Confirmed 36-hour capacity in 21-25 September, the eight-hour unallocated 18 September block, the 44-hour combined demand and eight-hour shortfall, and the boundary that the resource owner confirms capacity but does not choose business priorities.",
+        "explanation_depth": "Concise: state the capacity numbers, the early-slot availability, the shortfall, and the authority boundary; no project priority arguments are needed.",
+        "rationale": "As information holder and resource owner, this role needs the capacity facts and its authority limit to confirm what can be allocated; it does not need project-specific priority wording or deadline consequences.",
+        "refs": [
+          "src.shared-design-capacity#capacity.window",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.shared-design-capacity#capacity.authority",
+          "src.portfolio-priority-policy#policy.decision-authority"
+        ],
+        "known": {
+          "responsibilities": [
+            "INFORMATION_HOLDER",
+            "RESOURCE_OWNER"
+          ]
+        },
+        "unknown": [
+          "preferred_format",
+          "domain_familiarity",
+          "accessibility_needs"
+        ]
+      },
+      {
+        "role_id": "role.portfolio-director",
+        "focus": "The unresolved question of whether an exception elevates Orbit's customer-visible launch to P0, the P0 definition and customer-launch default, the confirmed 44-hour demand against 36-hour capacity, the eight-hour 18 September option, and the decision authority over the priority trade-off.",
+        "explanation_depth": "Full: include the P0 policy definition, the customer-launch default, both projects' requests and deadlines, the capacity shortfall, the early-slot option, and the open exception question, because this role must decide the trade-off.",
+        "rationale": "As the decision authority, the portfolio director needs the complete evidence set and the unresolved exception question to make the priority trade-off; disclosure policy limits other roles but not the decision owner.",
+        "refs": [
+          "src.portfolio-priority-policy#policy.p0-definition",
+          "src.portfolio-priority-policy#policy.customer-launch",
+          "src.portfolio-priority-policy#policy.decision-authority",
+          "src.shared-design-capacity#capacity.window",
+          "src.shared-design-capacity#capacity.shortfall",
+          "src.shared-design-capacity#capacity.early-slot",
+          "src.project-orbit-brief#orbit.request",
+          "src.project-orbit-brief#orbit.deadline",
+          "src.project-orbit-brief#orbit.priority-wording",
+          "src.project-orbit-brief#orbit.flexibility",
+          "src.project-lantern-brief#lantern.request",
+          "src.project-lantern-brief#lantern.deadline",
+          "src.project-lantern-brief#lantern.priority-wording",
+          "src.project-lantern-brief#lantern.minimum-block"
+        ],
+        "known": {
+          "responsibilities": [
+            "DECISION_AUTHORITY"
+          ]
+        },
+        "unknown": [
+          "preferred_format",
+          "domain_familiarity",
+          "accessibility_needs"
+        ]
+      }
+    ],
+    "inferences": [],
+    "model_analysis": {
+      "profiles": [
+        {
+          "role_id": "role.orbit-lead",
+          "focus": "Orbit's 24-hour request, the 28 September launch date, the MOP 30,000 rebooking cost if moved, and the condition that eight hours can shift to 18 September only if final assets are approved by 17 September.",
+          "explanation_depth": "Concise: state the confirmed capacity shortfall, Orbit's requested hours, the flexible eight-hour option and its 17 September approval dependency, and that the portfolio director owns the priority trade-off.",
+          "rationale": "As information holder and affected party, the orbit lead needs the facts that determine whether Orbit's hours can be met and what action (asset approval by 17 September) is within its control; it does not need Lantern's internal minimum-block detail or the full policy text.",
+          "refs": [
+            "src.shared-design-capacity#capacity.window",
+            "src.shared-design-capacity#capacity.shortfall",
+            "src.shared-design-capacity#capacity.early-slot",
+            "src.project-orbit-brief#orbit.request",
+            "src.project-orbit-brief#orbit.deadline",
+            "src.project-orbit-brief#orbit.flexibility",
+            "src.portfolio-priority-policy#policy.decision-authority"
+          ]
+        },
+        {
+          "role_id": "role.lantern-risk-owner",
+          "focus": "Lantern's 20-hour request, the fixed 25 September regulatory deadline, the requirement that at least 16 hours complete before 24 September with four possibly on 25 September, and the P0 classification of the regulatory submission.",
+          "explanation_depth": "Concise: state the confirmed capacity shortfall, Lantern's requested hours and minimum block, the immovable regulatory deadline, and that the portfolio director owns the priority trade-off.",
+          "rationale": "As information holder and risk owner, the lantern risk owner needs the facts that determine whether the regulatory submission can be delivered on time and which hours are non-negotiable; it does not need Orbit's rebooking cost or flexibility detail.",
+          "refs": [
+            "src.shared-design-capacity#capacity.window",
+            "src.shared-design-capacity#capacity.shortfall",
+            "src.project-lantern-brief#lantern.request",
+            "src.project-lantern-brief#lantern.deadline",
+            "src.project-lantern-brief#lantern.minimum-block",
+            "src.project-lantern-brief#lantern.priority-wording",
+            "src.portfolio-priority-policy#policy.decision-authority"
+          ]
+        },
+        {
+          "role_id": "role.design-resource-owner",
+          "focus": "Confirmed 36-hour capacity in 21-25 September, the eight-hour unallocated 18 September block, the 44-hour combined demand and eight-hour shortfall, and the boundary that the resource owner confirms capacity but does not choose business priorities.",
+          "explanation_depth": "Concise: state the capacity numbers, the early-slot availability, the shortfall, and the authority boundary; no project priority arguments are needed.",
+          "rationale": "As information holder and resource owner, this role needs the capacity facts and its authority limit to confirm what can be allocated; it does not need project-specific priority wording or deadline consequences.",
+          "refs": [
+            "src.shared-design-capacity#capacity.window",
+            "src.shared-design-capacity#capacity.shortfall",
+            "src.shared-design-capacity#capacity.early-slot",
+            "src.shared-design-capacity#capacity.authority",
+            "src.portfolio-priority-policy#policy.decision-authority"
+          ]
+        },
+        {
+          "role_id": "role.portfolio-director",
+          "focus": "The unresolved question of whether an exception elevates Orbit's customer-visible launch to P0, the P0 definition and customer-launch default, the confirmed 44-hour demand against 36-hour capacity, the eight-hour 18 September option, and the decision authority over the priority trade-off.",
+          "explanation_depth": "Full: include the P0 policy definition, the customer-launch default, both projects' requests and deadlines, the capacity shortfall, the early-slot option, and the open exception question, because this role must decide the trade-off.",
+          "rationale": "As the decision authority, the portfolio director needs the complete evidence set and the unresolved exception question to make the priority trade-off; disclosure policy limits other roles but not the decision owner.",
+          "refs": [
+            "src.portfolio-priority-policy#policy.p0-definition",
+            "src.portfolio-priority-policy#policy.customer-launch",
+            "src.portfolio-priority-policy#policy.decision-authority",
+            "src.shared-design-capacity#capacity.window",
+            "src.shared-design-capacity#capacity.shortfall",
+            "src.shared-design-capacity#capacity.early-slot",
+            "src.project-orbit-brief#orbit.request",
+            "src.project-orbit-brief#orbit.deadline",
+            "src.project-orbit-brief#orbit.priority-wording",
+            "src.project-orbit-brief#orbit.flexibility",
+            "src.project-lantern-brief#lantern.request",
+            "src.project-lantern-brief#lantern.deadline",
+            "src.project-lantern-brief#lantern.priority-wording",
+            "src.project-lantern-brief#lantern.minimum-block"
+          ]
+        }
+      ]
+    },
+    "model_receipt": {
+      "agent_id": "A05",
+      "charged_upper_cny": 0.022932,
+      "status": "RECEIVED",
+      "input_token_bound": 13583,
+      "output_token_limit": 2400,
+      "at": 1789614221.776265,
+      "usage": {
+        "prompt_tokens": 2908,
+        "completion_tokens": 1184,
+        "total_tokens": 4092,
+        "prompt_tokens_details": {
+          "cached_tokens": 384
+        },
+        "prompt_cache_hit_tokens": 384,
+        "prompt_cache_miss_tokens": 2524
+      },
+      "duration_ms": 5456
+    },
+    "consumed_artifact_ids": [
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.002.a02.evidence_candidates",
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.003.a03.issue_graph",
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.004.a04.stakeholder_map",
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.012.a02.evidence_candidates",
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.013.a03.issue_graph",
+      "artifact.call.run.8acabda7e9ea4653be68bfd962f7ae1b.014.a04.stakeholder_map"
+    ]
+  },
+  "evidence_refs": []
+}

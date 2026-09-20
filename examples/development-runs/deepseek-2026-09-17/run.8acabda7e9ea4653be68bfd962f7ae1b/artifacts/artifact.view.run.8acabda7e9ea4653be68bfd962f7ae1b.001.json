@@ -1,0 +1,57 @@
+{
+  "artifact_id": "artifact.view.run.8acabda7e9ea4653be68bfd962f7ae1b.001",
+  "artifact_type": "DECISION_VIEW",
+  "content": {
+    "issue": {
+      "summary": "Two fictional projects request the same design capacity in an overlapping delivery window.",
+      "decision_needed": "Choose a feasible allocation while preserving the regulatory deadline and evaluating the launch constraint.",
+      "submitted_at": "2026-09-14T02:00:00Z",
+      "desired_by": "2026-09-17T09:00:00Z",
+      "submitted_by_role_id": "role.portfolio-director",
+      "risk_level": "MEDIUM",
+      "constraints": [
+        "Preserve the regulatory deadline.",
+        "Do not infer approval from silence."
+      ]
+    },
+    "roles": [
+      {
+        "role_id": "role.portfolio-director",
+        "name": "Portfolio Director",
+        "responsibilities": [
+          "DECISION_AUTHORITY"
+        ],
+        "required": true,
+        "participation": "CONFIRMED",
+        "authority": "CONFIRMED"
+      }
+    ],
+    "requests": [],
+    "evidence_items": [],
+    "evidence_gaps": [],
+    "conflicts": [],
+    "readiness": {
+      "status": "NOT_ASSESSED",
+      "score": null,
+      "reasons": [
+        "Readiness has not been assessed."
+      ],
+      "blocker_refs": []
+    },
+    "workflow": {
+      "stage": "INTAKE",
+      "status": "ACTIVE",
+      "flags": [],
+      "history": [
+        {
+          "from_stage": null,
+          "to_stage": "INTAKE",
+          "at": "2026-09-14T02:00:00Z",
+          "by": "SYSTEM",
+          "reason": "Run created"
+        }
+      ]
+    }
+  },
+  "evidence_refs": []
+}

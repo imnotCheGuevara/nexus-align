@@ -1,0 +1,64 @@
+{
+  "run_id": "run.35edd54e60734fc2a36fe2243e486b09",
+  "status": "COMPLETED",
+  "gate": "NO_MEETING",
+  "successful_model_agents": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "A11",
+    "A12"
+  ],
+  "model_call_counts": {
+    "A01": 1,
+    "A02": 2,
+    "A03": 2,
+    "A04": 2,
+    "A05": 2,
+    "A06": 2,
+    "A07": 2,
+    "A09": 2,
+    "A10": 2,
+    "A08": 2,
+    "A11": 1,
+    "A12": 1
+  },
+  "downstream_adopted_agents": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "A11"
+  ],
+  "agent_duration_ms": 61995,
+  "usage": {
+    "prompt_tokens": 82866,
+    "completion_tokens": 14736
+  },
+  "verified_fact_exact_citation_coverage": {
+    "numerator": 16,
+    "denominator": 16
+  },
+  "source_provider_role_recall": {
+    "numerator": 4,
+    "denominator": 4
+  },
+  "human_action_recorded": true,
+  "contains_scripted_test_input": false,
+  "real_acceptance_candidate": true,
+  "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+  "validation_errors": []
+}
