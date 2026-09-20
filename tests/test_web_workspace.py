@@ -72,6 +72,23 @@ class ReplyReceiptTests(unittest.TestCase):
         self.assertEqual(resource['status'], 'RESOLVED')
         self.assertNotEqual(result['run_record']['status'], 'COMPLETED')
 
+    def test_additional_facts_are_attributed_and_preserve_original_run(self):
+        job = {'job_id': 'd' * 32, 'status': 'QUEUED'}
+        with patch.object(web_demo, 'STORE', self.store), patch.object(web_demo, 'orchestrator', return_value=self.o):
+            web_demo.execute(job, {'action': 'correct', 'mode': 'DETERMINISTIC', 'run_id': self.run_id,
+                                   'reason': 'Reassess new assertion', 'role_confirmations': {},
+                                   'additional_facts': 'Orbit priority is P0',
+                                   'actor_role_id': 'role.portfolio-director'})
+        self.assertEqual(job['status'], 'DONE')
+        successor = job['result']['run_record']
+        self.assertEqual(successor['supersedes_run_id'], self.run_id)
+        self.assertEqual(self.store.load_run(self.run_id), self.initial['run_record'])
+        assertions = [a['content']['additional_facts'] for a in self.store.load_artifacts(successor['run_id'])
+                      if 'additional_facts' in a['content']]
+        self.assertEqual(assertions, [{'statement': 'Orbit priority is P0',
+                                      'provided_by_role_id': 'role.portfolio-director', 'classification': 'TO_CONFIRM'}])
+        self.assertNotEqual(successor['status'], 'COMPLETED')
+
     def test_reply_correction_creates_successor_and_keeps_old_record(self):
         job = {'job_id': 'c' * 32, 'status': 'QUEUED'}
         with patch.object(web_demo, 'STORE', self.store), patch.object(web_demo, 'orchestrator', return_value=self.o):

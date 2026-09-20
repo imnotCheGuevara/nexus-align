@@ -166,6 +166,16 @@ def execute(job, payload):
                 correction["content"]["conflict_corrections"] = [
                     {"conflict_id": cid, "type": kind, "reason": payload["reason"]}
                     for cid, kind in payload.get("conflict_types", {}).items()]
+                additional = payload.get("additional_facts", "")
+                if not isinstance(additional, str) or len(additional) > 4000:
+                    raise DemoActionError("补充事实须为不超过 4000 字的文本。")
+                if additional.strip():
+                    actor = next((r for r in before["roles"] if r["role_id"] == payload.get("actor_role_id")), None)
+                    if actor is None or actor["participation"] != "CONFIRMED":
+                        raise DemoActionError("请选择已确认参与的角色来补充事实。")
+                    correction["content"]["additional_facts"] = {
+                        "statement": additional.strip(), "provided_by_role_id": actor["role_id"],
+                        "classification": "TO_CONFIRM"}
                 correction["content"]["reason"] = payload["reason"]
                 result = o.recompute(payload["run_id"], [correction], plan=CORRECTION_PLAN,
                                      on_saved=(lambda rid: acknowledge_reply(job, rid, correction)) if answers else None)

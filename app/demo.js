@@ -208,6 +208,7 @@ const state = {
   accessCode: "",
   reviewReason: "",
   correctionReason: "",
+  additionalFacts: "",
   outcome: "HUMAN_REVIEW",
 };
 const lastArtifact = (type) =>
@@ -350,7 +351,7 @@ function renderQueue() {
         .join("") || '<p class="muted queue-empty">没有其他待回复问题。</p>');
   } else
     $("queue").innerHTML =
-      `<h2>${state.page === "result" ? "决策结果" : "演示总览"}</h2><div class="queue-item active"><strong>Orbit / Lantern</strong><small>共享设计资源</small><small>${e(statusText())}</small></div><button class="queue-item" data-action="evidence">${icon("file-text")} 查看依据</button><button class="queue-item" data-action="correction">纠正角色或冲突</button>`;
+      `<h2>${state.page === "result" ? "决策结果" : "演示总览"}</h2><div class="queue-item active"><strong>Orbit / Lantern</strong><small>共享设计资源</small><small>${e(statusText())}</small></div><button class="queue-item" data-action="evidence">${icon("file-text")} 查看依据</button><button class="queue-item" data-action="correction">补充事实或纠正</button>`;
   $("queue").insertAdjacentHTML(
     "afterbegin",
     '<button type="button" class="text-button queue-toggle" data-action="queue">返回详情</button>',
@@ -366,6 +367,7 @@ function saveWorkspaceDraft() {
         drafts: state.drafts,
         reviewReason: state.reviewReason,
         correctionReason: state.correctionReason,
+        additionalFacts: state.additionalFacts,
       }),
     );
     sessionStorage.setItem("nexus-access-code", state.accessCode || "");
@@ -572,7 +574,7 @@ function renderResult() {
          .join("")
      : `<p>${complete ? "项目组合负责人已提交审核；请由相关责任人落实后续安排。" : "项目组合负责人核对建议、证据和参与范围后确认或纠正。"}</p>`
  }<small>时段预留和资源分配仍由责任人执行，系统不会自动安排会议。</small></section></div>${impactPanel()}
- ${complete ? notice("人工审核已保存", `最终记录：${tr(d.human_review.action?.selected_outcome || g.recommendation)}。会议建议已记录，不代表已执行资源分配。`) + `<p>${e(d.human_review.action?.reason || "")}</p>` : r.status === "AWAITING_HUMAN" ? (canReview ? `<form id="review-form"><label class="field"><span>审核理由（必填）</span><textarea name="reason" required maxlength="4000" placeholder="请说明确认或纠正建议的依据。">${e(state.reviewReason)}</textarea></label><label class="field"><span>覆盖建议时采用的结果</span><select name="outcome">${["NO_MEETING", "MEETING", "HUMAN_REVIEW"].map((o) => `<option value="${o}" ${state.outcome === o ? "selected" : ""}>${e(tr(o))}</option>`).join("")}</select></label><div class="actions"><button class="primary" type="submit" value="CONFIRM">确认当前建议</button><button class="secondary" type="submit" value="OVERRIDE">覆盖建议</button><button class="text-button" type="button" data-action="correction">纠正角色或冲突</button></div></form>` : notice("等待决策负责人审核", "当前角色不能提交最终审核。请切换到已确认的项目组合负责人。", "warn") + `<button class="secondary" data-role="role.portfolio-director" data-page="result">切换为项目组合负责人</button>`) : ""}${correctionPanel()}${technicalPanel()}`;
+ ${complete ? notice("人工审核已保存", `最终记录：${tr(d.human_review.action?.selected_outcome || g.recommendation)}。会议建议已记录，不代表已执行资源分配。`) + `<p>${e(d.human_review.action?.reason || "")}</p>` : r.status === "AWAITING_HUMAN" ? (canReview ? `<form id="review-form"><label class="field"><span>审核理由（必填，不会触发重新分析）</span><textarea name="reason" required maxlength="4000" placeholder="仅记录确认或覆盖当前建议的理由；有新事实请使用下方重新分析。">${e(state.reviewReason)}</textarea></label><label class="field"><span>覆盖建议时采用的结果</span><select name="outcome">${["NO_MEETING", "MEETING", "HUMAN_REVIEW"].map((o) => `<option value="${o}" ${state.outcome === o ? "selected" : ""}>${e(tr(o))}</option>`).join("")}</select></label><div class="actions"><button class="primary" type="submit" value="CONFIRM">确认当前建议</button><button class="secondary" type="submit" value="OVERRIDE">覆盖建议</button><button class="text-button" type="button" data-action="correction">补充事实或纠正</button></div></form>` : notice("等待决策负责人审核", "当前角色不能提交最终审核。请切换到已确认的项目组合负责人。", "warn") + `<button class="secondary" data-role="role.portfolio-director" data-page="result">切换为项目组合负责人</button>`) : ""}${correctionPanel()}${technicalPanel()}`;
 }
 function impactPanel() {
   const previous = state.current?.previous_decision;
@@ -586,7 +588,7 @@ function impactPanel() {
 }
 function correctionPanel() {
   const d = state.current.decision;
-  return `<details id="correction" class="technical"><summary>纠正角色或冲突，并重新分析</summary><p>填写纠正理由。系统会建立关联的新运行并重新计算下游建议。</p><form id="correction-form">${d.roles.map((r) => `<label class="check field"><input type="checkbox" name="${e(r.role_id)}" ${r.participation === "CONFIRMED" ? "checked" : ""}><span>${e(roleName(r.role_id))}：模拟确认参与及既定职责</span></label>`).join("")}${d.conflicts.map((c) => `<label class="field"><span>${e(tr(c.summary))}</span><select name="${e(c.conflict_id)}">${["FACT", "MEANING", "PREFERENCE", "RESOURCE", "AUTHORITY", "RISK"].map((t) => `<option value="${t}" ${c.type === t ? "selected" : ""}>${e(tr(t))}</option>`).join("")}</select></label>`).join("")}<label class="field"><span>纠正理由</span><textarea name="reason" required maxlength="4000">${e(state.correctionReason)}</textarea></label><button class="primary" type="submit">保存纠正并重新分析</button></form></details>`;
+  return `<details id="correction" class="technical"><summary>补充事实、纠正角色或冲突，并重新分析</summary><p>有新事实（例如重要度调整为 P0）请在下方填写。系统会保留原记录，建立关联的新运行并重新分析；原材料中的矛盾仍需核对。</p><form id="correction-form"><label class="field"><span>补充事实（以当前模拟角色提交）</span><textarea name="additionalFacts" maxlength="4000" placeholder="例如：项目组合负责人确认 Orbit 优先级调整为 P0，依据为……">${e(state.additionalFacts)}</textarea></label>${d.roles.map((r) => `<label class="check field"><input type="checkbox" name="${e(r.role_id)}" ${r.participation === "CONFIRMED" ? "checked" : ""}><span>${e(roleName(r.role_id))}：模拟确认参与及既定职责</span></label>`).join("")}${d.conflicts.map((c) => `<label class="field"><span>${e(tr(c.summary))}</span><select name="${e(c.conflict_id)}">${["FACT", "MEANING", "PREFERENCE", "RESOURCE", "AUTHORITY", "RISK"].map((t) => `<option value="${t}" ${c.type === t ? "selected" : ""}>${e(tr(t))}</option>`).join("")}</select></label>`).join("")}<label class="field"><span>纠正理由</span><textarea name="reason" required maxlength="4000">${e(state.correctionReason)}</textarea></label><button class="primary" type="submit">保存纠正并重新分析</button></form></details>`;
 }
 function technicalPanel() {
   return `<details class="technical"><summary>技术详情 · Agent 调用与运行记录</summary><p class="muted">以下为原始技术记录；不是业务批准或真实身份验证。</p><div class="table-wrap"><table><thead><tr><th>模块</th><th>实际调用状态</th></tr></thead><tbody>${(state.current.run_record.calls || []).map((c) => `<tr><td>${e(c.agent_id)}</td><td>${e(tr(c.status))}</td></tr>`).join("")}</tbody></table></div><button class="text-button" data-action="download">下载本轮记录</button><pre>${e(JSON.stringify({ run_id: state.current.run_record.run_id, workflow: state.current.decision.workflow, errors: state.current.decision.errors.map((x) => ({ code: x.code, retryable: x.retryable })) }, null, 2))}</pre></details>`;
@@ -948,7 +950,10 @@ document.addEventListener("input", (ev) => {
     state.reviewReason = data.get("reason");
     state.outcome = data.get("outcome");
   }
-  if (f.id === "correction-form") state.correctionReason = data.get("reason");
+  if (f.id === "correction-form") {
+    state.correctionReason = data.get("reason");
+    state.additionalFacts = data.get("additionalFacts");
+  }
   if (f.id === "start-form") {
     state.mode = data.get("mode");
     state.accessCode = data.get("accessCode");
@@ -1047,6 +1052,8 @@ document.addEventListener("submit", async (ev) => {
       action: "correct",
       run_id: state.current.run_record.run_id,
       reason: data.get("reason").trim(),
+      additional_facts: data.get("additionalFacts").trim(),
+      actor_role_id: state.role,
       role_confirmations: Object.fromEntries(
         d.roles.map((r) => [r.role_id, data.has(r.role_id)]),
       ),
@@ -1079,6 +1086,7 @@ document.addEventListener("submit", async (ev) => {
             : {};
         state.reviewReason = saved.reviewReason || "";
         state.correctionReason = saved.correctionReason || "";
+        state.additionalFacts = saved.additionalFacts || "";
         state.draftRestored = true;
       }
     } catch {}

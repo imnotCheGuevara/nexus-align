@@ -125,6 +125,44 @@ class SemanticTests(unittest.TestCase):
         self.assertEqual(r["run_record"]["status"], "AWAITING_HUMAN")
         self.assertEqual(next(c for c in r["decision"]["conflicts"] if c["type"] == "RESOURCE")["status"], "RESOLVED")
 
+    def test_added_fact_reaches_intake_as_human_assertion(self):
+        initial = self.start()
+        correction = human_input("fact-update")
+        correction["content"]["additional_facts"] = {
+            "statement": "Orbit priority is P0", "provided_by_role_id": "role.portfolio-director",
+            "classification": "TO_CONFIRM"}
+        captured = []
+        original = self.client.call
+        def call(aid, task, data, schema, **kwargs):
+            if aid == "A01":
+                captured.extend(data["inputs"].get("HUMAN_INPUT", []))
+            return original(aid, task, data, schema, **kwargs)
+        with patch.object(self.client, "call", side_effect=call):
+            self.o.recompute(initial["run_record"]["run_id"], [correction], plan=START)
+        self.assertIn(correction["content"], captured)
+
+    def test_approval_gap_uses_full_date_and_preserves_unrelated_blocker(self):
+        for approved_on, satisfied in (("2025-05-01", True), ("2026-09-18", False), (None, False)):
+            with self.subTest(approved_on=approved_on):
+                candidate = deepcopy(FIXTURE["A02"])
+                candidate["missing_evidence"] = [
+                    {"question": "Incorrect model request for a matching 2026 year",
+                     "blocking": True, "owner_role_id": "role.orbit-lead", "check": "ASSET_APPROVAL_DEADLINE"},
+                    {"question": "Unrelated missing licensing evidence", "blocking": True,
+                     "owner_role_id": "role.orbit-lead", "check": "OTHER"}]
+                with patch.dict(FIXTURE, {"A02": candidate}):
+                    initial = self.start()
+                    reply = human_input("date-check", answers={"request.orbit.asset-approval": {
+                        "response": "Explicit approval " + str(approved_on),
+                        "response_data": {"kind": "ASSET_APPROVAL", "status": "CONFIRMED" if approved_on else "UNKNOWN",
+                                          "approved_on": approved_on}}})
+                    result = self.o.resume(initial["run_record"]["run_id"], [reply], FEEDBACK)
+                self.assertNotEqual(result["run_record"]["status"], "FAILED")
+                gaps = result["decision"]["evidence_gaps"]
+                self.assertEqual(any(g["gap_id"] == "gap.retrieval.1" for g in gaps), not satisfied)
+                self.assertTrue(next(g for g in gaps if g["gap_id"] == "gap.retrieval.2")["blocking"])
+                self.assertNotEqual(result["decision"]["readiness"]["status"], "READY")
+
     def test_missing_evidence_is_owned_by_information_holder(self):
         candidate = deepcopy(FIXTURE["A02"])
         candidate["missing_evidence"] = [{"question": "Will the design resource owner reserve the early block?",
