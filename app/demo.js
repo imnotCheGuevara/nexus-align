@@ -522,59 +522,27 @@ function failurePanel() {
   );
 }
 function renderResult() {
-  if (!state.current)
-    return '<div class="empty"><h1>尚未生成决策建议</h1><p>请先开始决策准备并完成必要澄清。</p><a href="#entry">前往决策入口</a></div>';
-  const d = state.current.decision,
-    r = state.current.run_record,
-    g = d.meeting_gate;
-  const complete = r.status === "COMPLETED",
-    evaluated =
-      g.recommendation !== "NOT_EVALUATED" &&
-      !state.busy &&
-      r.status !== "FAILED";
-  const actor = d.roles.find((x) => x.role_id === state.role);
-  const canReview =
-    r.status === "AWAITING_HUMAN" &&
-    actor?.responsibilities.includes("DECISION_AUTHORITY") &&
-    actor.participation === "CONFIRMED" &&
-    actor.authority === "CONFIRMED";
-  return `<button class="text-button queue-toggle" data-action="queue">查看本轮导航</button><div class="breadcrumb">决策结果 / Orbit · Lantern</div><div class="heading"><div><h1>${e(evaluated ? tr(g.recommendation) : r.status === "FAILED" ? "本轮处理失败" : "正在准备决策建议")}</h1><p class="subtitle">${complete ? "人工审核已记录" : "系统提供建议，最终由人决定。"}</p></div>${badge(statusText(), !complete)}</div>${r.status === "FAILED" ? failurePanel() : ""}${
-    r.status === "FAILED" ? "" : !evaluated
-      ? `<p>当前阶段：${e(tr(d.workflow.stage === "HUMAN_REVIEW" ? "人工审核" : d.workflow.stage))}。请先处理待办或等待分析完成。</p><a href="#tasks">查看我的待办</a>`
-      : `<section class="section"><h2>建议依据</h2>${finalReasons(d)}<details class="technical"><summary>查看原始分析说明（历史文案可能与最终状态不同）</summary><p>${e(tr(g.reason))}</p>${d.readiness.reasons.map((t) => `<p>${e(tr(t))}</p>`).join("")}</details>${d.workflow.flags.map((f) => badge(tr(f), true)).join(" ")}${evidenceButton("查看支撑依据")}</section>${
-          g.attendee_role_ids.length
-            ? `<section class="section"><h2>建议参与者及原因</h2><div class="table-wrap"><table><thead><tr><th>角色</th><th>已有职责依据</th></tr></thead><tbody>${g.attendee_role_ids
-                .map((id) => {
-                  const role = d.roles.find((r) => r.role_id === id);
-                  return `<tr><td>${e(roleName(id))}</td><td>${e((role?.responsibilities || []).map((t) => DUTIES[t] || t).join("、"))}</td></tr>`;
-                })
-                .join(
-                  "",
-                )}</tbody></table></div><small>按当前必要职责展示；不以减少人数为目标。参与范围不确定时请纠正并交人工复核。</small>${g.agenda.map((a) => `<p>${e(tr(a))}</p>`).join("")}</section>`
-            : ""
-        }`
-  }
- <div class="review-grid"><section class="section"><h2>未决事项与冲突</h2>${d.conflicts.length ? d.conflicts.map((c) => `<div class="list-row">${badge(tr(c.type))}${badge(tr(c.status), c.status !== "RESOLVED")}<p>${e(tr(c.summary))}</p>${c.resolution ? `<p>${e(tr(c.resolution))}</p>` : ""}<small>${c.blocking ? (c.status === "RESOLVED" ? "原阻塞项，已解决" : "阻塞事项") : "非阻塞事项"} · ${c.role_ids.map(roleName).map(e).join("、")}</small></div>`).join("") : "<p>当前记录中没有冲突项；不代表已完成全部核对。</p>"}${d.evidence_gaps
-   .filter((x) => x.status !== "RESOLVED")
-   .map(
-     (x) =>
-       `<p>${x.blocking ? "仍需解决：" : "非阻塞后续事项："}${e(tr(x.description || x.question || x.gap_id))}</p>`,
-   )
-   .join("")}${openRequests()
-   .map((q) => `<p>等待 ${e(roleName(q.to_role_id))}：${e(tr(q.question))}</p>`)
-   .join("")}</section><section class="section"><h2>接下来由谁处理</h2>${
-   r.status === "FAILED"
-     ? "<p>分析中断后尚无有效建议可确认。请稍后重新尝试，或由责任人根据已保存材料人工处理。</p>"
-     : openRequests().length
-     ? openRequests()
-         .map(
-           (q) =>
-             `<div class="list-row"><strong>${e(roleName(q.to_role_id))}</strong><p>${e(tr(q.question))}</p><button class="text-button" data-role="${e(q.to_role_id)}">切换模拟角色查看</button></div>`,
-         )
-         .join("")
-     : `<p>${complete ? "项目组合负责人已提交审核；请由相关责任人落实后续安排。" : "项目组合负责人核对建议、证据和参与范围后确认或纠正。"}</p>`
- }<small>时段预留和资源分配仍由责任人执行，系统不会自动安排会议。</small></section></div>${impactPanel()}
- ${complete ? notice("人工审核已保存", `最终记录：${tr(d.human_review.action?.selected_outcome || g.recommendation)}。会议建议已记录，不代表已执行资源分配。`) + `<p>${e(d.human_review.action?.reason || "")}</p>` : r.status === "AWAITING_HUMAN" ? (canReview ? `<form id="review-form"><label class="field"><span>审核理由（必填，不会触发重新分析）</span><textarea name="reason" required maxlength="4000" placeholder="仅记录确认或覆盖当前建议的理由；有新事实请使用下方重新分析。">${e(state.reviewReason)}</textarea></label><label class="field"><span>覆盖建议时采用的结果</span><select name="outcome">${["NO_MEETING", "MEETING", "HUMAN_REVIEW"].map((o) => `<option value="${o}" ${state.outcome === o ? "selected" : ""}>${e(tr(o))}</option>`).join("")}</select></label><div class="actions"><button class="primary" type="submit" value="CONFIRM">确认当前建议</button><button class="secondary" type="submit" value="OVERRIDE">覆盖建议</button><button class="text-button" type="button" data-action="correction">补充事实或纠正</button></div></form>` : notice("等待决策负责人审核", "当前角色不能提交最终审核。请切换到已确认的项目组合负责人。", "warn") + `<button class="secondary" data-role="role.portfolio-director" data-page="result">切换为项目组合负责人</button>`) : ""}${correctionPanel()}${technicalPanel()}`;
+  if (!state.current) return '<div class="empty"><h1>尚未生成建议</h1><a href="#entry">前往决策入口</a></div>';
+  const d = state.current.decision, r = state.current.run_record, g = d.meeting_gate;
+  const failed = r.status === "FAILED", complete = r.status === "COMPLETED";
+  const waiting = r.status === "WAITING_FOR_INPUT";
+  const evaluated = !failed && !state.busy && g.recommendation !== "NOT_EVALUATED";
+  const actor = d.roles.find(x => x.role_id === state.role);
+  const canReview = r.status === "AWAITING_HUMAN" && actor?.responsibilities.includes("DECISION_AUTHORITY") && actor.participation === "CONFIRMED" && actor.authority === "CONFIRMED";
+  const conflicts = d.conflicts.filter(c => c.blocking && c.status !== "RESOLVED");
+  const gaps = d.evidence_gaps.filter(x => x.blocking && !["RESOLVED", "WAIVED_BY_HUMAN"].includes(x.status));
+  const title = failed ? "分析未完成，当前不用审批" : complete ? ((d.human_review.action?.selected_outcome || g.recommendation) === "HUMAN_REVIEW" ? "已确认转人工处理" : "最终决定已保存") : waiting ? "先补齐事实，再形成建议" : evaluated ? ({NO_MEETING:"建议无需开会，异步处理", MEETING:"建议召集必要角色讨论", HUMAN_REVIEW:"需要负责人进一步判断"}[g.recommendation]) : "正在分析，暂不需要确认";
+  const subtitle = failed ? "已保存的材料与回复仍在。恢复分析后，才会生成可确认的建议。" : complete ? "这轮审核已结束；补充新事实可建立新一轮分析。" : waiting ? "请由对应负责人回答下列问题；回复后系统会重新分析。" : evaluated ? "请先核对下方依据，再决定接受建议或选择其他处理方式。" : "分析完成后，会列出建议、阻塞事项和下一步。";
+  const step = complete ? 3 : evaluated ? 2 : waiting ? 0 : 1;
+  const steps = ["事实补齐", "Agent 分析", "负责人决定"];
+  const history = d.conflicts.map(c => `<div class="list-row"><strong>${e(tr(c.type))} · ${e(tr(c.status))}</strong><p>${e(tr(c.summary))}</p><small>${c.blocking && c.status !== "RESOLVED" ? "必须先处理" : "已解决或不阻塞当前方案"} · ${c.role_ids.map(roleName).map(e).join("、")}</small></div>`).join("");
+  const review = complete ? notice("人工审核已保存", `最终记录：${tr(d.human_review.action?.selected_outcome || g.recommendation)}。会议建议已记录，不代表已执行资源分配。`) + `<p>${e(d.human_review.action?.reason || "")}</p>` : r.status === "AWAITING_HUMAN" ? (canReview ? `<form id="review-form"><label class="field"><span>审核理由（必填，不会触发重新分析）</span><textarea name="reason" required maxlength="4000" placeholder="仅记录确认或覆盖当前建议的理由；有新事实请使用下方重新分析。">${e(state.reviewReason)}</textarea></label><label class="field"><span>如果不接受，改为</span><select name="outcome">${["NO_MEETING", "MEETING", "HUMAN_REVIEW"].map((o) => `<option value="${o}" ${state.outcome === o ? "selected" : ""}>${e(tr(o))}</option>`).join("")}</select></label><div class="actions"><button class="primary" type="submit" value="CONFIRM">${({NO_MEETING:"接受无需开会建议", MEETING:"接受开会讨论建议", HUMAN_REVIEW:"确认转人工处理"})[g.recommendation]}</button><button class="secondary" type="submit" value="OVERRIDE">保存我的替代决定</button><button class="text-button" type="button" data-action="correction">补充事实或纠正</button></div></form>` : notice("等待决策负责人审核", "当前角色不能提交最终审核。请切换到已确认的项目组合负责人。", "warn") + `<button class="secondary" data-role="role.portfolio-director" data-page="result">切换为项目组合负责人</button>`) : "";
+  return `<div class="breadcrumb">决策结果 / Orbit · Lantern</div>
+    <ol class="decision-steps" aria-label="决策进度">${steps.map((label,i) => `<li class="${i < step ? "done" : i === step ? "current" : "pending"}"><span class="step-number">${i+1}</span><strong>${label}</strong><small>${failed && i === 0 ? "已保存，待核对" : i < step ? "已完成" : i === step ? (failed ? "分析中断" : waiting ? "待补充" : "进行中") : "未开始"}</small></li>`).join("")}</ol>
+    <section class="decision-hero"><span class="stage-label">${e(statusText())}</span><h1>${title}</h1><p>${subtitle}</p>${failed ? `<div class="actions"><button class="primary" data-action="recover" data-mutation>用已保存内容恢复分析</button><button class="text-button" data-action="evidence">查看已保存内容</button></div>` : waiting ? '<a class="primary" href="#tasks">前往我的待办</a>' : ""}</section>
+    ${failed ? `<section class="decision-expect"><h2>完成分析后，你将看到</h2><ol><li><strong>建议做什么</strong><p>明确开会、异步处理，还是转交人工判断。</p></li><li><strong>哪些问题必须先解决</strong><p>说明未解决的影响，以及需要谁补充什么。</p></li><li><strong>需要你作出什么决定</strong><p>接受具体建议，或说明理由选择其他处理方式。</p></li></ol></section><details class="technical"><summary>失败原因与恢复说明</summary>${failurePanel()}</details>` : `<section class="decision-focus"><h2>${complete ? "本轮最终记录" : "现在需要做什么"}</h2>${openRequests().map(q => `<div class="list-row"><strong>${e(roleName(q.to_role_id))}</strong><p>${e(tr(q.question))}</p><button class="text-button" data-role="${e(q.to_role_id)}">查看此角色待办</button></div>`).join("")}${!complete && (conflicts.length || gaps.length) ? `<p class="blocker-definition">必须先处理：不解决这些问题，就不能认为当前方案已经可行。</p>${conflicts.map(c => `<div class="list-row"><strong>${e(tr(c.summary))}</strong><p>负责核对：${c.role_ids.map(roleName).map(e).join("、")}</p></div>`).join("")}${gaps.map(x => `<div class="list-row"><strong>${e(tr(x.question))}</strong><p>待补充：${x.owner_role_ids.map(roleName).map(e).join("、")}</p></div>`).join("")}` : !complete && evaluated ? '<p class="resolved-note">当前没有未解决的阻塞事项。</p>' : ""}${evaluated ? `<details class="technical"><summary>为什么给出这个建议</summary>${finalReasons(d)}<p>${e(tr(g.reason))}</p>${g.agenda.map(x=>`<p>${e(tr(x))}</p>`).join("")}${evidenceButton("查看证据")}</details>` : ""}${review}</section>`}
+    <details class="technical"><summary>${failed ? "历史事项 · 本轮尚未复核" : "其他事项与已解决记录"}</summary>${history}${d.evidence_gaps.map(x=>`<p>${x.blocking ? "待核对" : "后续跟进"}：${e(tr(x.question))}</p>`).join("")}${impactPanel()}</details>
+    ${correctionPanel()}${technicalPanel()}`;
 }
 function impactPanel() {
   const previous = state.current?.previous_decision;

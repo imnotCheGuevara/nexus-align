@@ -938,3 +938,33 @@ blockquote {
 #materials-form input[name="desired_by"] {
   max-width: 360px;
 }
+
+/* Decision guidance: one surface, progressive disclosure. */
+.shell.with-queue:has(main.result) { grid-template-columns: clamp(180px, 15.3vw, 220px) minmax(0, 1fr); }
+.shell:has(main.result) > .queue { display: none; }
+main.result { padding: 32px 44px 64px; }
+.decision-steps { display:flex; list-style:none; padding:0; margin:36px 0 0; }
+.decision-steps li { flex:1; text-align:center; border-top:2px solid var(--line); padding-top:16px; display:grid; justify-items:center; gap:8px; }
+.decision-steps li.done { border-color:var(--green); color:var(--green); }
+.decision-steps li.current { color:var(--amber); }
+.step-number { font-size:18px; font-weight:700; }
+.decision-steps small { color:var(--muted); }
+.decision-hero { text-align:center; padding:54px 16px 44px; border-bottom:1px solid var(--line); }
+.decision-hero h1 { font-size:clamp(27px, 3vw, 40px); line-height:1.4; margin:16px 0; }
+.decision-hero p { color:var(--muted); max-width:740px; margin:0 auto 28px; line-height:1.8; }
+.decision-hero .actions { justify-content:center; }
+.stage-label { color:var(--amber); font-size:14px; }
+.decision-expect, .decision-focus { max-width:900px; margin:30px auto; }
+.decision-expect ol { padding-left:26px; }
+.decision-expect li { padding:10px 12px; }
+.decision-expect p { color:var(--muted); margin:6px 0; }
+.decision-focus #review-form { margin-top:24px; }
+.blocker-definition { background:#fff5df; padding:16px; color:var(--amber); }
+.resolved-note { color:var(--green); }
+main.result > details { border-top:1px solid var(--line); padding:20px 0; margin:0; }
+@media(max-width:760px) {
+ .shell.with-queue:has(main.result) { grid-template-columns:1fr; }
+ main.result { padding:22px 18px 80px; }
+ .decision-hero { padding:30px 0; }
+ .decision-steps { font-size:13px; margin-top:24px; }
+}

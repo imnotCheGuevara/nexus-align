@@ -1,69 +1,15 @@
-# 方案 1 实现验收
+# Decision result redesign QA
+
+Target: third displayed design, exec-5836e4cb-1515-445d-a097-6c2cf647f00b.png.
+Implementation: existing app/demo.js and app/demo.css, local server port 8766.
+
+Compared the selected reference and rendered failure screen together. Desktop capture attempted at source dimensions 1487 × 1058; the native capture clips the right edge at the host window boundary, so pixel-exact fidelity is not claimed. Default desktop and 390 × 844 mobile views were inspected separately.
+
+- Preserved single navigation, horizontal progress, centered primary explanation and recovery action, and collapsed supporting records.
+- Typography and spacing retain the existing product fonts and responsive header. Green/amber tokens match the design direction. Existing logo retained; decorative circles/icons were simplified rather than introducing new assets.
+- Fixed misleading failed-state first-step copy: saved material does not establish completed fact verification.
+- Checked success state, role switching, visible authority-only form and explicit accept-action label; no human review or paid recovery submitted.
+- Browser console error log empty. Mobile layout has no visible overlap or clipped text in inspected viewport.
+- P3: decorative step markers differ from mock; exact pixel match not claimed.
 
 final result: passed
-
-## 对比证据
-
-- 视觉来源：`local-generated-images/exec-547b457f-a543-4423-8faa-d0e8d7bf9401.png`（选定方案的入口扩展稿）。
-- 浏览器实现：`http://127.0.0.1:8766/`，入口、离线、未勾选角色确认。实现保留已有运行的返回链接；截图角色为 Orbit，设计稿为资源负责人，不影响入口布局比较。
-- 最终截图：`tmp/design-qa/entry-final.png`，1324 × 1024 像素，CSS viewport 1324 × 1024，devicePixelRatio 1。
-- 来源原图 1486 × 1059；为比较整体分区缩放至 1324 × 1024，存在轻微纵横比变化，因此不声称逐像素还原。
-- 同一输入中的并排比较：`tmp/design-qa/entry-comparison-final.png`；标题、标志与导航细节：`tmp/design-qa/entry-comparison-detail.png`。两份均已实际打开检查。
-- 其他证据：`tmp/design-qa/mobile.png`（390 × 844 手机结果），`tmp/design-qa/result-top.png`（完成状态），`tmp/design-qa/evidence.png`（证据对话框）。截图为本机验收产物，未纳入版本控制。
-- 1440 宽浏览器截图被宿主裁至 1324，已废弃该捕获作为完整页面证据；改为上述可完整捕获尺寸。默认 1280 × 720 也已检查，页面允许纵向滚动，无横向溢出。
-
-## Findings
-
-无剩余 P0/P1/P2 问题。保留以下实现约束与细微差异：
-
-- 字体：系统中文无衬线字体保留清晰层级、粗体标题和较轻辅助说明；来源是生成图，无法确定其真实字体。实现中文行高更宽松，未发现截字或重叠。
-- 间距：保留浅色左导航、白色主体、横向分隔线和下方主要操作；待办/结果采用三栏。入口角色选择集中于顶栏，省去重复选择框。1324 × 1024 下开始操作完整可见。
-- 色彩：低饱和绿用于品牌、选中与主要操作；暖白背景，灰绿辅助文字；不确定状态使用琥珀色，不把人工复核画成成功状态。
-- 图片：品牌使用生成的独立 PNG，已检查清晰度；标准图标使用 Phosphor MIT 素材。角色行统一使用 users 图标，未逐一复刻稿中的装饰圆底图标，属于 P3。
-- 文案：保留入口主标题和步骤结构；审批问题归属、回复记录、Gate、冲突、人工权限均来自真实后端。设计稿的讨论分支不能覆盖后端 HUMAN_REVIEW 结果。明确合成数据、离线模式与角色模拟边界。
-
-## 修复历史与复验
-
-- 回复回执与分析完成曾混在一起：服务端持久化后提供 saved_reply，界面分别展示保存与处理状态；浏览器观察到先保存再分析。测试覆盖执行失败仍保留回执、保存失败不发回执。
-- 更正不能沿用旧结论：创建 successor run，保留旧输入；合成审批从已批准改为未批准后，界面改为人工复核并展示未解决资源冲突。回归覆盖 successor 与旧记录保留。
-- 手机列表无返回入口：增加“返回详情”；390 × 844 实际点击入口和返回后，结果标题恢复可见，截图为 mobile.png。
-- 更正表单重复输入：自动带回已保存的回复和结构化审批日期；草稿优先。
-- 导航与长页滚动：进入页面滚动至顶部；同一导航再次点击也可退出手机列表。
-- 入口纵向密度：压缩入口分区与角色行间距，最终截图中主要按钮完整可见。
-
-## 交互与检查
-
-- 离线开始 → 定向问题 → 结构化审批回复 → 分配文字提案 → NO_MEETING 建议 → 合成决策负责人确认 → 完成，浏览器走通。
-- 更正已保存回复 → 新运行 → HUMAN_REVIEW，浏览器走通。
-- 查看证据来源、原文及保存回复；Escape 关闭后焦点回到触发按钮。
-- 手机导航与返回、390 宽无横向溢出；桌面 1280 与 1324 宽检查。
-- 浏览器捕获的 error 日志为空。
-- 132 项 unittest 全部通过；check_repo、compileall、JavaScript 语法、git diff --check 通过。
-
-## 未覆盖与后续
-
-- 未调用收费真实模型，中文 prompt 效果及真实模型延迟需单独验收。
-- 未验证生产部署、真实身份认证或多用户权限隔离；本次为现有合成演示的工作区实现。
-- 基于尚未合并的 T005 PR #16；集成主线需人工审核。
-- P3：可继续统一各角色图标、微调标题与按钮尺寸。无阻塞实现清单。
-
-## 2026-09-20 材料输入与 DeepSeek 增量验收
-
-本次用户要求将材料输入加入入口，因此入口表单长度属于明确的范围变更，不再按旧稿静态材料摘要的高度验收。
-新增议题、背景、决策问题、期限和四份可编辑材料；保留原有字体、色彩、导航和分区风格。
-桌面 1280 宽与窄屏输入框、折叠展开均已实际检查；修正无 type 输入框的样式及标题输入宽度。
-最终增量截图：`tmp/design-qa/material-input-desktop.png`；窄屏检查 `tmp/design-qa/material-input.png`（后续修正了文本框样式）。
-前端提交自定义标题和材料，通过真实 DeepSeek 联调到 COMPLETED；详情见 `docs/DEMO_WALKTHROUGH.md`。
-136 项测试通过。浏览器 error 日志为空。文本文件导入已实现，但尚未通过浏览器文件选择器单独验收。
-原“未调用收费模型”说明仅描述 9 月 19 日阶段，已由本次真实运行补充；未完成三次真人验收与公网部署。
-final result: passed
-
-## 2026-09-20 批判性审查后的修复验证
-
-此前受控流程通过不代表比赛最终验收。此次补上解释一致性、风险输入、授权恢复和草稿保护。
-浏览器复验：修改标题后风险为待确认，刷新后标题和风险均恢复；真实历史运行结果主体显示最终 READY / 0.72，原始过时说明折叠保留。
-截图：`tmp/audit-fixes/result.png`。主区为简短状态、未决事项与责任人，无原来重复的内部字段长段落。
-141 项测试通过；包含将过时模型文字注入 A11/A12 的回归，以及外网 Host 的无访问码/错误码/正确码读取。
-本次功能修复未新增付费模型验收，公网部署仍未完成。视觉检查无新增阻塞项。
-
-补充：原生 confirm 在内置浏览器阻塞了测试页，已替换为页面内二次确认。新页面已加载中文模板；由于遗留原生弹窗影响浏览器输入，页内二次确认的自动点击复验未能确认完成，不能算已验证交互。草稿刷新、风险重置与结果摘要在阻塞前已验证。
