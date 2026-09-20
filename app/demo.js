@@ -501,6 +501,7 @@ function failurePanel() {
       "agent.model-auth": "DeepSeek 密钥权限无效，请在后端更新配置。",
       "agent.model-credit": "DeepSeek 账户额度不足，请检查账户余额。",
       "agent.model-rate-limit": "DeepSeek 请求频率受限，请稍后重试。",
+      "agent.model-unavailable": "DeepSeek 生成服务繁忙（503），请稍后重新尝试。",
       "agent.model-transport": "模型网络或服务暂不可用，请检查连接后重试。",
     }[failure?.code] ||
     (failure?.category === "MODEL_TIMEOUT"
@@ -511,10 +512,10 @@ function failurePanel() {
       "本轮分析中断：" + reason,
       hasSaved
         ? "已保存的回复仍在记录中，尚未生成新的有效建议。可尝试恢复分析；如恢复失败，请交由人工处理。"
-        : "没有可确认的新增回复回执。请核对记录后重新开始或交由人工处理。",
+        : "本轮尚未形成有效建议。已提交的材料和失败记录仍保留，可用相同材料重新尝试。",
       "error",
     ) +
-    `<div class="actions">${hasSaved ? '<button class="primary" data-action="recover" data-mutation>从已保存回复恢复分析</button>' : ""}<button class="secondary" data-action="evidence">查看已保存记录</button><a href="#entry">开始新运行</a></div>`
+    `<div class="actions"><button class="primary" data-action="recover" data-mutation>${hasSaved ? "从已保存回复恢复分析" : "用已保存材料重新尝试"}</button><button class="secondary" data-action="evidence">查看已保存记录</button><a href="#entry">开始新运行</a></div>`
   );
 }
 function renderResult() {
@@ -535,7 +536,7 @@ function renderResult() {
     actor.participation === "CONFIRMED" &&
     actor.authority === "CONFIRMED";
   return `<button class="text-button queue-toggle" data-action="queue">查看本轮导航</button><div class="breadcrumb">决策结果 / Orbit · Lantern</div><div class="heading"><div><h1>${e(evaluated ? tr(g.recommendation) : r.status === "FAILED" ? "本轮处理失败" : "正在准备决策建议")}</h1><p class="subtitle">${complete ? "人工审核已记录" : "系统提供建议，最终由人决定。"}</p></div>${badge(statusText(), !complete)}</div>${r.status === "FAILED" ? failurePanel() : ""}${
-    !evaluated
+    r.status === "FAILED" ? "" : !evaluated
       ? `<p>当前阶段：${e(tr(d.workflow.stage === "HUMAN_REVIEW" ? "人工审核" : d.workflow.stage))}。请先处理待办或等待分析完成。</p><a href="#tasks">查看我的待办</a>`
       : `<section class="section"><h2>建议依据</h2>${finalReasons(d)}<details class="technical"><summary>查看原始分析说明（历史文案可能与最终状态不同）</summary><p>${e(tr(g.reason))}</p>${d.readiness.reasons.map((t) => `<p>${e(tr(t))}</p>`).join("")}</details>${d.workflow.flags.map((f) => badge(tr(f), true)).join(" ")}${evidenceButton("查看支撑依据")}</section>${
           g.attendee_role_ids.length
@@ -559,7 +560,9 @@ function renderResult() {
    .join("")}${openRequests()
    .map((q) => `<p>等待 ${e(roleName(q.to_role_id))}：${e(tr(q.question))}</p>`)
    .join("")}</section><section class="section"><h2>接下来由谁处理</h2>${
-   openRequests().length
+   r.status === "FAILED"
+     ? "<p>分析中断后尚无有效建议可确认。请稍后重新尝试，或由责任人根据已保存材料人工处理。</p>"
+     : openRequests().length
      ? openRequests()
          .map(
            (q) =>

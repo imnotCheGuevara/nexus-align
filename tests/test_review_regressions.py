@@ -138,6 +138,43 @@ class ReplyAndRetryTests(unittest.TestCase):
         self.assertEqual(result["run_record"]["status"], "FAILED")
         self.assertIn("PROCESSING_FAILURE", result["decision"]["workflow"]["flags"])
 
+    def test_provider_unavailable_is_explicit_and_keeps_bounded_retries(self):
+        for error in (ModelTransportError(True, 503),
+                      HTTPError("https://test.invalid", 503, "test", {}, None)):
+            with self.subTest(transport=type(error).__name__), patch.object(self.client, "call", side_effect=error) as call:
+                result = self.start(["A01"])
+            self.assertEqual(call.call_count, 2)
+            self.assertEqual(result["run_record"]["status"], "FAILED")
+            self.assertEqual(result["run_record"]["calls"][-1]["error"]["code"], "agent.model-unavailable")
+            self.assertEqual(result["decision"]["meeting_gate"]["recommendation"], "HUMAN_REVIEW")
+
+    def test_initial_failure_recovers_from_original_inputs_without_partial_outputs(self):
+        for failed_agent in ("A01", "A04"):
+            with self.subTest(failed_agent=failed_agent):
+                original_call = self.client.call
+                def unavailable(agent_id, *args, **kwargs):
+                    if agent_id == failed_agent:
+                        raise ModelTransportError(True, 503)
+                    return original_call(agent_id, *args, **kwargs)
+                with patch.object(self.client, "call", side_effect=unavailable):
+                    failed = self.start()
+                old = failed["run_record"]
+                self.assertEqual(old["status"], "FAILED")
+                job = {"job_id": "recovery-" + failed_agent, "status": "QUEUED"}
+                with patch.object(web_demo, "STORE", self.store), patch.object(web_demo, "orchestrator", return_value=self.o):
+                    with patch.object(self.o, "start", wraps=self.o.start) as restart:
+                        web_demo.execute(job, {"action": "recover", "mode": "MODEL", "run_id": old["run_id"]})
+                    seeded_artifacts = restart.call_args.args[1]
+                self.assertEqual(job["status"], "DONE")
+                new = job["result"]["run_record"]
+                self.assertEqual(new["supersedes_run_id"], old["run_id"])
+                self.assertNotEqual(new["run_id"], old["run_id"])
+                self.assertEqual(new["status"], "WAITING_FOR_INPUT")
+                self.assertEqual(self.store.load_run(old["run_id"]), old)
+                self.assertTrue(all(a["artifact_type"] in {"ISSUE_INPUT", "SOURCE_MATERIAL", "HUMAN_INPUT"}
+                                    for a in seeded_artifacts))
+                self.assertEqual(sum(a["artifact_type"] == "SOURCE_MATERIAL" for a in seeded_artifacts), 4)
+
     def test_schema_failure_retries_but_budget_auth_and_safety_failures_do_not(self):
         with patch.object(self.client, "call", side_effect=[({}, {}), (deepcopy(FIXTURE["A01"]), {})]) as call:
             result = self.start(["A01"])

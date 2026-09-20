@@ -203,6 +203,8 @@ class SemanticAgent(BaseAgent):
                     code = "agent.model-credit"
                 elif status_code == 429:
                     code = "agent.model-rate-limit"
+                elif status_code == 503:
+                    code = "agent.model-unavailable"
             return self._envelope(request, "FAILED", [], [], [], {
                 "code": code, "category": category,
                 "message": "Model call or structured output validation failed; no candidate was applied.", "retryable": retryable})

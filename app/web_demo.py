@@ -125,10 +125,20 @@ def execute(job, payload):
                     raise ValueError("Only failed runs can be recovered")
                 waiting = [STORE.load_snapshot(run_id, sid) for sid in previous["decision_snapshot_ids"]
                            if STORE.load_snapshot(run_id, sid)["workflow"]["status"] == "WAITING_FOR_INPUT"]
-                if not waiting:
-                    raise ValueError("No waiting checkpoint to recover")
                 artifacts = [a for a in STORE.load_artifacts(run_id) if a["artifact_type"] != "DECISION_VIEW"]
-                result = o.start(waiting[-1], artifacts, plan=FEEDBACK_PLAN, supersedes_run_id=run_id)
+                if waiting:
+                    result = o.start(waiting[-1], artifacts, plan=FEEDBACK_PLAN, supersedes_run_id=run_id)
+                else:
+                    # Initial analysis can fail before its first waiting checkpoint.
+                    # Start a linked successor from original inputs, not partial outputs.
+                    initial = STORE.load_snapshot(run_id, previous["decision_snapshot_ids"][0])
+                    original = [a for a in artifacts if a["artifact_type"] in
+                                {"ISSUE_INPUT", "SOURCE_MATERIAL", "HUMAN_INPUT"}]
+                    has_answers = any(a["artifact_type"] == "HUMAN_INPUT" and
+                                      a["content"].get("answers") for a in original)
+                    result = o.start(initial, original,
+                                     plan=CORRECTION_PLAN if has_answers else START_PLAN,
+                                     supersedes_run_id=run_id)
             elif payload["action"] == "review":
                 if not payload.get("reason", "").strip():
                     raise ValueError("Human review requires a reason")
