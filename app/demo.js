@@ -209,7 +209,7 @@ const state = {
   reviewReason: "",
   correctionReason: "",
   additionalFacts: "",
-  outcome: "HUMAN_REVIEW",
+  outcome: "",
 };
 const lastArtifact = (type) =>
   state.current?.artifacts.filter((a) => a.artifact_type === type).at(-1)
@@ -521,6 +521,14 @@ function failurePanel() {
     `<div class="actions"><button class="primary" data-action="recover" data-mutation>${hasSaved ? "从已保存回复恢复分析" : "用已保存材料重新尝试"}</button><button class="secondary" data-action="evidence">查看已保存记录</button><a href="#entry">开始新运行</a></div>`
   );
 }
+const REVIEW_CHOICES = {
+  NO_MEETING: "无需开会，异步处理",
+  MEETING: "召集必要角色讨论",
+  DEFER: "暂缓决定，转人工复核",
+};
+function reviewForm() {
+  return `<form id="review-form"><label class="field"><span>我的最终决定（必选）</span><select name="outcome" required><option value="">请选择你要保存的决定</option>${Object.entries(REVIEW_CHOICES).map(([value, label]) => `<option value="${value}" ${state.outcome === value ? "selected" : ""}>${e(label)}</option>`).join("")}</select></label><label class="field"><span>决定理由（必填）</span><textarea name="reason" required maxlength="4000" placeholder="说明为什么选择上面的决定。新事实请通过“补充事实”重新分析。">${e(state.reviewReason)}</textarea></label><p id="review-preview" aria-live="polite">${state.outcome && REVIEW_CHOICES[state.outcome] ? `将保存：${e(REVIEW_CHOICES[state.outcome])}` : "请选择最终决定；填写理由不会自动改变选择。"}</p><small>这一步记录处理决定，不会自动安排会议或分配资源。</small><div class="actions"><button class="primary" type="submit">保存所选决定</button><button class="text-button" type="button" data-action="correction">补充事实并重新分析</button></div></form>`;
+}
 function renderResult() {
   if (!state.current) return '<div class="empty"><h1>尚未生成建议</h1><a href="#entry">前往决策入口</a></div>';
   const d = state.current.decision, r = state.current.run_record, g = d.meeting_gate;
@@ -531,12 +539,13 @@ function renderResult() {
   const canReview = r.status === "AWAITING_HUMAN" && actor?.responsibilities.includes("DECISION_AUTHORITY") && actor.participation === "CONFIRMED" && actor.authority === "CONFIRMED";
   const conflicts = d.conflicts.filter(c => c.blocking && c.status !== "RESOLVED");
   const gaps = d.evidence_gaps.filter(x => x.blocking && !["RESOLVED", "WAIVED_BY_HUMAN"].includes(x.status));
-  const title = failed ? "分析未完成，当前不用审批" : complete ? ((d.human_review.action?.selected_outcome || g.recommendation) === "HUMAN_REVIEW" ? "已确认转人工处理" : "最终决定已保存") : waiting ? "先补齐事实，再形成建议" : evaluated ? ({NO_MEETING:"建议无需开会，异步处理", MEETING:"建议召集必要角色讨论", HUMAN_REVIEW:"需要负责人进一步判断"}[g.recommendation]) : "正在分析，暂不需要确认";
+  const finalOutcome = d.human_review.action?.selected_outcome || g.recommendation;
+  const title = failed ? "分析未完成，当前不用审批" : complete ? (["HUMAN_REVIEW", "DEFER", "REJECT_PROCESS"].includes(finalOutcome) ? "已确认转人工处理" : "最终决定已保存") : waiting ? "先补齐事实，再形成建议" : evaluated ? ({NO_MEETING:"建议无需开会，异步处理", MEETING:"建议召集必要角色讨论", HUMAN_REVIEW:"需要负责人进一步判断"}[g.recommendation]) : "正在分析，暂不需要确认";
   const subtitle = failed ? "已保存的材料与回复仍在。恢复分析后，才会生成可确认的建议。" : complete ? "这轮审核已结束；补充新事实可建立新一轮分析。" : waiting ? "请由对应负责人回答下列问题；回复后系统会重新分析。" : evaluated ? "请先核对下方依据，再决定接受建议或选择其他处理方式。" : "分析完成后，会列出建议、阻塞事项和下一步。";
   const step = complete ? 3 : evaluated ? 2 : waiting ? 0 : 1;
   const steps = ["事实补齐", "Agent 分析", "负责人决定"];
   const history = d.conflicts.map(c => `<div class="list-row"><strong>${e(tr(c.type))} · ${e(tr(c.status))}</strong><p>${e(tr(c.summary))}</p><small>${c.blocking && c.status !== "RESOLVED" ? "必须先处理" : "已解决或不阻塞当前方案"} · ${c.role_ids.map(roleName).map(e).join("、")}</small></div>`).join("");
-  const review = complete ? notice("人工审核已保存", `最终记录：${tr(d.human_review.action?.selected_outcome || g.recommendation)}。会议建议已记录，不代表已执行资源分配。`) + `<p>${e(d.human_review.action?.reason || "")}</p>` : r.status === "AWAITING_HUMAN" ? (canReview ? `<form id="review-form"><label class="field"><span>审核理由（必填，不会触发重新分析）</span><textarea name="reason" required maxlength="4000" placeholder="仅记录确认或覆盖当前建议的理由；有新事实请使用下方重新分析。">${e(state.reviewReason)}</textarea></label><label class="field"><span>如果不接受，改为</span><select name="outcome">${["NO_MEETING", "MEETING", "HUMAN_REVIEW"].map((o) => `<option value="${o}" ${state.outcome === o ? "selected" : ""}>${e(tr(o))}</option>`).join("")}</select></label><div class="actions"><button class="primary" type="submit" value="CONFIRM">${({NO_MEETING:"接受无需开会建议", MEETING:"接受开会讨论建议", HUMAN_REVIEW:"确认转人工处理"})[g.recommendation]}</button><button class="secondary" type="submit" value="OVERRIDE">保存我的替代决定</button><button class="text-button" type="button" data-action="correction">补充事实或纠正</button></div></form>` : notice("等待决策负责人审核", "当前角色不能提交最终审核。请切换到已确认的项目组合负责人。", "warn") + `<button class="secondary" data-role="role.portfolio-director" data-page="result">切换为项目组合负责人</button>`) : "";
+  const review = complete ? notice("人工审核已保存", `最终记录：${REVIEW_CHOICES[finalOutcome] || tr(finalOutcome)}。会议建议已记录，不代表已执行资源分配。`) + `<p>${e(d.human_review.action?.reason || "")}</p>` : r.status === "AWAITING_HUMAN" ? (canReview ? reviewForm() : notice("等待决策负责人审核", "当前角色不能提交最终审核。请切换到已确认的项目组合负责人。", "warn") + `<button class="secondary" data-role="role.portfolio-director" data-page="result">切换为项目组合负责人</button>`) : "";
   return `<div class="breadcrumb">决策结果 / Orbit · Lantern</div>
     <ol class="decision-steps" aria-label="决策进度">${steps.map((label,i) => `<li class="${i < step ? "done" : i === step ? "current" : "pending"}"><span class="step-number">${i+1}</span><strong>${label}</strong><small>${failed && i === 0 ? "已保存，待核对" : i < step ? "已完成" : i === step ? (failed ? "分析中断" : waiting ? "待补充" : "进行中") : "未开始"}</small></li>`).join("")}</ol>
     <section class="decision-hero"><span class="stage-label">${e(statusText())}</span><h1>${title}</h1><p>${subtitle}</p>${failed ? `<div class="actions"><button class="primary" data-action="recover" data-mutation>用已保存内容恢复分析</button><button class="text-button" data-action="evidence">查看已保存内容</button></div>` : waiting ? '<a class="primary" href="#tasks">前往我的待办</a>' : ""}</section>
@@ -740,7 +749,9 @@ async function pollJob(id) {
         `?run=${encodeURIComponent(state.current.run_record.run_id)}#${state.page}`,
       );
       render();
-      announce(state.receipt ? "回复已保存，分析已更新" : statusText());
+      announce(state.receipt
+        ? (state.current.run_record.status === "FAILED" ? "回复已保存，但分析失败，请查看错误说明" : "回复已保存，分析已更新")
+        : statusText());
       return;
     }
     await new Promise((r) => setTimeout(r, 900));
@@ -917,6 +928,9 @@ document.addEventListener("input", (ev) => {
   if (f.id === "review-form") {
     state.reviewReason = data.get("reason");
     state.outcome = data.get("outcome");
+    $("review-preview").textContent = REVIEW_CHOICES[state.outcome]
+      ? `将保存：${REVIEW_CHOICES[state.outcome]}`
+      : "请选择最终决定；填写理由不会自动改变选择。";
   }
   if (f.id === "correction-form") {
     state.correctionReason = data.get("reason");
@@ -1003,14 +1017,15 @@ document.addEventListener("submit", async (ev) => {
     });
   }
   if (f.id === "review-form") {
-    if (!data.get("reason").trim()) return;
+    const outcome = data.get("outcome");
+    if (!data.get("reason").trim() || !REVIEW_CHOICES[outcome]) return;
     action({
       action: "review",
       run_id: state.current.run_record.run_id,
       actor_role_id: state.role,
-      review_action: ev.submitter.value,
+      review_action: outcome === state.current.decision.meeting_gate.recommendation ? "CONFIRM" : "OVERRIDE",
       reason: data.get("reason").trim(),
-      selected_outcome: data.get("outcome"),
+      selected_outcome: outcome,
     });
   }
   if (f.id === "correction-form") {

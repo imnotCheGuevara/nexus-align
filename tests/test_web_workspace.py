@@ -104,6 +104,63 @@ class ReplyReceiptTests(unittest.TestCase):
         self.assertNotEqual(successor['status'], 'COMPLETED')
 
 
+class HumanReviewSubmissionTests(unittest.TestCase):
+    def setUp(self):
+        from tests.test_semantic_agents import ReplayClient
+        from app.semantic_agents import semantic_agents
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.store = JsonRunStore(Path(folder.name))
+        agents = semantic_agents(ReplayClient())
+        for agent in agents.values():
+            agent.mode = 'MOCK'
+        self.o = Orchestrator(agents, self.store)
+        decision, artifacts = load_demo_inputs(DEFAULT_PACKAGE, True)
+        initial = self.o.start(decision, artifacts, plan=web_demo.START_PLAN)
+        self.run_id = initial['run_record']['run_id']
+        reply = human_input('TEST-review-input', answers={'request.orbit.asset-approval': {
+            'response': 'TEST Approved on 16 September 2026.'}})
+        self.awaiting = self.o.resume(self.run_id, [reply], web_demo.FEEDBACK_PLAN)
+        self.assertEqual(self.awaiting['run_record']['status'], 'AWAITING_HUMAN')
+        self.assertEqual(self.awaiting['decision']['meeting_gate']['recommendation'], 'NO_MEETING')
+
+    def submit(self, action, outcome):
+        job = {'job_id': 'e' * 32, 'status': 'QUEUED'}
+        with patch.object(web_demo, 'STORE', self.store), patch.object(web_demo, 'orchestrator', return_value=self.o):
+            web_demo.execute(job, {'action': 'review', 'mode': 'DETERMINISTIC', 'run_id': self.run_id,
+                                  'actor_role_id': 'role.portfolio-director', 'review_action': action,
+                                  'selected_outcome': outcome, 'reason': 'TEST automatic regression; not human acceptance'})
+        return job
+
+    def test_legacy_human_review_choice_maps_to_contract_defer(self):
+        job = self.submit('OVERRIDE', 'HUMAN_REVIEW')
+        self.assertEqual(job['status'], 'DONE')
+        decision = job['result']['decision']
+        self.assertEqual(decision['human_review']['action']['selected_outcome'], 'DEFER')
+        self.assertEqual(decision['meeting_gate']['recommendation'], 'HUMAN_REVIEW')
+        self.assertEqual(job['result']['run_record']['status'], 'COMPLETED')
+
+    def test_confirmation_cannot_silently_ignore_different_choice(self):
+        job = self.submit('CONFIRM', 'HUMAN_REVIEW')
+        self.assertEqual(job['status'], 'ERROR')
+        self.assertIn('不一致', job['error'])
+        self.assertEqual(self.store.load_run(self.run_id), self.awaiting['run_record'])
+        self.assertNotIn('action', self.awaiting['decision']['human_review'])
+
+    def test_defer_is_saved_without_model_reanalysis(self):
+        job = self.submit('OVERRIDE', 'DEFER')
+        self.assertEqual(job['status'], 'DONE')
+        self.assertEqual(job['result']['run_record']['calls'], self.awaiting['run_record']['calls'])
+        self.assertEqual(job['result']['decision']['human_review']['action']['selected_outcome'], 'DEFER')
+
+    def test_repeated_review_reports_stale_state_without_overwriting(self):
+        first = self.submit('OVERRIDE', 'DEFER')
+        second = self.submit('CONFIRM', 'NO_MEETING')
+        self.assertEqual(second['status'], 'ERROR')
+        self.assertIn('不等待审核', second['error'])
+        self.assertEqual(self.store.load_run(self.run_id), first['result']['run_record'])
+
+
 if __name__ == '__main__':
     unittest.main()
 

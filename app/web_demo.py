@@ -2,6 +2,7 @@
 
 import hmac
 import json
+import logging
 import os
 import time
 from pathlib import Path
@@ -16,7 +17,7 @@ from app.agents import default_agents
 from app.model_budget import DeepSeekClient, budget_limits, BudgetExceeded, ModelTransportError, ModelOutputError
 from urllib.error import HTTPError, URLError
 from app.semantic_agents import semantic_agents
-from app.orchestrator import Orchestrator, OrchestratorConfig
+from app.orchestrator import Orchestrator, OrchestratorConfig, OrchestrationError
 from app.store import JsonRunStore, StoreError
 
 from app.local_config import load_local_config
@@ -150,8 +151,13 @@ def execute(job, payload):
                 if (actor is None or "DECISION_AUTHORITY" not in actor["responsibilities"]
                         or actor["participation"] != "CONFIRMED" or actor["authority"] != "CONFIRMED"):
                     raise DemoActionError("只有已确认的决策负责人可以提交最终审核。请选择项目组合负责人。")
+                outcome = payload.get("selected_outcome")
+                # Older browsers used a Gate enum where V1 requires a human action.
+                # Deferring is the contract's explicit route to human review.
+                if payload["review_action"] == "OVERRIDE" and outcome == "HUMAN_REVIEW":
+                    outcome = "DEFER"
                 result = o.human_action(payload["run_id"], payload["actor_role_id"], payload["review_action"],
-                                        payload["reason"], payload.get("selected_outcome"))
+                                        payload["reason"], outcome)
             elif payload["action"] == "correct":
                 if not payload.get("reason", "").strip():
                     raise ValueError("Correction requires reason")
@@ -188,6 +194,16 @@ def execute(job, payload):
             job.update(status="DONE", result={**result, "artifacts": outputs, "mode": mode})
     except DemoActionError as error:
         job.update(status="ERROR", error=str(error))
+    except OrchestrationError as error:
+        messages = {
+            "confirmation conflicts with selected outcome": "所选决定与接受建议按钮不一致。请刷新页面，选择唯一的最终决定后提交。",
+            "invalid override outcome": "最终决定选项无效，请刷新页面后重新选择。",
+            "run is not awaiting human review": "本轮当前不等待审核，可能已完成。请刷新运行记录核对最终决定。",
+            "only waiting runs can be resumed": "本轮状态已变化，请刷新后再提交回复。",
+            "human review requires a reason": "请填写审核理由后提交。",
+        }
+        job.update(status="ERROR", error_code="review.invalid-action",
+                   error=messages.get(str(error), "运行校验未通过；原记录保留，请核对当前状态。"))
     except BudgetExceeded:
         job.update(status="ERROR", error="调用预算或单次输入上限已达到；未发送新的模型请求。请检查预算或缩短材料。")
     except (TimeoutError, URLError):
@@ -196,7 +212,10 @@ def execute(job, payload):
         job.update(status="ERROR", error="DeepSeek 请求失败，请检查密钥权限、账户额度或服务可用性后重试。")
     except ModelOutputError:
         job.update(status="ERROR", error="模型返回的内容不完整；未采用该结果，请重试或交人工复核。")
-    except Exception:
+    except Exception as error:
+        # Diagnose failures without logging keys, request bodies or human prose.
+        logging.getLogger(__name__).error("demo_action_failed action=%s error_type=%s job=%s",
+                                         payload.get("action"), type(error).__name__, job.get("job_id"))
         job.update(status="ERROR", error="运行内部校验失败；未产生有效建议。请查看运行记录或交人工复核。")
     finally:
         with JOBS_LOCK:
@@ -340,7 +359,8 @@ class Handler(BaseHTTPRequestHandler):
                 if sum(job["status"] in {"QUEUED", "RUNNING"} for job in JOBS.values()) >= MAX_PENDING_JOBS:
                     return self.send(429, {"error": "演示队列已满，请稍后重试。"})
                 identifier = uuid4().hex
-                job = {"status": "QUEUED", "job_id": identifier, "boot_id": BOOT_ID}
+                job = {"status": "QUEUED", "job_id": identifier, "boot_id": BOOT_ID,
+                       "action": payload["action"], "run_id": payload.get("run_id")}
                 STORE._write(STORE.root / "jobs" / (identifier + ".json"), job)
                 JOBS[identifier] = job
             try:

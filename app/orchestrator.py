@@ -188,6 +188,14 @@ class Orchestrator:
         decision = self.store.load_snapshot(
             run_id, record["decision_snapshot_ids"][-1]
         )
+        if action_type not in {"CONFIRM", "OVERRIDE"}:
+            raise OrchestrationError("unknown human action")
+        if not isinstance(reason, str) or not reason.strip():
+            raise OrchestrationError("human review requires a reason")
+        if action_type == "CONFIRM" and selected_outcome not in {None, decision["meeting_gate"]["recommendation"]}:
+            raise OrchestrationError("confirmation conflicts with selected outcome")
+        if action_type == "OVERRIDE" and selected_outcome not in {"NO_MEETING", "MEETING", "DEFER", "REJECT_PROCESS"}:
+            raise OrchestrationError("invalid override outcome")
         actor = next((role for role in decision["roles"] if role["role_id"] == actor_role_id), None)
         if (actor is None or "DECISION_AUTHORITY" not in actor["responsibilities"]
                 or actor["participation"] != "CONFIRMED" or actor["authority"] != "CONFIRMED"):
