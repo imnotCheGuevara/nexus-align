@@ -33,6 +33,15 @@ class ModelEvaluationTests(unittest.TestCase):
         self.assertIn('不是一次无中断', page)
         self.assertIn('不是', page)
         self.assertIn('¥4.6737', page)
+        final=json.loads((root/'final/model-report.json').read_text())
+        verification=json.loads((root/'final/verification.json').read_text())
+        page=render(final, verification)
+        self.assertIn('最终版本三轮评估已完成：10/12', page)
+        self.assertIn('¥2.7076', page)
+        self.assertIn('¥7.3813 / ¥10', page)
+        self.assertNotIn('未重新完成整套', page)
+        final['experiment_complete']=False
+        self.assertNotIn('最终版本三轮评估已完成', render(final, verification))
 
     def test_experiment_ids_preserve_history_and_reject_path_traversal(self):
         from scripts.evaluate_t006_model import experiment_run_id
