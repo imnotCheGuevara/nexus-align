@@ -34,6 +34,13 @@ class ModelEvaluationTests(unittest.TestCase):
         self.assertIn('不是', page)
         self.assertIn('¥4.6737', page)
 
+    def test_experiment_ids_preserve_history_and_reject_path_traversal(self):
+        from scripts.evaluate_t006_model import experiment_run_id
+        from app.store import StoreError
+        self.assertEqual(experiment_run_id('approved', 1), 'run.t006.approved.1')
+        self.assertEqual(experiment_run_id('approved', 1, 'run.t006.final'), 'run.t006.final.approved.1')
+        with self.assertRaises(StoreError): experiment_run_id('approved', 1, '../escape')
+
     def test_fact_oracle_rejects_wrong_capacity_and_approval_date(self):
         from scripts.evaluate_t006_model import ROOT
         expected = json.loads((ROOT/'examples/evaluation/model-expectations.json').read_text())

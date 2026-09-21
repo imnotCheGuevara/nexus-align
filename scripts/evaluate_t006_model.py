@@ -52,6 +52,11 @@ def model_inputs(case):
     return build_initial_decision(artifacts[0]['content']), artifacts
 
 
+def experiment_run_id(case_id, repetition, prefix='run.t006'):
+    """A separate experiment keeps old records and the shared budget intact."""
+    return JsonRunStore._id(f"{prefix}.{case_id}.{repetition}")
+
+
 def load_settings(path):
     """Only allowlisted values; no shell evaluation or credential logging."""
     allowed = {'DEEPSEEK_API_KEY', 'NEXUS_HTTP_TRANSPORT', 'NEXUS_BUDGET_CNY', 'NEXUS_MAX_MODEL_CALLS'}
@@ -117,6 +122,9 @@ def write_report(output, rows, settings, stem="model-report"):
                              'System execution time is not human decision latency.',
                              'Budget ledger uses repository rate assumptions, not an invoice.',
                              'Single synthetic resource-conflict domain; annotations await human review.']}
+    baseline = settings.get('budget_at_start', {'calls': 0, 'upper_cny': 0})
+    report['experiment_budget'] = {'calls': report['budget']['calls'] - baseline['calls'],
+        'upper_cny': round(report['budget']['reserved_upper_cny'] - baseline['upper_cny'], 6)}
     (output/(stem+'.json')).write_text(json.dumps(report, indent=2)+'\n')
     lines = ['# T-006 real-model evaluation', '', f"Model: {settings['model']['model']}; prompt: {settings['model']['prompt_version']}.",
              f"Commit: `{settings['commit']}`; repetitions requested: {settings['repetitions']}.", '',
@@ -174,6 +182,7 @@ def main():
     parser.add_argument('--report-only', action='store_true', help='Re-score saved evidence without model calls')
     parser.add_argument('--output', type=Path, default=ROOT/'tmp/t006-model')
     parser.add_argument('--repetitions', type=int, default=3)
+    parser.add_argument('--run-prefix', default='run.t006')
     parser.add_argument('--budget-cny', type=float, default=4.5)
     args = parser.parse_args()
     if args.report_only:
@@ -195,7 +204,17 @@ def main():
     client = DeepSeekClient(args.output/'budget.json', limit=args.budget_cny, timeout=45)
     suite = json.loads(CASES.read_text())
     cases = suite['cases']
-    settings = {'storage': 'postgresql' if os.getenv('DATABASE_URL') else 'json', 'mode': 'LIVE_MODEL_SCRIPTED_TEST', 'model': SemanticAgent.model_info,
+    for case in cases:
+        experiment_run_id(case['id'], args.repetitions, args.run_prefix)
+    if os.getenv('DATABASE_URL'):
+        from app.postgres_store import read_budget
+        initial_entries = read_budget()['entries']
+    else:
+        initial_entries = []
+    settings = {'run_prefix': args.run_prefix,
+                'budget_at_start': {'calls': sum(e.get('status') != 'IMPORTED' for e in initial_entries),
+                                    'upper_cny': sum(e['charged_upper_cny'] for e in initial_entries)},
+                'storage': 'postgresql' if os.getenv('DATABASE_URL') else 'json', 'mode': 'LIVE_MODEL_SCRIPTED_TEST', 'model': SemanticAgent.model_info,
                 'created_at': datetime.now(timezone.utc).isoformat(),
                 'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                 'runner_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -207,7 +226,7 @@ def main():
     write_report(args.output, rows, settings)
     for repetition in range(1, args.repetitions+1):
         for case in cases:
-            run_id = f"run.t006.{case['id']}.{repetition}"
+            run_id = experiment_run_id(case['id'], repetition, args.run_prefix)
             started = time.monotonic()
             print(f'START {run_id}', flush=True)
             try:
