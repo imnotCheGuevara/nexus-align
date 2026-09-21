@@ -169,3 +169,8 @@ python3 scripts/evaluate_t006_model.py --config <untracked-config-path> --output
 ### 继续验证结果
 
 受校验的 A11/A12 末段恢复已通过真实模型 HTTP 验证，并完成 TEST 脚本人工确认、无本地文件的 SQL 回读。新增两次付费请求，累计保守估算 4.673718 元，仍低于 5 元。证据为 `examples/evaluation/postgres/continuation.json`。前次失败与固定 10/12 评估保持原样；恢复成功不代表最终版本完成了新一轮无中断三次重复评估。
+
+
+## 提交审核前验收对照（2026-09-21）
+
+Issue #6 的指标定义、门槛、固定样例、基线及限制均已有交付。由于本轮扩展到 PostgreSQL、独立管理员和末段恢复的跨模块集成，现在按 INTEGRATION 原因补充 [集成审核交接](handoffs/2026-09-21-yang-t006-integration-review.md)，满足 Issue 的第五项验收，并取代前文早期“不新增 handoff”的安排。当前只表示具备提交审核条件，不表示已获人类批准或已合并。
