@@ -16,6 +16,7 @@ from app.postgres_store import PostgresRunStore, connection, budget_transaction,
 from app.orchestrator import Orchestrator
 from app.agents import default_agents
 from test_orchestrator import OrchestratorTests, NOW
+from test_review_checkpoint import ReviewCheckpointTests
 from test_review_regressions import WebAdmissionTests, ReplyAndRetryTests
 from app import web_demo
 from http.server import ThreadingHTTPServer
@@ -146,11 +147,22 @@ class PostgresRecovery(unittest.TestCase):
         self.o = self.orchestrator(self.client)
 
 
+class PostgresCheckpoint(unittest.TestCase):
+    failed = ReviewCheckpointTests.failed
+    test_validated_tail_recovery = ReviewCheckpointTests.test_tail_recovery_reuses_verified_upstream_and_keeps_human_authority
+
+    def setUp(self):
+        ReviewCheckpointTests.setUp(self)
+        self.store = PostgresRunStore(self.store.root)
+        with connection() as db: db.execute('TRUNCATE nexus_documents')
+        self.o = Orchestrator(self.handlers, self.store)
+
+
 if __name__ == '__main__':
     url = os.environ.get('NEXUS_TEST_DATABASE_URL', '')
     if not urlsplit(url).path.endswith('_test'):
         raise SystemExit('Use a dedicated database whose name ends with _test (tables are cleared).')
     with patch.dict(os.environ, {'DATABASE_URL':url, 'NEXUS_PRIOR_SPEND_CNY':'0'}):
-        suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(cls) for cls in (PostgresFlows, PostgresHTTP, PostgresRecovery))
+        suite = unittest.TestSuite(unittest.defaultTestLoader.loadTestsFromTestCase(cls) for cls in (PostgresFlows, PostgresHTTP, PostgresRecovery, PostgresCheckpoint))
         result = unittest.TextTestRunner(verbosity=2).run(suite)
     raise SystemExit(not result.wasSuccessful())

@@ -24,7 +24,17 @@ def render(report, verification=None):
     measured = sum('metrics' in r for r in rows)
     verification_html = ''
     if verification:
-        verification_html = f"""<h2>全流程复查与当前限制</h2><div class="note"><p>真实 SQL 集成：{verification['sql_integration_tests']} 项通过；代码回归：{verification['unit_tests']} 项通过。数据库重启前后 {verification['persisted_documents']} 条记录校验一致。</p><p>本轮所有调用累计预算估算：<b>¥{verification['task_upper_cny']:.4f} / ¥5</b>，共 {verification['paid_attempts']} 次请求尝试。</p><p><b>真实模型 HTTP 完整链路尚未通过。</b>首次尝试和三次恢复均保留：引用 ID 混用、恢复快照混用已经修正并有回归检查；随后模型超时及调用次数保护仍阻止最后完成。</p><p>固定 12 次评估使用 semantic-2.0.8；后续修复使用 semantic-2.0.9，未重新完成整套三轮评估。不能将上述 10/12 宣称为最终版本全流程成功率。</p></div>"""
+        recovery = verification.get('recovery')
+        if recovery:
+            outcome = '恢复链路已通过' if recovery['passed'] else '恢复链路尚未通过'
+            detail = (f"<b>{outcome}。</b>本次新增 {recovery['additional_calls']} 次真实模型请求，"
+                      f"费用保守估算 ¥{recovery['additional_upper_cny']:.4f}。"
+                      "从已验证的父运行快照补跑 A11/A12；成功后完成脚本人工确认与 SQL 回读。"
+                      "这是带失败历史的恢复验证，不是一次无中断的 12-Agent 执行，也不是真实用户验收。")
+        else:
+            detail = ("<b>真实模型 HTTP 完整链路尚未通过。</b>首次尝试和三次恢复均保留：引用 ID 混用、恢复快照混用已经修正并有回归检查；"
+                      "随后模型超时及调用次数保护仍阻止最后完成。")
+        verification_html = f"""<h2>全流程复查与当前限制</h2><div class="note"><p>真实 SQL 集成：{verification['sql_integration_tests']} 项通过；代码回归：{verification['unit_tests']} 项通过。数据库重启前后 {verification['persisted_documents']} 条记录校验一致。</p><p>本轮所有调用累计预算估算：<b>¥{verification['task_upper_cny']:.4f} / ¥5</b>，共 {verification['paid_attempts']} 次请求尝试。</p><p>{detail}</p><p>固定 12 次评估使用 semantic-2.0.8；后续修复使用 semantic-2.0.9，未重新完成整套三轮评估。不能将上述 10/12 宣称为最终版本全流程成功率。</p></div>"""
     return f'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexus Align · T-006 评估成果</title><style>
 *{{box-sizing:border-box}}body{{margin:0;background:#f0f4f6;color:#19303e;font:16px/1.7 system-ui,sans-serif}}main{{max-width:1120px;margin:auto;padding:48px 28px}}header{{border-left:5px solid #13897f;padding-left:24px}}small{{letter-spacing:.14em;color:#337a78}}h1{{font-size:38px;margin:10px 0}}h2{{font-size:23px;margin-top:36px}}.cards{{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:30px 0}}article{{background:#fff;border:1px solid #dce4e9;border-radius:10px;padding:22px}}article b{{display:block;font-size:28px;margin:8px 0}}article span,.muted{{color:#5b7180;font-size:14px}}table{{width:100%;border-collapse:collapse;background:white;text-align:left}}td,th{{border-bottom:1px solid #dce4e9;padding:13px}}.scroll{{overflow:auto}}.note{{background:#e3efed;padding:20px;border-radius:10px}}li{{margin:10px 0}}footer{{margin-top:36px;font-size:13px;color:#657984;overflow-wrap:anywhere}}@media(max-width:760px){{.cards{{grid-template-columns:repeat(2,1fr)}}h1{{font-size:29px}}main{{padding:28px 18px}}article b{{font-size:24px}}}}@media print{{body{{background:white}}main{{padding:0}}article{{break-inside:avoid}}}}</style>
 <main><header><small>NEXUS ALIGN / T-006</small><h1>让评估结果可核查</h1><p>真实模型 × PostgreSQL 持久化 × 固定测试标注</p><p class="muted">{e(report['model']['model'])} · {e(report['model']['prompt_version'])} · {e(report['created_at'])}<br>已执行 {attempted} / {report['planned_runs']} 次计划评估；所有失败均保留。</p></header>

@@ -135,8 +135,10 @@ def execute(job, payload):
                 # A waiting snapshot may predate newer A02 outputs from a failed
                 # feedback pass. Rebuild from source and human events together;
                 # never combine old gaps with a newer retrieval artifact.
-                result = o.recompute(run_id, [],
-                                     plan=CORRECTION_PLAN if has_answers else START_PLAN)
+                result = o.recover_review_checkpoint(run_id)
+                if result is None:
+                    result = o.recompute(run_id, [],
+                                         plan=CORRECTION_PLAN if has_answers else START_PLAN)
             elif payload["action"] == "review":
                 if not payload.get("reason", "").strip():
                     raise ValueError("Human review requires a reason")

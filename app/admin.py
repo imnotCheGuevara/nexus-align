@@ -25,7 +25,9 @@ def overview():
     fields = ('run_id', 'status', 'started_at', 'updated_at', 'errors')
     report_path = os.getenv('NEXUS_EVALUATION_REPORT')
     report = json.loads(Path(report_path).read_text()) if report_path and Path(report_path).is_file() else None
-    return {'database': {'engine': 'PostgreSQL', 'version': version, 'documents': count},
+    continuation_path = os.getenv('NEXUS_EVALUATION_CONTINUATION')
+    continuation = json.loads(Path(continuation_path).read_text()) if continuation_path and Path(continuation_path).is_file() else None
+    return {'continuation': continuation, 'database': {'engine': 'PostgreSQL', 'version': version, 'documents': count},
             'budget': {'limit_cny': limit, 'charged_upper_cny': round(spent, 6),
                        'remaining_cny': round(max(0, limit-spent), 6),
                        'calls': sum(e.get('status') != 'IMPORTED' for e in entries),

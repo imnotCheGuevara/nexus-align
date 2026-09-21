@@ -100,6 +100,14 @@ def main():
         if result.get('run_id'):
             export_run(web.STORE,result['run_id'],args.output)
             result['audit']=audit(args.output/'runs'/result['run_id'])
+            record=web.STORE.load_run(result['run_id'])
+            parent=record.get('supersedes_run_id')
+            if parent and len(record['calls']) <= 4:
+                export_run(web.STORE,parent,args.output)
+                result['checkpoint_parent_audit']=audit(args.output/'runs'/parent)
+                result['lineage_successful_model_agents']=sorted(set(result['audit']['successful_model_agents']) |
+                    set(result['checkpoint_parent_audit']['successful_model_agents']))
+                result['recovery_scope']='Validated parent checkpoint plus current tail; not a fresh uninterrupted 12-agent run.'
         (args.output/'http-report.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
         (args.output/'task-budget.json').write_text(json.dumps(after,indent=2)+'\n')
         print(json.dumps({k:v for k,v in result.items() if k!='audit'},ensure_ascii=False,indent=2))

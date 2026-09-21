@@ -21,6 +21,19 @@ class ModelEvaluationTests(unittest.TestCase):
         self.assertIn('&lt;script&gt;',page)
         self.assertNotIn('<script>unsafe',page)
 
+    def test_showcase_labels_checkpoint_success_separately_from_fixed_suite(self):
+        from scripts.render_t006_showcase import render
+        from scripts.evaluate_t006_model import ROOT
+        root=ROOT/'examples/evaluation/postgres'
+        report=json.loads((root/'model-report.json').read_text())
+        continuation=json.loads((root/'continuation.json').read_text())
+        page=render(report, continuation)
+        self.assertIn('恢复链路已通过', page)
+        self.assertIn('10 / 12', page)
+        self.assertIn('不是一次无中断', page)
+        self.assertIn('不是', page)
+        self.assertIn('¥4.6737', page)
+
     def test_fact_oracle_rejects_wrong_capacity_and_approval_date(self):
         from scripts.evaluate_t006_model import ROOT
         expected = json.loads((ROOT/'examples/evaluation/model-expectations.json').read_text())

@@ -22,6 +22,10 @@ $('login').onsubmit = async event => {
     $('evaluation').replaceChildren(); $('runs').replaceChildren();
     const report = data.evaluation;
     $('evaluation-note').textContent = report ? `${report.completed_attempts} / ${report.planned_runs} 次计划评估已执行 · ${report.model.model} · ${report.model.prompt_version} · ${report.storage || 'json'}` : '尚未配置本轮评估报告。';
+    if (data.continuation?.recovery) {
+      const recovery = data.continuation.recovery;
+      $('evaluation-note').textContent += ` · 最新恢复验证：${recovery.passed ? '通过' : '未通过'}，新增 ${recovery.additional_calls} 次模型请求；复用已验证的父运行，非整套重新评估。`;
+    }
     Object.entries(report?.summary || {}).forEach(([id,r]) => row($('evaluation'), [id,`${r.passed} / ${r.attempted}`,r.median_system_seconds.toFixed(1)+' 秒',r.failed_runs]));
     data.runs.forEach(r => row($('runs'), [r.run_id,r.status,r.started_at]));
     $('evidence').textContent = JSON.stringify(report, null, 2);

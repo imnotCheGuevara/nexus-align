@@ -151,6 +151,57 @@ class Orchestrator:
             on_saved=on_saved,
         )
 
+    def recover_review_checkpoint(self, run_id: str) -> dict[str, Any] | None:
+        """Reuse a verified pre-A11/A12 checkpoint after a transport/budget failure.
+
+        Earlier-stage and validation failures still require a clean recomputation.
+        A successor keeps the failed record and provenance link intact.
+        """
+        record = self.store.load_run(run_id)
+        if record["status"] != "FAILED" or not record["calls"]:
+            return None
+        last = record["calls"][-1]
+        agent_id = last["agent_id"]
+        error = last.get("error") or {}
+        recoverable = (error.get("category") == "MODEL_TIMEOUT" or
+                       error.get("code") in {"agent.model-budget", "agent.model-transport",
+                                             "agent.model-rate-limit", "agent.model-unavailable"})
+        if agent_id not in {"A11", "A12"} or last["status"] != "FAILED" or not recoverable:
+            return None
+        required = set(DEFAULT_PLAN[:10 if agent_id == "A11" else 11])
+        successful = [call for call in record["calls"] if call["status"] == "SUCCEEDED"]
+        if not required <= {call["agent_id"] for call in successful}:
+            return None
+        for call in record["calls"]:
+            handler = self.handlers.get(call["agent_id"])
+            mode = getattr(handler, "mode", "DETERMINISTIC")
+            model = getattr(handler, "model_info", None) if mode == "MODEL" else None
+            if handler is None or call["mode"] != mode or call["model"] != model:
+                return None
+        request = self.store._read(self.store._run_dir(run_id) / "messages" /
+                                   (last["request_message_id"] + ".json"))
+        if validate_runtime_document(request):
+            raise OrchestrationError("invalid recovery checkpoint request")
+        snapshot_id = request["decision_ref"]["snapshot_id"]
+        if (request["run_id"] != run_id or request["agent_id"] != agent_id or
+                snapshot_id != record["decision_snapshot_ids"][-2]):
+            raise OrchestrationError("recovery snapshot does not match failed call")
+        decision = self.store.load_snapshot(run_id, snapshot_id)
+        self._assert_decision(decision)
+        if decision["workflow"]["status"] != "ACTIVE" or decision["errors"]:
+            return None
+        artifacts = [a for a in self.store.load_artifacts(run_id) if a["artifact_type"] != "DECISION_VIEW"]
+        allowed = {identifier for call in successful for identifier in
+                   call["input_artifact_ids"] + call["output_artifact_ids"]}
+        if any(a["artifact_id"] not in allowed for a in artifacts):
+            raise OrchestrationError("recovery artifacts extend beyond the validated checkpoint")
+        by_id = {a["artifact_id"]: a for a in artifacts}
+        if any(by_id.get(a["artifact_id"]) != a for a in request["input_artifacts"]
+               if a["artifact_type"] != "DECISION_VIEW"):
+            raise OrchestrationError("recovery input differs from the failed call")
+        return self.start(decision, artifacts, plan=("A11", "A12") if agent_id == "A11" else ("A12",),
+                          supersedes_run_id=run_id)
+
     def resume(
         self,
         run_id: str,
