@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import hashlib
 import logging
 import time
 from pathlib import Path
@@ -26,6 +27,17 @@ from app.store import JsonRunStore
 
 LOGGER = logging.getLogger("nexus.orchestrator")
 DEFAULT_PLAN = tuple(f"A{index:02d}" for index in range(1, 13))
+ROOT = Path(__file__).resolve().parents[1]
+IMPLEMENTATION_PATHS = (
+    "app/agents.py",
+    "app/model_budget.py",
+    "app/orchestrator.py",
+    "app/runtime_contract.py",
+    "app/semantic_agents.py",
+    "schemas/agent-runtime.v1.schema.json",
+    "schemas/decision-object.v1.schema.json",
+    "scripts/validate_decision_objects.py",
+)
 AGENT_STAGE = {
     "A01": "INTAKE",
     "A02": "EVIDENCE",
@@ -49,6 +61,17 @@ FLAG_TO_REVIEW_REASON = {
     "UNRESOLVED_CONFLICT": "UNRESOLVED_CONFLICT",
     "PROCESSING_FAILURE": "PROCESSING_FAILURE",
 }
+
+
+def implementation_fingerprint() -> str:
+    """Identify code and contracts whose output may be reused by recovery."""
+    digest = hashlib.sha256()
+    for relative in IMPLEMENTATION_PATHS:
+        digest.update(relative.encode())
+        digest.update(b"\0")
+        digest.update((ROOT / relative).read_bytes())
+        digest.update(b"\0")
+    return "sha256:" + digest.hexdigest()
 
 
 class OrchestrationError(RuntimeError):
@@ -86,6 +109,7 @@ class Orchestrator:
         self.config = config or OrchestratorConfig()
         self.now = now or (lambda: datetime.now(timezone.utc))
         self.decision_schema = load_json(DEFAULT_SCHEMA)
+        self.implementation_fingerprint = implementation_fingerprint()
 
     def start(
         self,
@@ -104,6 +128,7 @@ class Orchestrator:
         record = {
             "document_type": "RUN_RECORD",
             "protocol_version": "1.0.0",
+            "implementation_fingerprint": self.implementation_fingerprint,
             "run_id": run_id,
             "decision_id": decision["meta"]["decision_id"],
             "supersedes_run_id": supersedes_run_id,
@@ -159,6 +184,8 @@ class Orchestrator:
         """
         record = self.store.load_run(run_id)
         if record["status"] != "FAILED" or not record["calls"]:
+            return None
+        if record.get("implementation_fingerprint") != self.implementation_fingerprint:
             return None
         last = record["calls"][-1]
         agent_id = last["agent_id"]

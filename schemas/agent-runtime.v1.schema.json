@@ -323,6 +323,7 @@
       "properties": {
         "document_type": { "const": "RUN_RECORD" },
         "protocol_version": { "const": "1.0.0" },
+        "implementation_fingerprint": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
         "run_id": { "$ref": "#/$defs/identifier" },
         "decision_id": { "$ref": "#/$defs/identifier" },
         "supersedes_run_id": {

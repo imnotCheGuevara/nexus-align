@@ -74,6 +74,13 @@ class ReviewCheckpointTests(unittest.TestCase):
         self.handlers['A01'].mode='MODEL'
         self.assertIsNone(self.o.recover_review_checkpoint(late['run_record']['run_id']))
 
+    def test_changed_implementation_cannot_use_tail_checkpoint(self):
+        failed = self.failed()
+        count = len(self.client.calls)
+        self.o.implementation_fingerprint = 'sha256:' + '0' * 64
+        self.assertIsNone(self.o.recover_review_checkpoint(failed['run_record']['run_id']))
+        self.assertEqual(len(self.client.calls), count)
+
     def test_a12_failure_only_retries_gate(self):
         failed=self.failed('A12')
         offset=len(self.client.calls)

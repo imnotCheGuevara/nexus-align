@@ -22,6 +22,7 @@ class AdminTests(unittest.TestCase):
             try:
                 url = f'http://127.0.0.1:{server.server_port}/api/overview'
                 for headers, status in [({}, 401), ({'Authorization': 'Bearer wrong'}, 401),
+                    ({'Authorization': 'Bearer '+'x'*32, 'Forwarded': 'for=203.0.113.1'}, 403),
                     ({'Authorization': 'Bearer '+'x'*32, 'X-Forwarded-For': '127.0.0.1'}, 403),
                     ({'Authorization': 'Bearer '+'x'*32, 'Host': 'attacker.invalid'}, 403)]:
                     with self.assertRaises(HTTPError) as caught: urlopen(Request(url, headers=headers))

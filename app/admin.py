@@ -53,7 +53,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if (self.client_address[0] != '127.0.0.1' or
             self.headers.get('Host') not in {f'127.0.0.1:{self.server.server_port}', f'localhost:{self.server.server_port}'} or
-            self.headers.get('X-Forwarded-For') or self.headers.get('CF-Connecting-IP')):
+            self.headers.get('Forwarded') or self.headers.get('X-Forwarded-For') or
+            self.headers.get('CF-Connecting-IP')):
             return self.send(403, {'error': 'Local administration only'})
         path = urlsplit(self.path).path
         static = {'/': ('admin.html', 'text/html'), '/admin.js': ('admin.js', 'text/javascript'),
