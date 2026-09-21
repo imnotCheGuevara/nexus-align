@@ -1,0 +1,696 @@
+{
+  "unit_tests": 171,
+  "sql_integration_tests": 14,
+  "persisted_documents": 1033,
+  "restart": {
+    "engine": "PostgreSQL 17.11",
+    "container_restart": "PASS",
+    "documents": 1033,
+    "before_sha256": "4f69725ceeccb88d43c4d67c15999097fe3e3b26ae5952f7146c04fd1015587e",
+    "after_sha256": "4f69725ceeccb88d43c4d67c15999097fe3e3b26ae5952f7146c04fd1015587e",
+    "budget_cny": 4.649864999999998
+  },
+  "paid_attempts": 179,
+  "task_upper_cny": 4.649865,
+  "current_prompt_version": "semantic-2.0.9",
+  "full_live_http_passed": false,
+  "http_attempts": [
+    {
+      "mode": "LIVE_MODEL_HTTP_SCRIPTED_TEST",
+      "steps": [
+        {
+          "action": "start",
+          "job_status": "DONE",
+          "elapsed_seconds": 37.84,
+          "job_id": "8aea3f09a3d84f54afc164cff10efbdb"
+        },
+        {
+          "action": "answer",
+          "job_status": "DONE",
+          "elapsed_seconds": 32.676,
+          "job_id": "01dcebf979e54b6fa4407ac94d1de190"
+        }
+      ],
+      "passed": false,
+      "limitations": [
+        "Synthetic scripted human actions are not real acceptance."
+      ],
+      "run_id": "run.457e245858e04a70a46b281cc41721b4",
+      "gate": "HUMAN_REVIEW",
+      "failure_type": "AssertionError",
+      "task_cumulative_upper_cny": 3.4699679999999975,
+      "additional_upper_cny": 0.38208299999999973,
+      "additional_calls": 17,
+      "audit": {
+        "run_id": "run.457e245858e04a70a46b281cc41721b4",
+        "status": "FAILED",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 2,
+          "A03": 2,
+          "A04": 2,
+          "A05": 2,
+          "A06": 1,
+          "A07": 1,
+          "A09": 1,
+          "A10": 1,
+          "A08": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10"
+        ],
+        "agent_duration_ms": 68163,
+        "usage": {
+          "prompt_tokens": 57147,
+          "completion_tokens": 11647
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 17,
+          "denominator": 17
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "attempt": "http-smoke",
+      "run_status": "FAILED",
+      "failed_calls": [
+        {
+          "mode": "MODEL",
+          "error": {
+            "code": "agent.model-failure",
+            "message": "Model call or structured output validation failed; no candidate was applied.",
+            "category": "INVALID_OUTPUT",
+            "retryable": true
+          },
+          "model": {
+            "model": "deepseek-flash",
+            "provider": "deepseek",
+            "prompt_version": "semantic-2.0.8"
+          },
+          "status": "FAILED",
+          "attempt": 1,
+          "call_id": "call.run.457e245858e04a70a46b281cc41721b4.016.a06",
+          "agent_id": "A06",
+          "started_at": "2026-09-20T17:39:44.674208Z",
+          "duration_ms": 7595,
+          "completed_at": "2026-09-20T17:39:52.298907Z",
+          "input_artifact_ids": [
+            "artifact.call.run.457e245858e04a70a46b281cc41721b4.012.a02.evidence_candidates",
+            "artifact.call.run.457e245858e04a70a46b281cc41721b4.013.a03.issue_graph",
+            "artifact.call.run.457e245858e04a70a46b281cc41721b4.014.a04.stakeholder_map",
+            "artifact.call.run.457e245858e04a70a46b281cc41721b4.015.a05.cognitive_profile",
+            "artifact.view.run.457e245858e04a70a46b281cc41721b4.016"
+          ],
+          "request_message_id": "msg.call.run.457e245858e04a70a46b281cc41721b4.016.a06.01.request",
+          "output_artifact_ids": [],
+          "response_message_id": "msg.call.run.457e245858e04a70a46b281cc41721b4.016.a06.01.response"
+        },
+        {
+          "mode": "MODEL",
+          "error": {
+            "code": "agent.model-failure",
+            "message": "Model call or structured output validation failed; no candidate was applied.",
+            "category": "INVALID_OUTPUT",
+            "retryable": true
+          },
+          "model": {
+            "model": "deepseek-flash",
+            "provider": "deepseek",
+            "prompt_version": "semantic-2.0.8"
+          },
+          "status": "FAILED",
+          "attempt": 2,
+          "call_id": "call.run.457e245858e04a70a46b281cc41721b4.016.a06",
+          "agent_id": "A06",
+          "started_at": "2026-09-20T17:39:52.834088Z",
+          "duration_ms": 7461,
+          "completed_at": "2026-09-20T17:40:00.324467Z",
+          "input_artifact_ids": [
+            "artifact.call.run.457e245858e04a70a46b281cc41721b4.012.a02.evidence_candidates",
+            "artifact.call.run.457e245858e04a70a46b281cc41721b4.013.a03.issue_graph",
+            "artifact.call.run.457e245858e04a70a46b281cc41721b4.014.a04.stakeholder_map",
+            "artifact.call.run.457e245858e04a70a46b281cc41721b4.015.a05.cognitive_profile",
+            "artifact.view.run.457e245858e04a70a46b281cc41721b4.016"
+          ],
+          "request_message_id": "msg.call.run.457e245858e04a70a46b281cc41721b4.016.a06.02.request",
+          "output_artifact_ids": [],
+          "response_message_id": "msg.call.run.457e245858e04a70a46b281cc41721b4.016.a06.02.response"
+        }
+      ]
+    },
+    {
+      "model": {
+        "provider": "deepseek",
+        "model": "deepseek-flash",
+        "prompt_version": "semantic-2.0.9"
+      },
+      "recovered_from": "run.457e245858e04a70a46b281cc41721b4",
+      "mode": "LIVE_MODEL_HTTP_SCRIPTED_TEST",
+      "steps": [
+        {
+          "action": "recover",
+          "job_status": "DONE",
+          "elapsed_seconds": 2.094,
+          "job_id": "2d8a7aa4d9744ab18b41d353d2209472"
+        }
+      ],
+      "passed": false,
+      "limitations": [
+        "Synthetic scripted human actions are not real acceptance."
+      ],
+      "run_id": "run.0c6a1b98ce5e4db59d6a285725371625",
+      "gate": "HUMAN_REVIEW",
+      "failure_type": "AssertionError",
+      "task_cumulative_upper_cny": 3.5003429999999973,
+      "additional_upper_cny": 0.03037499999999982,
+      "additional_calls": 1,
+      "audit": {
+        "run_id": "run.0c6a1b98ce5e4db59d6a285725371625",
+        "status": "FAILED",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [],
+        "model_call_counts": {},
+        "downstream_adopted_agents": [],
+        "agent_duration_ms": 1564,
+        "usage": {
+          "prompt_tokens": 0,
+          "completion_tokens": 0
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 16,
+          "denominator": 16
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "attempt": "http-recovery",
+      "run_status": "FAILED",
+      "failed_calls": [
+        {
+          "mode": "MODEL",
+          "error": {
+            "code": "agent.model-failure",
+            "message": "Model call or structured output validation failed; no candidate was applied.",
+            "category": "INVALID_OUTPUT",
+            "retryable": false
+          },
+          "model": {
+            "model": "deepseek-flash",
+            "provider": "deepseek",
+            "prompt_version": "semantic-2.0.9"
+          },
+          "status": "FAILED",
+          "attempt": 1,
+          "call_id": "call.run.0c6a1b98ce5e4db59d6a285725371625.001.a08",
+          "agent_id": "A08",
+          "started_at": "2026-09-20T17:42:17.720948Z",
+          "duration_ms": 1564,
+          "completed_at": "2026-09-20T17:42:19.312440Z",
+          "input_artifact_ids": [
+            "artifact.human.role-confirmations.TEST",
+            "artifact.call.run.457e245858e04a70a46b281cc41721b4.007.a07.role_packet",
+            "artifact.call.run.457e245858e04a70a46b281cc41721b4.009.a10.classified_conflicts",
+            "artifact.human.TEST-reply.7a95dc1b93364009a81009e512f2ec12",
+            "artifact.call.run.457e245858e04a70a46b281cc41721b4.012.a02.evidence_candidates",
+            "artifact.call.run.457e245858e04a70a46b281cc41721b4.013.a03.issue_graph",
+            "artifact.view.run.0c6a1b98ce5e4db59d6a285725371625.001"
+          ],
+          "request_message_id": "msg.call.run.0c6a1b98ce5e4db59d6a285725371625.001.a08.01.request",
+          "output_artifact_ids": [],
+          "response_message_id": "msg.call.run.0c6a1b98ce5e4db59d6a285725371625.001.a08.01.response"
+        }
+      ]
+    },
+    {
+      "model": {
+        "provider": "deepseek",
+        "model": "deepseek-flash",
+        "prompt_version": "semantic-2.0.9"
+      },
+      "recovered_from": "run.0c6a1b98ce5e4db59d6a285725371625",
+      "mode": "LIVE_MODEL_HTTP_SCRIPTED_TEST",
+      "steps": [
+        {
+          "action": "recover",
+          "job_status": "DONE",
+          "elapsed_seconds": 27.3,
+          "job_id": "f708560583e9410186f658f0dc92696e"
+        }
+      ],
+      "passed": false,
+      "limitations": [
+        "Synthetic scripted human actions are not real acceptance."
+      ],
+      "run_id": "run.92f645cde3bc485a98f744154ebee33c",
+      "gate": "HUMAN_REVIEW",
+      "failure_type": "AssertionError",
+      "task_cumulative_upper_cny": 3.8187029999999975,
+      "additional_upper_cny": 0.3183600000000002,
+      "additional_calls": 7,
+      "audit": {
+        "run_id": "run.92f645cde3bc485a98f744154ebee33c",
+        "status": "FAILED",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05"
+        ],
+        "agent_duration_ms": 2023298,
+        "usage": {
+          "prompt_tokens": 12296,
+          "completion_tokens": 3447
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 17,
+          "denominator": 17
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "attempt": "http-recovery-fixed",
+      "run_status": "FAILED",
+      "failed_calls": [
+        {
+          "mode": "MODEL",
+          "error": {
+            "code": "agent.model-failure",
+            "message": "Model call or structured output validation failed; no candidate was applied.",
+            "category": "MODEL_TIMEOUT",
+            "retryable": true
+          },
+          "model": {
+            "model": "deepseek-flash",
+            "provider": "deepseek",
+            "prompt_version": "semantic-2.0.9"
+          },
+          "status": "FAILED",
+          "attempt": 1,
+          "call_id": "call.run.92f645cde3bc485a98f744154ebee33c.006.a06",
+          "agent_id": "A06",
+          "started_at": "2026-09-20T17:44:14.111546Z",
+          "duration_ms": 947755,
+          "completed_at": "2026-09-20T18:00:02.026316Z",
+          "input_artifact_ids": [
+            "artifact.call.run.92f645cde3bc485a98f744154ebee33c.002.a02.evidence_candidates",
+            "artifact.call.run.92f645cde3bc485a98f744154ebee33c.003.a03.issue_graph",
+            "artifact.call.run.92f645cde3bc485a98f744154ebee33c.004.a04.stakeholder_map",
+            "artifact.call.run.92f645cde3bc485a98f744154ebee33c.005.a05.cognitive_profile",
+            "artifact.view.run.92f645cde3bc485a98f744154ebee33c.006"
+          ],
+          "request_message_id": "msg.call.run.92f645cde3bc485a98f744154ebee33c.006.a06.01.request",
+          "output_artifact_ids": [],
+          "response_message_id": "msg.call.run.92f645cde3bc485a98f744154ebee33c.006.a06.01.response"
+        },
+        {
+          "mode": "MODEL",
+          "error": {
+            "code": "agent.model-failure",
+            "message": "Model call or structured output validation failed; no candidate was applied.",
+            "category": "MODEL_TIMEOUT",
+            "retryable": true
+          },
+          "model": {
+            "model": "deepseek-flash",
+            "provider": "deepseek",
+            "prompt_version": "semantic-2.0.9"
+          },
+          "status": "FAILED",
+          "attempt": 2,
+          "call_id": "call.run.92f645cde3bc485a98f744154ebee33c.006.a06",
+          "agent_id": "A06",
+          "started_at": "2026-09-20T18:00:02.561009Z",
+          "duration_ms": 1059782,
+          "completed_at": "2026-09-20T18:17:42.377000Z",
+          "input_artifact_ids": [
+            "artifact.call.run.92f645cde3bc485a98f744154ebee33c.002.a02.evidence_candidates",
+            "artifact.call.run.92f645cde3bc485a98f744154ebee33c.003.a03.issue_graph",
+            "artifact.call.run.92f645cde3bc485a98f744154ebee33c.004.a04.stakeholder_map",
+            "artifact.call.run.92f645cde3bc485a98f744154ebee33c.005.a05.cognitive_profile",
+            "artifact.view.run.92f645cde3bc485a98f744154ebee33c.006"
+          ],
+          "request_message_id": "msg.call.run.92f645cde3bc485a98f744154ebee33c.006.a06.02.request",
+          "output_artifact_ids": [],
+          "response_message_id": "msg.call.run.92f645cde3bc485a98f744154ebee33c.006.a06.02.response"
+        }
+      ]
+    },
+    {
+      "model": {
+        "provider": "deepseek",
+        "model": "deepseek-flash",
+        "prompt_version": "semantic-2.0.9"
+      },
+      "recovered_from": "run.92f645cde3bc485a98f744154ebee33c",
+      "mode": "LIVE_MODEL_HTTP_SCRIPTED_TEST",
+      "steps": [
+        {
+          "action": "recover",
+          "job_status": "DONE",
+          "elapsed_seconds": 83.361,
+          "job_id": "6edbd4cf1c0441af9e9fe1f2cdae5e54"
+        }
+      ],
+      "passed": false,
+      "limitations": [
+        "Synthetic scripted human actions are not real acceptance."
+      ],
+      "run_id": "run.49b2446e6ed645e5885925b26f978c79",
+      "gate": "HUMAN_REVIEW",
+      "failure_type": "AssertionError",
+      "task_cumulative_upper_cny": 4.649864999999998,
+      "additional_upper_cny": 0.8311620000000008,
+      "additional_calls": 22,
+      "audit": {
+        "run_id": "run.49b2446e6ed645e5885925b26f978c79",
+        "status": "FAILED",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 2,
+          "A03": 2,
+          "A04": 2,
+          "A05": 2,
+          "A06": 2,
+          "A07": 2,
+          "A08": 2,
+          "A09": 1,
+          "A10": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10"
+        ],
+        "agent_duration_ms": 5051800,
+        "usage": {
+          "prompt_tokens": 67352,
+          "completion_tokens": 15671
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 17,
+          "denominator": 17
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "attempt": "http-recovery-final",
+      "run_status": "FAILED",
+      "failed_calls": [
+        {
+          "mode": "MODEL",
+          "error": {
+            "code": "agent.model-failure",
+            "message": "Model call or structured output validation failed; no candidate was applied.",
+            "category": "MODEL_TIMEOUT",
+            "retryable": true
+          },
+          "model": {
+            "model": "deepseek-flash",
+            "provider": "deepseek",
+            "prompt_version": "semantic-2.0.9"
+          },
+          "status": "FAILED",
+          "attempt": 1,
+          "call_id": "call.run.49b2446e6ed645e5885925b26f978c79.005.a05",
+          "agent_id": "A05",
+          "started_at": "2026-09-20T21:43:29.954331Z",
+          "duration_ms": 964799,
+          "completed_at": "2026-09-20T21:59:34.957443Z",
+          "input_artifact_ids": [
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.002.a02.evidence_candidates",
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.003.a03.issue_graph",
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.004.a04.stakeholder_map",
+            "artifact.view.run.49b2446e6ed645e5885925b26f978c79.005"
+          ],
+          "request_message_id": "msg.call.run.49b2446e6ed645e5885925b26f978c79.005.a05.01.request",
+          "output_artifact_ids": [],
+          "response_message_id": "msg.call.run.49b2446e6ed645e5885925b26f978c79.005.a05.01.response"
+        },
+        {
+          "mode": "MODEL",
+          "error": {
+            "code": "agent.model-failure",
+            "message": "Model call or structured output validation failed; no candidate was applied.",
+            "category": "MODEL_TIMEOUT",
+            "retryable": true
+          },
+          "model": {
+            "model": "deepseek-flash",
+            "provider": "deepseek",
+            "prompt_version": "semantic-2.0.9"
+          },
+          "status": "FAILED",
+          "attempt": 1,
+          "call_id": "call.run.49b2446e6ed645e5885925b26f978c79.016.a09",
+          "agent_id": "A09",
+          "started_at": "2026-09-20T22:00:27.140992Z",
+          "duration_ms": 1036849,
+          "completed_at": "2026-09-20T22:17:44.027040Z",
+          "input_artifact_ids": [
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.009.a08.clarification",
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.010.a02.evidence_candidates",
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.011.a03.issue_graph",
+            "artifact.view.run.49b2446e6ed645e5885925b26f978c79.016"
+          ],
+          "request_message_id": "msg.call.run.49b2446e6ed645e5885925b26f978c79.016.a09.01.request",
+          "output_artifact_ids": [],
+          "response_message_id": "msg.call.run.49b2446e6ed645e5885925b26f978c79.016.a09.01.response"
+        },
+        {
+          "mode": "MODEL",
+          "error": {
+            "code": "agent.model-failure",
+            "message": "Model call or structured output validation failed; no candidate was applied.",
+            "category": "MODEL_TIMEOUT",
+            "retryable": true
+          },
+          "model": {
+            "model": "deepseek-flash",
+            "provider": "deepseek",
+            "prompt_version": "semantic-2.0.9"
+          },
+          "status": "FAILED",
+          "attempt": 1,
+          "call_id": "call.run.49b2446e6ed645e5885925b26f978c79.018.a10",
+          "agent_id": "A10",
+          "started_at": "2026-09-20T22:17:47.843790Z",
+          "duration_ms": 981268,
+          "completed_at": "2026-09-20T22:34:09.125656Z",
+          "input_artifact_ids": [
+            "artifact.human.role-confirmations.TEST",
+            "artifact.human.TEST-reply.7a95dc1b93364009a81009e512f2ec12",
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.016.a09.conflict_candidates",
+            "artifact.view.run.49b2446e6ed645e5885925b26f978c79.018"
+          ],
+          "request_message_id": "msg.call.run.49b2446e6ed645e5885925b26f978c79.018.a10.01.request",
+          "output_artifact_ids": [],
+          "response_message_id": "msg.call.run.49b2446e6ed645e5885925b26f978c79.018.a10.01.response"
+        },
+        {
+          "mode": "MODEL",
+          "error": {
+            "code": "agent.model-failure",
+            "message": "Model call or structured output validation failed; no candidate was applied.",
+            "category": "MODEL_TIMEOUT",
+            "retryable": true
+          },
+          "model": {
+            "model": "deepseek-flash",
+            "provider": "deepseek",
+            "prompt_version": "semantic-2.0.9"
+          },
+          "status": "FAILED",
+          "attempt": 1,
+          "call_id": "call.run.49b2446e6ed645e5885925b26f978c79.020.a08",
+          "agent_id": "A08",
+          "started_at": "2026-09-20T22:34:12.637624Z",
+          "duration_ms": 1068760,
+          "completed_at": "2026-09-20T22:52:01.432090Z",
+          "input_artifact_ids": [
+            "artifact.human.role-confirmations.TEST",
+            "artifact.human.TEST-reply.7a95dc1b93364009a81009e512f2ec12",
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.010.a02.evidence_candidates",
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.011.a03.issue_graph",
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.015.a07.role_packet",
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.018.a10.classified_conflicts",
+            "artifact.view.run.49b2446e6ed645e5885925b26f978c79.020"
+          ],
+          "request_message_id": "msg.call.run.49b2446e6ed645e5885925b26f978c79.020.a08.01.request",
+          "output_artifact_ids": [],
+          "response_message_id": "msg.call.run.49b2446e6ed645e5885925b26f978c79.020.a08.01.response"
+        },
+        {
+          "mode": "MODEL",
+          "error": {
+            "code": "agent.model-failure",
+            "message": "Model call or structured output validation failed; no candidate was applied.",
+            "category": "MODEL_TIMEOUT",
+            "retryable": true
+          },
+          "model": {
+            "model": "deepseek-flash",
+            "provider": "deepseek",
+            "prompt_version": "semantic-2.0.9"
+          },
+          "status": "FAILED",
+          "attempt": 1,
+          "call_id": "call.run.49b2446e6ed645e5885925b26f978c79.022.a11",
+          "agent_id": "A11",
+          "started_at": "2026-09-20T22:52:03.483992Z",
+          "duration_ms": 931817,
+          "completed_at": "2026-09-20T23:07:35.333816Z",
+          "input_artifact_ids": [
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.018.a10.classified_conflicts",
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.020.a08.clarification",
+            "artifact.view.run.49b2446e6ed645e5885925b26f978c79.022"
+          ],
+          "request_message_id": "msg.call.run.49b2446e6ed645e5885925b26f978c79.022.a11.01.request",
+          "output_artifact_ids": [],
+          "response_message_id": "msg.call.run.49b2446e6ed645e5885925b26f978c79.022.a11.01.response"
+        },
+        {
+          "mode": "MODEL",
+          "error": {
+            "code": "agent.model-budget",
+            "message": "Model call or structured output validation failed; no candidate was applied.",
+            "category": "DEPENDENCY_FAILURE",
+            "retryable": false
+          },
+          "model": {
+            "model": "deepseek-flash",
+            "provider": "deepseek",
+            "prompt_version": "semantic-2.0.9"
+          },
+          "status": "FAILED",
+          "attempt": 2,
+          "call_id": "call.run.49b2446e6ed645e5885925b26f978c79.022.a11",
+          "agent_id": "A11",
+          "started_at": "2026-09-20T23:07:35.876073Z",
+          "duration_ms": 17,
+          "completed_at": "2026-09-20T23:07:35.916572Z",
+          "input_artifact_ids": [
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.018.a10.classified_conflicts",
+            "artifact.call.run.49b2446e6ed645e5885925b26f978c79.020.a08.clarification",
+            "artifact.view.run.49b2446e6ed645e5885925b26f978c79.022"
+          ],
+          "request_message_id": "msg.call.run.49b2446e6ed645e5885925b26f978c79.022.a11.02.request",
+          "output_artifact_ids": [],
+          "response_message_id": "msg.call.run.49b2446e6ed645e5885925b26f978c79.022.a11.02.response"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "The fixed 12-run suite used semantic-2.0.8; it was not rerun after the A06 prompt and recovery fixes.",
+    "The old imported ledger row counted toward the 180-entry call ceiling; fixed after the final live attempt without additional paid calls.",
+    "All four HTTP attempts are separate diagnostics, not additional passing suite cases."
+  ],
+  "final_source_sha256": {
+    "app/agents.py": "6e59a635d2ad6427bee55ac2840202c3aecf5d188763776abf900ffacfa56967",
+    "app/semantic_agents.py": "7a4199bb9fd270bd6e2e2476a97a518eb0253ac40110a29588108bd09482eb6e",
+    "app/model_budget.py": "7d7faeb1d6cb038b51261c0800049396bbfd9b6302cc46b8faa1a0fc299cdbab",
+    "app/postgres_store.py": "a160df618bccb3f728ca3fca515ae9a150e3505fee6809e60d71e27c8c9bbc09",
+    "app/web_demo.py": "45e8fee1163955d9fe0aa187cafcb0d27841d8df8485dfc7b29b245f5a72d28d",
+    "app/admin.py": "53611d6b7651714569d9987e71ebbf9a34bbad60e2ec6e2ec4a394964edcf43d",
+    "scripts/evaluate_t006_model.py": "334c7f39e94dcd774c8c4ace0722450d8dba19b8eda177fb75d8a44bd84d1cd1"
+  },
+  "offline_fixed_cases": {
+    "passed": 16,
+    "attempted": 16
+  },
+  "checks": [
+    "171 unittest cases passed",
+    "14 real PostgreSQL integration checks passed",
+    "check_repo passed",
+    "compileall app scripts tests work passed",
+    "git diff --check passed",
+    "Admin authenticated API read verified after database restart",
+    "Browser admin and showcase rendering verified"
+  ]
+}

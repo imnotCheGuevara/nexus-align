@@ -21,7 +21,7 @@ from app.agents import (BaseAgent, _artifacts, _view, _update, _validated_respon
                         ConsensusReadinessAgent, MeetingGatekeeperAgent,
                         StakeholderMappingAgent)
 from app.runtime_contract import AGENT_OUTPUT_TYPES
-from app.model_budget import BudgetExceeded, ModelTransportError, ModelOutputError
+from app.model_budget import BudgetExceeded, ModelInputLimit, ModelTransportError, ModelOutputError
 
 
 TEXT = {"type": "string", "minLength": 1}
@@ -193,7 +193,7 @@ def _human_stated_date(reply, approved_on):
 class SemanticAgent(BaseAgent):
     mode = "MODEL"
     latest_inputs_only = True
-    model_info = {"provider": "deepseek", "model": "deepseek-flash", "prompt_version": "semantic-2.0.7"}
+    model_info = {"provider": "deepseek", "model": "deepseek-flash", "prompt_version": "semantic-2.0.9"}
 
     def __init__(self, agent_id, client):
         self.agent_id, self.client = agent_id, client
@@ -221,6 +221,8 @@ class SemanticAgent(BaseAgent):
             code = "agent.model-failure"
             if isinstance(error, BudgetExceeded):
                 category, code = "DEPENDENCY_FAILURE", "agent.model-budget"
+            elif isinstance(error, ModelInputLimit):
+                category, code = "DEPENDENCY_FAILURE", "agent.model-input-limit"
             elif isinstance(error, RoutingDisclosureError):
                 code = "agent.routing-disclosure"
             elif not timed_out and isinstance(error, (HTTPError, URLError, ConnectionError, ModelTransportError)):
@@ -272,6 +274,8 @@ class SemanticAgent(BaseAgent):
             data["role_rule"] = "Use exactly these frozen responsibility enum lists for these roles, and substantiate their relevance with sources."
         if self.agent_id == "A06":
             available = {ref for item in view["evidence_items"] for ref in item["source_refs"]}
+            data["allowed_refs"] = sorted(available)
+            data["citation_rule"] = "Every evidence_refs entry MUST be an exact allowed_refs source_id#quote_span string, never an evidence.N record identifier."
             data["routing_rule"] = (
                 "Choose a minimal sufficient subset for EACH role, including role.portfolio-director. "
                 "The entire evidence set must not be sent to ANY one role, not just all roles at once. "

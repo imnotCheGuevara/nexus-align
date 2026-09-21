@@ -1,5 +1,6 @@
 """One JSON table for the temporary competition host's records and budget."""
 import json
+import math
 import os
 
 from app.store import JsonRunStore, StoreError
@@ -71,7 +72,7 @@ def budget_transaction(edit):
         if row is None:
             # Mandatory imported local spend prevents a fresh host from resetting this task's budget.
             prior = float(os.environ["NEXUS_PRIOR_SPEND_CNY"])
-            if not 0 <= prior <= 4.5:
+            if not math.isfinite(prior) or prior < 0:
                 raise ValueError("Invalid imported spend")
             value = {"entries": [{"agent_id": "LOCAL", "status": "IMPORTED", "charged_upper_cny": prior}]}
         else:
@@ -80,3 +81,28 @@ def budget_transaction(edit):
         db.execute("INSERT INTO nexus_documents VALUES ('model-budget',%s::jsonb) ON CONFLICT(key) DO UPDATE SET payload=EXCLUDED.payload",
                    (json.dumps(value),))
         return result
+
+
+def read_budget():
+    """Read without creating/resetting the shared monetary ledger."""
+    with connection() as db:
+        row = db.execute("SELECT payload FROM nexus_documents WHERE key='model-budget'").fetchone()
+    if row is not None:
+        return row[0]
+    prior = float(os.environ["NEXUS_PRIOR_SPEND_CNY"])
+    if not math.isfinite(prior) or prior < 0:
+        raise ValueError("Invalid imported spend")
+    return {"entries": [{"status": "IMPORTED", "charged_upper_cny": prior}]}
+
+
+def export_run(store, run_id, destination):
+    """Immutable evaluation evidence can be audited with the existing file auditor."""
+    prefix = "runs/" + store._id(run_id) + "/"
+    with connection() as db:
+        rows = db.execute("SELECT key,payload FROM nexus_documents WHERE left(key,%s)=%s ORDER BY key",
+                          (len(prefix), prefix)).fetchall()
+    for key, payload in rows:
+        path = destination / key
+        if path.exists():
+            raise FileExistsError("Evidence export already exists")
+        JsonRunStore._write(path, payload)

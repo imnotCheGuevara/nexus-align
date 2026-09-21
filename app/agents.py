@@ -968,7 +968,11 @@ class ConflictClassificationAgent(BaseAgent):
         view = _view(request)
         conflicts = deepcopy(view.get("conflicts", []))
         requests = deepcopy(view.get("requests", []))
-        if any(item["type"] == "RESOURCE" and item["status"] != "RESOLVED" for item in conflicts):
+        approval_pending = any(item["request_id"] == "request.orbit.asset-approval"
+                               and item["status"] != "ANSWERED" for item in requests)
+        # First resolve the approval dependency; a premature allocation question
+        # stops A08 before A09 can reevaluate the newly feasible resource path.
+        if not approval_pending and any(item["type"] == "RESOURCE" and item["status"] != "RESOLVED" for item in conflicts):
             if not any(item["request_id"] == "request.conflict.allocation" for item in requests):
                 requests.append(
                     {

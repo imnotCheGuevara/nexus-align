@@ -96,13 +96,18 @@ def summarize(rows):
 
 def write_report(output, rows, settings, stem="model-report"):
     validate_annotations(settings)
-    ledger = json.loads((output/'budget.json').read_text()) if (output/'budget.json').exists() else {'entries': []}
+    if stem == 'model-report' and settings.get('storage') == 'postgresql' and os.getenv('DATABASE_URL'):
+        from app.postgres_store import read_budget
+        ledger = read_budget()
+        (output/'budget.json').write_text(json.dumps(ledger, indent=2)+'\n')
+    else:
+        ledger = json.loads((output/'budget.json').read_text()) if (output/'budget.json').exists() else {'entries': []}
     entries = ledger['entries']
     report = {**settings, 'runs': rows, 'summary': summarize(rows),
               'planned_runs': settings['repetitions'] * len(settings['cases']),
               'completed_attempts': len(rows),
               'experiment_complete': len(rows) == settings['repetitions'] * len(settings['cases']),
-              'budget': {'calls': len(entries), 'reserved_upper_cny': sum(e['charged_upper_cny'] for e in entries),
+              'budget': {'calls': sum(e['status'] != 'IMPORTED' for e in entries), 'reserved_upper_cny': sum(e['charged_upper_cny'] for e in entries),
                          'received': sum(e['status'] == 'RECEIVED' for e in entries),
                          'prompt_tokens': sum(e.get('usage', {}).get('prompt_tokens', 0) for e in entries),
                          'completion_tokens': sum(e.get('usage', {}).get('completion_tokens', 0) for e in entries)},
@@ -119,7 +124,7 @@ def write_report(output, rows, settings, stem="model-report"):
              '| --- | --- | --- | --- | --- |']
     for identifier, group in report['summary'].items():
         lines.append(f"| {identifier} | {group['passed']}/{group['attempted']} | {group['gates']} | {group['failed_runs']} | {group['median_system_seconds']:.1f} / {group['max_system_seconds']:.1f} |")
-    lines += ['', f"Provider calls: {len(entries)}; ledger upper estimate: {report['budget']['reserved_upper_cny']:.4f} CNY (not billed cost).", '', '## Failures']
+    lines += ['', f"Provider calls: {report['budget']['calls']}; ledger upper estimate: {report['budget']['reserved_upper_cny']:.4f} CNY (not billed cost).", '', '## Failures']
     for row in rows:
         if not row['passed']:
             failures = [key for key, value in row.get('checks', {}).items() if not value]
@@ -183,11 +188,14 @@ def main():
         parser.error('Use a new output directory; existing evidence and budget must not be overwritten.')
     load_settings(args.config)
     if os.getenv('DATABASE_URL'):
-        parser.error('This evaluation requires local storage, not a shared database budget.')
+        from app.postgres_store import PostgresRunStore, export_run
+        store = PostgresRunStore(args.output/'runs')
+    else:
+        store = JsonRunStore(args.output/'runs')
     client = DeepSeekClient(args.output/'budget.json', limit=args.budget_cny, timeout=45)
     suite = json.loads(CASES.read_text())
     cases = suite['cases']
-    settings = {'mode': 'LIVE_MODEL_SCRIPTED_TEST', 'model': SemanticAgent.model_info,
+    settings = {'storage': 'postgresql' if os.getenv('DATABASE_URL') else 'json', 'mode': 'LIVE_MODEL_SCRIPTED_TEST', 'model': SemanticAgent.model_info,
                 'created_at': datetime.now(timezone.utc).isoformat(),
                 'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
                 'runner_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -196,7 +204,6 @@ def main():
                 'cases': cases, 'annotation_status': suite['annotation_status'],
                 'configuration': {'timeout_seconds': 45, 'max_attempts': 2, 'retry_delay_seconds': 0.5, 'temperature': 0}}
     rows = []
-    store = JsonRunStore(args.output/'runs')
     write_report(args.output, rows, settings)
     for repetition in range(1, args.repetitions+1):
         for case in cases:
@@ -208,11 +215,21 @@ def main():
                 decision, artifacts = model_inputs(case)
                 orchestrator = Orchestrator(semantic_agents(client), store, OrchestratorConfig(
                     max_attempts=2, timeout_seconds=50, retry_delay_seconds=0.5, max_clarification_rounds=8))
+                if os.getenv('DATABASE_URL'):
+                    from app.store import StoreError
+                    try:
+                        store.load_run(run_id)
+                    except StoreError:
+                        pass
+                    else:
+                        raise ValueError('Run already exists in database; preserve its evidence')
                 result = orchestrator.start(decision, artifacts, run_id=run_id)
                 row = score_case(case, result['decision'], result['run_record'], artifacts,
                                  suite['expected_roles'], suite['critical_source_refs'])
                 row['semantic_mismatches'] = semantic_checks(store.load_artifacts(run_id), case['id'])
                 row['checks']['source_derived_facts'] = not row['semantic_mismatches']
+                if os.getenv('DATABASE_URL'):
+                    export_run(store, run_id, store.root)
                 row['audit'] = audit(store.root/'runs'/run_id)
                 row['checks']['runtime_audit'] = not row['audit']['validation_errors']
                 row['checks']['model_execution'] = bool(result['run_record']['calls']) and all(c['mode'] == 'MODEL' for c in result['run_record']['calls'])

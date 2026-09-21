@@ -499,7 +499,8 @@ function failurePanel() {
     .find((c) => c.error)?.error;
   const reason =
     {
-      "agent.model-budget": "预算或单次输入上限已达到，请检查预算或缩短材料。",
+      "agent.model-budget": "累计模型金额或调用次数上限已达到，未发送新请求。",
+      "agent.model-input-limit": "单次输入过长，未发送请求；请缩短材料后重新运行。",
       "agent.model-auth": "DeepSeek 密钥权限无效，请在后端更新配置。",
       "agent.model-credit": "DeepSeek 账户额度不足，请检查账户余额。",
       "agent.model-rate-limit": "DeepSeek 请求频率受限，请稍后重试。",

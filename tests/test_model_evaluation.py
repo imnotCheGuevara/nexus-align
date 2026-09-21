@@ -9,6 +9,18 @@ from scripts.evaluate_t006_model import summarize, write_report, assess_saved, s
 
 
 class ModelEvaluationTests(unittest.TestCase):
+    def test_showcase_keeps_failed_attempts_and_business_metrics_unmeasured(self):
+        from scripts.render_t006_showcase import render
+        from scripts.evaluate_t006_model import ROOT
+        report=json.loads((ROOT/'examples/evaluation/v2-smoke/model-report.json').read_text())
+        report['model']['model']='<script>unsafe</script>'
+        page=render(report)
+        self.assertIn('3 / 4',page)
+        self.assertIn('run.t006.high.1',page)
+        self.assertIn('尚未测量',page)
+        self.assertIn('&lt;script&gt;',page)
+        self.assertNotIn('<script>unsafe',page)
+
     def test_fact_oracle_rejects_wrong_capacity_and_approval_date(self):
         from scripts.evaluate_t006_model import ROOT
         expected = json.loads((ROOT/'examples/evaluation/model-expectations.json').read_text())

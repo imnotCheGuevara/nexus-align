@@ -54,6 +54,19 @@ class SemanticTests(unittest.TestCase):
         d, a = load_demo_inputs(DEFAULT_PACKAGE, True)
         return self.o.start(d, a, plan=START)
 
+    def test_routing_prompt_uses_source_refs_not_evidence_record_ids(self):
+        original = self.client.call
+        seen = []
+        def capture(aid, task, data, schema, **kwargs):
+            if aid == 'A06':
+                seen.append(data)
+            return original(aid, task, data, schema, **kwargs)
+        with patch.object(self.client, 'call', side_effect=capture):
+            self.start()
+        self.assertTrue(seen)
+        self.assertTrue(all('#' in ref and not ref.startswith('evidence.') for ref in seen[0]['allowed_refs']))
+        self.assertIn('never an evidence.N', seen[0]['citation_rule'])
+
     def test_stale_model_readiness_prose_cannot_override_final_state(self):
         original = self.client.call
         seen = []

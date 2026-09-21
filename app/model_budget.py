@@ -23,6 +23,10 @@ class BudgetExceeded(RuntimeError):
     pass
 
 
+class ModelInputLimit(ValueError):
+    """Request is too large; no paid request has been sent."""
+
+
 class ModelTransportError(RuntimeError):
     def __init__(self, retryable, status=None):
         super().__init__("Model transport failed; reservation retained")
@@ -69,16 +73,16 @@ class DeepSeekClient:
 
     def call(self, agent_id, task, data, schema, max_tokens=2400):
         messages = [
-            {"role": "system", "content": task + "\nReturn only JSON matching this schema: " + json.dumps(schema)},
-            {"role": "user", "content": json.dumps(data, ensure_ascii=False)},
+            {"role": "system", "content": task + "\nReturn only JSON matching this schema: " + json.dumps(schema, separators=(",", ":"))},
+            {"role": "user", "content": json.dumps(data, ensure_ascii=False, separators=(",", ":"))},
         ]
         input_bound = len(json.dumps(messages, ensure_ascii=False).encode()) + 2048
         if input_bound > 42000 or max_tokens > 5000:
-            raise BudgetExceeded("Per-call input/output limit exceeded")
+            raise ModelInputLimit("Per-call input/output limit exceeded")
         reservation = (input_bound * 3 + max_tokens * 12) / 1_000_000
 
         def reserve(value):
-            if value.get("blocked") or len(value["entries"]) >= self.max_calls or sum(e["charged_upper_cny"] for e in value["entries"]) + reservation > self.limit:
+            if value.get("blocked") or sum(e.get("status") != "IMPORTED" for e in value["entries"]) >= self.max_calls or sum(e["charged_upper_cny"] for e in value["entries"]) + reservation > self.limit:
                 raise BudgetExceeded("Cumulative paid-call budget exhausted; no request sent")
             value["entries"].append({"agent_id": agent_id, "charged_upper_cny": reservation,
                                      "status": "RESERVED", "input_token_bound": input_bound,
