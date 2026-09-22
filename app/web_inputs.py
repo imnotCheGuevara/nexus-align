@@ -15,6 +15,9 @@ def template():
 
 
 def browser_inputs(materials, confirmed, mode):
+    if isinstance(materials, dict) and materials.get("generic"):
+        from app.document_intake import build_document_inputs
+        return build_document_inputs(materials, confirmed, mode)
     decision, artifacts = load_demo_inputs(DEFAULT_PACKAGE, confirmed)
     if materials is None:
         return decision, artifacts

@@ -12,6 +12,8 @@
 | T-006 | [#6](https://github.com/imnotCheGuevara/nexus-align/issues/6) | 建立评估与演示指标 | T-001、T-002；最终验证依赖 T-005 | Meeting-hours saved、decision latency、安全门槛和测试样例 |
 | T-007 | [#8](https://github.com/imnotCheGuevara/nexus-align/issues/8) | 确认三人开发流程与仓库治理 | — | 精简职责、阶段门、Codex 协作与仓库治理规则 |
 
+| T-008 | [#18](https://github.com/imnotCheGuevara/nexus-align/issues/18) | 支持文档上传与四组推荐案例 | T-002、T-005 | 文档解析、数据库预加载、下载与直接使用、组织架构切换及验证 |
+
 ## 使用规则
 
 - 开始任务时打开对应 Issue，实时确认负责人、状态、范围和验收条件。

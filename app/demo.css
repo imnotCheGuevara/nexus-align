@@ -254,6 +254,47 @@ main.entry {
   color: var(--muted);
   margin-bottom: 20px;
 }
+.flow-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0 0 30px;
+}
+.flow-steps li {
+  border-top: 3px solid var(--line);
+  padding: 12px 8px 0;
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+}
+.flow-steps li > span { font-weight: 700; }
+.flow-steps li.done { border-color: var(--green); color: var(--green); }
+.flow-steps li.current { border-color: var(--amber); color: var(--amber); }
+.flow-steps small { font-size: 12px; }
+.coordination-summary {
+  background: var(--warm);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 28px;
+}
+.coordination-summary h1 { font-size: 28px; margin-top: 6px; }
+.coordination-list article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.coordination-list .badge, .role-status .badge { margin-left: 10px; }
+.role-status { margin-top: 18px; }
+.role-status summary { color: var(--green); }
+.personal-task { max-width: 900px; }
+.personal-task h2 { font-size: 26px; margin-top: 6px; }
+.task-question { font-size: 20px; color: #203a2e; }
+.task-reason { border-left: 4px solid var(--green); padding: 14px 18px; margin: 22px 0; background: var(--tint); }
 .heading {
   display: flex;
   align-items: flex-start;
@@ -908,6 +949,9 @@ blockquote {
   .inline-fields .field {
     min-width: 100%;
   }
+  .flow-steps { overflow-x: auto; grid-template-columns: repeat(5, minmax(115px, 1fr)); }
+  .coordination-summary { padding: 18px; }
+  .coordination-list article { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: no-preference) {
   button,
@@ -968,3 +1012,20 @@ main.result > details { border-top:1px solid var(--line); padding:20px 0; margin
  .decision-hero { padding:30px 0; }
  .decision-steps { font-size:13px; margin-top:24px; }
 }
+
+/* Document intake and the source-backed organization picker. */
+.case-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:24px; }
+.case-card { margin:0; }
+.upload-zone { display:flex; flex-direction:column; gap:12px; border:2px dashed #abbcb2; border-radius:12px; padding:26px; margin:20px 0; background:#f6f9f7; }
+.upload-zone input { max-width:100%; }
+.document-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+.org-picker { position:relative; margin-left:auto; max-width:100%; }
+.org-picker > summary { cursor:pointer; padding:10px; }
+.org-picker[open] { position:absolute; right:20px; top:12px; z-index:20; width:min(720px,calc(100vw - 40px)); background:white; border:1px solid #d9e2dc; border-radius:12px; padding:16px; box-shadow:0 12px 40px #183b2226; max-height:85vh; overflow:auto; }
+.org-chart,.org-chart ul { list-style:none; margin:12px 0; padding-left:20px; }
+.org-chart ul { border-left:2px solid #b7cbbb; }
+.org-chart > li { margin:12px 0; }
+.org-person { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:12px 18px; background:#f5f8f6; border:1px solid #b7cbbb; border-radius:10px; min-width:200px; }
+.org-person.selected { background:#e2f2e7; outline:2px solid #386f4a; }
+.org-relations small { display:block; overflow-wrap:anywhere; color:#68776c; }
+.material-card { overflow-wrap:anywhere; }
