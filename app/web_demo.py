@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Lock, Thread
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs, quote
 from uuid import uuid4
 
 from app.demo import DEFAULT_PACKAGE, load_demo_inputs, human_input
@@ -32,6 +32,10 @@ if os.getenv("DATABASE_URL"):
     STORE = PostgresRunStore(Path(os.getenv("NEXUS_STORE", ".nexus-runs")))
 else:
     STORE = JsonRunStore(Path(os.getenv("NEXUS_STORE", ".nexus-runs")))
+from app.case_catalog import CaseCatalog
+from app.documents import extract_uploads
+from app.document_intake import recognize, correct_organization
+CATALOG = CaseCatalog(STORE.root)
 JOBS = {}
 LOCK = Lock()
 JOBS_LOCK = Lock()
@@ -96,6 +100,32 @@ def orchestrator(mode):
                         max_clarification_rounds=8, retry_delay_seconds=0.5))
 
 
+def resolve_materials(materials):
+    if not isinstance(materials, dict):
+        return materials
+    if materials.get('case_id'):
+        saved = CATALOG.get(materials['case_id'], materials.get('version', '1.0.0'))
+        if saved['case_id'] == 'shared-design':
+            original = template()
+            for key in ('title', 'summary', 'decision_needed', 'desired_by', 'risk_level'):
+                if materials.get(key) != saved.get(key) and key in materials:
+                    original[key] = materials[key]
+            return original
+    elif materials.get('draft_id'):
+        identifier = materials['draft_id']
+        if len(identifier) != 32 or any(c not in '0123456789abcdef' for c in identifier):
+            raise ValueError('无效的材料草稿。')
+        saved = STORE._read(STORE.root / 'document-drafts' / (identifier + '.json'))
+    else:
+        if materials.get('generic'):
+            raise ValueError('请先通过上传或推荐案例创建材料草稿。')
+        return materials
+    for key in ('title', 'summary', 'decision_needed', 'desired_by', 'risk_level'):
+        if key in materials:
+            saved[key] = materials[key]
+    return saved
+
+
 def execute(job, payload):
     try:
         with LOCK:  # ponytail: one demo run at a time; queue workers if real traffic warrants it.
@@ -103,7 +133,10 @@ def execute(job, payload):
             mode = payload.get("mode", "DETERMINISTIC")
             o = orchestrator(mode)
             if payload["action"] == "start":
-                decision, artifacts = browser_inputs(payload.get("materials"), payload.get("confirm_roles") is True, mode)
+                decision, artifacts = browser_inputs(resolve_materials(payload.get("materials")), payload.get("confirm_roles") is True, mode)
+                if isinstance(payload.get('materials'), dict) and payload['materials'].get('case_id') == 'shared-design':
+                    preset = CATALOG.get('shared-design', payload['materials'].get('version', '1.0.0'))
+                    artifacts[0]['content'].update(organization=preset['organization'], case_id=preset['case_id'], case_version=preset['version'])
                 result = o.start(decision, artifacts, plan=START_PLAN)
             elif payload["action"] == "answer":
                 run_id = payload["run_id"]
@@ -150,7 +183,7 @@ def execute(job, payload):
                 actor = next((r for r in decision["roles"] if r["role_id"] == payload["actor_role_id"]), None)
                 if (actor is None or "DECISION_AUTHORITY" not in actor["responsibilities"]
                         or actor["participation"] != "CONFIRMED" or actor["authority"] != "CONFIRMED"):
-                    raise DemoActionError("只有已确认的决策负责人可以提交最终审核。请选择项目组合负责人。")
+                    raise DemoActionError("只有已确认的决策负责人可以提交最终审核。请选择本轮已确认的决策负责人。")
                 outcome = payload.get("selected_outcome")
                 # Older browsers used a Gate enum where V1 requires a human action.
                 # Deferring is the contract's explicit route to human review.
@@ -261,6 +294,29 @@ class Handler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(body)
                 return
+        if path == '/cases':
+            return self.send(200, {'cases': CATALOG.listing()})
+        if path.startswith('/cases/'):
+            try:
+                parts = path.split('/')
+                identifier = parts[2]
+                query = parse_qs(urlsplit(self.path).query)
+                version = query.get('version', ['1.0.0'])[0]
+                if len(parts) == 3:
+                    return self.send(200, CATALOG.get(identifier, version))
+                if len(parts) != 4 or parts[3] != 'download':
+                    raise ValueError('未知下载。')
+                index = int(query['file'][0]) if 'file' in query else None
+                name, body = CATALOG.download(identifier, version, index)
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/octet-stream')
+                self.send_header('Content-Disposition', "attachment; filename*=UTF-8''" + quote(name))
+                self.send_header('Content-Length', str(len(body)))
+                self.send_header('X-Content-Type-Options', 'nosniff')
+                self.end_headers(); self.wfile.write(body)
+                return
+            except (ValueError, FileNotFoundError):
+                return self.send(404, {'error': '案例或下载文件不可用。'})
         if path == "/demo-context":
             _, artifacts = load_demo_inputs(DEFAULT_PACKAGE, False)
             package = json.loads(DEFAULT_PACKAGE.read_text())
@@ -319,7 +375,65 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200 if job else 404, job or {"error": "Unknown job"})
         self.send(404, {"error": "Not found"})
 
+    def document_request(self):
+        if not self.can_read_run():
+            return self.send(403, {'error': '请输入演示访问码。'})
+        origin = self.headers.get('Origin')
+        if origin and origin.split('://', 1)[-1] != self.headers.get('Host'):
+            return self.send(403, {'error': 'Cross-origin action forbidden'})
+        try:
+            limit = 8 * 1024 * 1024 if self.path == '/documents' else 80000
+            size = int(self.headers.get('Content-Length', '0'))
+            if self.headers.get('Content-Type') != 'application/json' or not 0 < size <= limit:
+                raise ValueError('请求过大或格式无效。每批文件合计请控制在 5 MB 内。')
+            data = json.loads(self.rfile.read(size))
+            if self.path == '/organization-edit':
+                base = data['base']
+                saved = CATALOG.get(base['case_id'], base.get('version','1.0.0')) if base.get('case_id') else resolve_materials(base)
+                prepared = correct_organization(saved, data['nodes'], data['edges'], data['reason'])
+                identifier = uuid4().hex
+                prepared['draft_id'] = identifier
+            elif self.path == '/documents':
+                sources = extract_uploads(data['files']) if data.get('files') else []
+                if data.get('base'):
+                    base = (CATALOG.get(data['base']['case_id'], data['base'].get('version', '1.0.0'))
+                            if data['base'].get('case_id') else resolve_materials(data['base']))
+                    allowed = {s['source_id'] for s in base['sources']}
+                    keep = data.get('keep_source_ids', [])
+                    if not isinstance(keep, list) or not set(keep) <= allowed:
+                        raise ValueError('保留的来源无效。')
+                    sources = [s for s in base['sources'] if s['source_id'] in keep] + sources
+                    from app.documents import validate_sources
+                    if sources: validate_sources(sources)
+                elif not sources:
+                    raise ValueError('请选择文档。')
+                identifier = uuid4().hex
+                prepared = {'draft_id': identifier, 'generic': True, 'sources': sources, 'title': '', 'summary': '',
+                            'decision_needed': '', 'desired_by': '', 'risk_level': 'UNKNOWN'}
+            else:
+                saved = resolve_materials({'draft_id': data['draft_id']})
+                identifier = data['draft_id']
+                if saved.get('organization'):
+                    return self.send(200, saved)
+                if not os.getenv('DEEPSEEK_API_KEY'):
+                    raise ValueError('DeepSeek 未配置，可先使用已预加载的推荐案例。')
+                with LOCK:
+                    saved = resolve_materials({'draft_id': identifier})
+                    if saved.get('organization'):
+                        return self.send(200, saved)
+                    prepared = {**recognize(saved['sources'], DeepSeekClient(STORE.root / 'budget.json')), 'draft_id': identifier}
+                    STORE._write(STORE.root / 'document-drafts' / (identifier + '.json'), prepared)
+                    return self.send(200, prepared)
+            STORE._write(STORE.root / 'document-drafts' / (identifier + '.json'), prepared)
+            return self.send(200, prepared)
+        except ValueError as error:
+            return self.send(400, {'error': str(error)[:300]})
+        except Exception:
+            return self.send(400, {'error': '材料处理失败，原草稿保留。请检查文件或模型配置后重试。'})
+
     def do_POST(self):
+        if self.path in {'/documents', '/document-intake', '/organization-edit'}:
+            return self.document_request()
         if self.path != "/action" or self.headers.get("Content-Type") != "application/json":
             return self.send(400, {"error": "Expected JSON action"})
         origin = self.headers.get("Origin")
@@ -347,7 +461,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(403, {"error": "本轮运行方式不能更改；请使用原运行方式继续。"})
             if payload["action"] == "start":
                 try:
-                    browser_inputs(payload.get("materials"), payload.get("confirm_roles") is True, payload["mode"])
+                    browser_inputs(resolve_materials(payload.get("materials")), payload.get("confirm_roles") is True, payload["mode"])
                 except ValueError as error:
                     return self.send(400, {"error": str(error)})
                 if payload["mode"] == "MODEL" and budget_status()["blocked"]:

@@ -1,0 +1,329 @@
+{
+  "case_id": "university",
+  "version": "1.0.0",
+  "title": "大学小组做 pre",
+  "summary": "四人准备食堂排队主题展示，协调调查、幻灯片制作和排练安排。",
+  "decision_needed": "核对任务、交接和职责是否具备异步推进条件，指出需要真人确认的事项。",
+  "desired_by": "2026-10-19T09:00:00+08:00",
+  "risk_level": "LOW",
+  "submitted_by_role_id": "role.university.teacher",
+  "sources": [
+    {
+      "source_id": "src.university.1",
+      "title": "01_老师任务文档.docx",
+      "filename": "01_老师任务文档.docx",
+      "sha256": "c9631fcc7ab53fe3992b35e338e5834e7867b3131d11cc18064237435740422d",
+      "excerpts": [
+        {
+          "quote_span": "paragraph.1",
+          "text": "大学小组展示任务通知"
+        },
+        {
+          "quote_span": "paragraph.2",
+          "text": "来源 U1  陈老师  2026年10月12日"
+        },
+        {
+          "quote_span": "paragraph.3",
+          "text": "虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0"
+        },
+        {
+          "quote_span": "paragraph.4",
+          "text": "作业要做什么"
+        },
+        {
+          "quote_span": "paragraph.5",
+          "text": "课程为大学沟通与项目协作。四人一组，围绕“怎样减少校园食堂午餐排队”完成一次课堂展示。请先观察实际问题，再比较至少两种解决办法，最后提出一项能在校园试行的建议。"
+        },
+        {
+          "quote_span": "paragraph.6",
+          "text": "提交与展示时间"
+        },
+        {
+          "quote_span": "paragraph.7",
+          "text": "10月19日星期一09:00前，由组长提交8至10页幻灯片和1页分工记录；当天10:00开始课堂展示。每组讲8分钟，另有2分钟问答。四名成员均须现场发言，不能用录音替代。"
+        },
+        {
+          "quote_span": "paragraph.8",
+          "text": "材料要求"
+        },
+        {
+          "quote_span": "paragraph.9",
+          "text": "至少完成一次午餐高峰观察，并收集不少于12份匿名同学反馈。幻灯片须说明观察时间、样本数量及局限，不能把估计写成调查结果。无需收集姓名、学号或联系方式。"
+        },
+        {
+          "quote_span": "paragraph.10",
+          "text": "评分标准"
+        },
+        {
+          "quote_span": "paragraph.11",
+          "text": "问题与证据30分，方案可行性30分，表达与配合25分，协作记录15分。协作记录应说明实际分工、交接时间及遇到的协调问题；会议次数多不额外加分。"
+        },
+        {
+          "quote_span": "paragraph.12",
+          "text": "小组可以自行安排的事项"
+        },
+        {
+          "quote_span": "paragraph.13",
+          "text": "成员可以分头完成任务、在线修改文档或远程排练，不要求每次讨论都全员到场。截止时间和现场全员发言要求不能自行更改；如有无法克服的情况，应提前联系老师，是否调整由老师决定。"
+        }
+      ],
+      "text": "大学小组展示任务通知\n\n来源 U1  陈老师  2026年10月12日\n\n虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0\n\n作业要做什么\n\n课程为大学沟通与项目协作。四人一组，围绕“怎样减少校园食堂午餐排队”完成一次课堂展示。请先观察实际问题，再比较至少两种解决办法，最后提出一项能在校园试行的建议。\n\n提交与展示时间\n\n10月19日星期一09:00前，由组长提交8至10页幻灯片和1页分工记录；当天10:00开始课堂展示。每组讲8分钟，另有2分钟问答。四名成员均须现场发言，不能用录音替代。\n\n材料要求\n\n至少完成一次午餐高峰观察，并收集不少于12份匿名同学反馈。幻灯片须说明观察时间、样本数量及局限，不能把估计写成调查结果。无需收集姓名、学号或联系方式。\n\n评分标准\n\n问题与证据30分，方案可行性30分，表达与配合25分，协作记录15分。协作记录应说明实际分工、交接时间及遇到的协调问题；会议次数多不额外加分。\n\n小组可以自行安排的事项\n\n成员可以分头完成任务、在线修改文档或远程排练，不要求每次讨论都全员到场。截止时间和现场全员发言要求不能自行更改；如有无法克服的情况，应提前联系老师，是否调整由老师决定。",
+      "warnings": [],
+      "description": "老师规定的作业要求、提交期限、评分及现场发言规则。"
+    },
+    {
+      "source_id": "src.university.2",
+      "title": "02_组内分工文档.docx",
+      "filename": "02_组内分工文档.docx",
+      "sha256": "a7bf8dc982c5f1e3a0aafebe1d3c72dcb8ad47147fed4944e5dce0581c10482f",
+      "excerpts": [
+        {
+          "quote_span": "paragraph.1",
+          "text": "食堂排队展示小组分工草案"
+        },
+        {
+          "quote_span": "paragraph.2",
+          "text": "来源 U2  组长林悦  2026年10月12日  待组员确认"
+        },
+        {
+          "quote_span": "paragraph.3",
+          "text": "虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0"
+        },
+        {
+          "quote_span": "paragraph.4",
+          "text": "目前的安排"
+        },
+        {
+          "quote_span": "paragraph.5",
+          "text": "我们希望10月16日晚完成初稿，周末修改。以下是我提出的初步分工和会议时间，尚未获得全体同意。"
+        },
+        {
+          "quote_span": "paragraph.6",
+          "text": "林悦负责统筹与建议"
+        },
+        {
+          "quote_span": "paragraph.7",
+          "text": "整理问题和最终建议，合并文件并提交，预计3小时。展示时讲开场与建议，共2分钟。"
+        },
+        {
+          "quote_span": "paragraph.8",
+          "text": "周航负责调查"
+        },
+        {
+          "quote_span": "paragraph.9",
+          "text": "完成午餐观察、12份匿名反馈和汇总，预计3小时。希望10月14日18:00前把结果交给陈可。展示时讲调查发现2分钟。"
+        },
+        {
+          "quote_span": "paragraph.10",
+          "text": "陈可负责图表与幻灯片"
+        },
+        {
+          "quote_span": "paragraph.11",
+          "text": "根据调查结果制作图表并排版，预计3小时，其中图表和结果页需要拿到汇总后才能完成。草案要求10月15日22:00前交完整幻灯片。展示时讲方案比较2分钟。"
+        },
+        {
+          "quote_span": "paragraph.12",
+          "text": "许宁负责方案与问答"
+        },
+        {
+          "quote_span": "paragraph.13",
+          "text": "提出两种可比较的办法，补充成本和执行条件，预计2小时；10月15日21:00前交文字。展示时讲执行步骤2分钟，并准备问答。"
+        },
+        {
+          "quote_span": "paragraph.14",
+          "text": "拟定的全员会议"
+        },
+        {
+          "quote_span": "paragraph.15",
+          "text": "10月14日星期三19:00至20:00线上讨论调查结果；10月17日星期六14:00至15:00线下完整排练。另需每人预留30分钟核对讲稿，完整排练至少连续20分钟。组长暂时没有其他人的完整空闲表，请收到后回复。"
+        }
+      ],
+      "text": "食堂排队展示小组分工草案\n\n来源 U2  组长林悦  2026年10月12日  待组员确认\n\n虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0\n\n目前的安排\n\n我们希望10月16日晚完成初稿，周末修改。以下是我提出的初步分工和会议时间，尚未获得全体同意。\n\n林悦负责统筹与建议\n\n整理问题和最终建议，合并文件并提交，预计3小时。展示时讲开场与建议，共2分钟。\n\n周航负责调查\n\n完成午餐观察、12份匿名反馈和汇总，预计3小时。希望10月14日18:00前把结果交给陈可。展示时讲调查发现2分钟。\n\n陈可负责图表与幻灯片\n\n根据调查结果制作图表并排版，预计3小时，其中图表和结果页需要拿到汇总后才能完成。草案要求10月15日22:00前交完整幻灯片。展示时讲方案比较2分钟。\n\n许宁负责方案与问答\n\n提出两种可比较的办法，补充成本和执行条件，预计2小时；10月15日21:00前交文字。展示时讲执行步骤2分钟，并准备问答。\n\n拟定的全员会议\n\n10月14日星期三19:00至20:00线上讨论调查结果；10月17日星期六14:00至15:00线下完整排练。另需每人预留30分钟核对讲稿，完整排练至少连续20分钟。组长暂时没有其他人的完整空闲表，请收到后回复。",
+      "warnings": [],
+      "description": "组长提出的任务分工、交接与会议安排，尚待组员确认。"
+    },
+    {
+      "source_id": "src.university.3",
+      "title": "03_成员时间规划文档.docx",
+      "filename": "03_成员时间规划文档.docx",
+      "sha256": "bf6ee41cecbaa10a251e30d57d8ae46cd12daa98a1423d360bffefc146f0766b",
+      "excerpts": [
+        {
+          "quote_span": "paragraph.1",
+          "text": "小组成员可用时间与任务进度"
+        },
+        {
+          "quote_span": "paragraph.2",
+          "text": "来源 U3  四名成员分别填报  截至2026年10月13日12:00"
+        },
+        {
+          "quote_span": "paragraph.3",
+          "text": "虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0"
+        },
+        {
+          "quote_span": "paragraph.4",
+          "text": "时间表怎么读"
+        },
+        {
+          "quote_span": "paragraph.5",
+          "text": "以下均为澳门时间，未列出的课外时段暂不承诺可用。列出的时段可以做作业或开会，同一时段不能重复计算。四人都已确认10月19日10:00可到课堂。"
+        },
+        {
+          "quote_span": "paragraph.6",
+          "text": "林悦的时间"
+        },
+        {
+          "quote_span": "paragraph.7",
+          "text": "10月14日19:00至21:00；10月15日19:00至21:00；10月16日19:30至21:30；10月17日14:00至16:00；10月18日20:00至21:00。统筹与建议尚需3小时。"
+        },
+        {
+          "quote_span": "paragraph.8",
+          "text": "周航的时间"
+        },
+        {
+          "quote_span": "paragraph.9",
+          "text": "10月14日12:00至13:00可做食堂观察；10月15日19:00至21:00可完成反馈与汇总，最早21:00交付结果；10月16日19:30至20:30；10月18日20:00至21:00。10月14日18:00至22:00兼职，10月17日全天不可用。调查尚需3小时。"
+        },
+        {
+          "quote_span": "paragraph.10",
+          "text": "陈可的时间"
+        },
+        {
+          "quote_span": "paragraph.11",
+          "text": "10月14日19:00至21:00；10月16日19:30至22:30；10月18日20:00至21:00。10月15日晚上实验课，10月17日14:00至18:00参加比赛。幻灯片尚需3小时，其中可先用1小时搭框架，收到调查与方案后再用2小时完成正文。"
+        },
+        {
+          "quote_span": "paragraph.12",
+          "text": "许宁的时间"
+        },
+        {
+          "quote_span": "paragraph.13",
+          "text": "10月14日19:00至20:00；10月15日19:00至21:00；10月16日19:30至21:00；10月17日14:00至16:00；10月18日20:00至21:00。10月14日20:00至22:00有课。方案尚需2小时。"
+        },
+        {
+          "quote_span": "paragraph.14",
+          "text": "交接说明"
+        },
+        {
+          "quote_span": "paragraph.15",
+          "text": "周航说明原定10月14日18:00交调查无法做到；陈可说明10月15日无法交完整幻灯片。四人均可远程参会，也愿意分别录一段练习供同伴点评，但尚未确认新的分工或会议时间。"
+        }
+      ],
+      "text": "小组成员可用时间与任务进度\n\n来源 U3  四名成员分别填报  截至2026年10月13日12:00\n\n虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0\n\n时间表怎么读\n\n以下均为澳门时间，未列出的课外时段暂不承诺可用。列出的时段可以做作业或开会，同一时段不能重复计算。四人都已确认10月19日10:00可到课堂。\n\n林悦的时间\n\n10月14日19:00至21:00；10月15日19:00至21:00；10月16日19:30至21:30；10月17日14:00至16:00；10月18日20:00至21:00。统筹与建议尚需3小时。\n\n周航的时间\n\n10月14日12:00至13:00可做食堂观察；10月15日19:00至21:00可完成反馈与汇总，最早21:00交付结果；10月16日19:30至20:30；10月18日20:00至21:00。10月14日18:00至22:00兼职，10月17日全天不可用。调查尚需3小时。\n\n陈可的时间\n\n10月14日19:00至21:00；10月16日19:30至22:30；10月18日20:00至21:00。10月15日晚上实验课，10月17日14:00至18:00参加比赛。幻灯片尚需3小时，其中可先用1小时搭框架，收到调查与方案后再用2小时完成正文。\n\n许宁的时间\n\n10月14日19:00至20:00；10月15日19:00至21:00；10月16日19:30至21:00；10月17日14:00至16:00；10月18日20:00至21:00。10月14日20:00至22:00有课。方案尚需2小时。\n\n交接说明\n\n周航说明原定10月14日18:00交调查无法做到；陈可说明10月15日无法交完整幻灯片。四人均可远程参会，也愿意分别录一段练习供同伴点评，但尚未确认新的分工或会议时间。",
+      "warnings": [],
+      "description": "四位成员的可用时间、工作量及最早交付时间。"
+    }
+  ],
+  "organization": {
+    "origin": "PRELOADED",
+    "nodes": [
+      {
+        "role_id": "role.university.teacher",
+        "name": "陈老师",
+        "position": "课程教师",
+        "department": "课程",
+        "responsibilities": [
+          "DECISION_AUTHORITY"
+        ],
+        "refs": [
+          "src.university.1#paragraph.2"
+        ]
+      },
+      {
+        "role_id": "role.university.lin",
+        "name": "林悦",
+        "position": "组长",
+        "department": "展示小组",
+        "responsibilities": [
+          "RESOURCE_OWNER",
+          "INFORMATION_HOLDER"
+        ],
+        "refs": [
+          "src.university.2#paragraph.2",
+          "src.university.2#paragraph.6"
+        ]
+      },
+      {
+        "role_id": "role.university.zhou",
+        "name": "周航",
+        "position": "调查成员",
+        "department": "展示小组",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "AFFECTED_PARTY"
+        ],
+        "refs": [
+          "src.university.2#paragraph.8",
+          "src.university.3#paragraph.8"
+        ]
+      },
+      {
+        "role_id": "role.university.chen",
+        "name": "陈可",
+        "position": "图表与幻灯片成员",
+        "department": "展示小组",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "AFFECTED_PARTY"
+        ],
+        "refs": [
+          "src.university.2#paragraph.9",
+          "src.university.2#paragraph.10"
+        ]
+      },
+      {
+        "role_id": "role.university.xu",
+        "name": "许宁",
+        "position": "方案与问答成员",
+        "department": "展示小组",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "AFFECTED_PARTY"
+        ],
+        "refs": [
+          "src.university.2#paragraph.12",
+          "src.university.3#paragraph.12"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "role.university.teacher",
+        "to": "role.university.lin",
+        "kind": "GUIDANCE",
+        "refs": [
+          "src.university.1#paragraph.2",
+          "src.university.2#paragraph.2"
+        ]
+      },
+      {
+        "from": "role.university.lin",
+        "to": "role.university.zhou",
+        "kind": "COLLABORATION",
+        "refs": [
+          "src.university.2#paragraph.2",
+          "src.university.2#paragraph.6"
+        ]
+      },
+      {
+        "from": "role.university.lin",
+        "to": "role.university.chen",
+        "kind": "COLLABORATION",
+        "refs": [
+          "src.university.2#paragraph.2",
+          "src.university.2#paragraph.6"
+        ]
+      },
+      {
+        "from": "role.university.lin",
+        "to": "role.university.xu",
+        "kind": "COLLABORATION",
+        "refs": [
+          "src.university.2#paragraph.2",
+          "src.university.2#paragraph.6"
+        ]
+      }
+    ]
+  },
+  "generic": true
+}
