@@ -1,0 +1,512 @@
+{
+  "case_id": "recruitment",
+  "version": "1.0.0",
+  "title": "AI 与人事合作",
+  "summary": "两部门共同准备简历与招聘岗位匹配工具，明确范围、人员投入与验收。",
+  "decision_needed": "核对任务、交接和职责是否具备异步推进条件，指出需要真人确认的事项。",
+  "desired_by": "2026-10-23T15:00:00+08:00",
+  "risk_level": "MEDIUM",
+  "submitted_by_role_id": "role.recruitment.zhao",
+  "sources": [
+    {
+      "source_id": "src.recruitment.1",
+      "title": "01_项目任务书.docx",
+      "filename": "01_项目任务书.docx",
+      "sha256": "bcbe80eb8bd36009e54355a431711ae21076f2e5a0a366084917d0f94d2e35d3",
+      "excerpts": [
+        {
+          "quote_span": "paragraph.1",
+          "text": "简历与岗位需求匹配试点任务书"
+        },
+        {
+          "quote_span": "paragraph.2",
+          "text": "来源 C1  星桥科技运营负责人赵敏  2026年10月12日"
+        },
+        {
+          "quote_span": "paragraph.3",
+          "text": "虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0"
+        },
+        {
+          "quote_span": "paragraph.4",
+          "text": "为什么做这个项目"
+        },
+        {
+          "quote_span": "paragraph.5",
+          "text": "公司招聘专员需要逐份阅读简历，再核对各业务部门的用人要求。现在请AI部门和人事部门合作，做一个小工具：读入简历和岗位要求，列出值得进一步查看的匹配项，并说明依据。这里的“内部需求”指公司各部门的招聘岗位，不涉及在职员工调岗。"
+        },
+        {
+          "quote_span": "paragraph.6",
+          "text": "这次要交付什么"
+        },
+        {
+          "quote_span": "paragraph.7",
+          "text": "10月23日星期五15:00向运营负责人展示。最低交付为一个能操作的演示：选择岗位，查看候选人的相关经历、缺少的信息和匹配理由。允许使用虚构简历；演示与真实招聘试用是两项不同的交付。"
+        },
+        {
+          "quote_span": "paragraph.8",
+          "text": "职责与决定权"
+        },
+        {
+          "quote_span": "paragraph.9",
+          "text": "AI主管顾辰负责技术方案和开发安排；人事主管唐琳负责岗位要求和业务验收。真实数据使用须经数据负责人审核，任何一方不能代替另一方批准。两部门无法就范围或资源达成一致时，由赵敏决定本次范围及是否调整期限。"
+        },
+        {
+          "quote_span": "paragraph.10",
+          "text": "人员与预算边界"
+        },
+        {
+          "quote_span": "paragraph.11",
+          "text": "使用现有人员，不新增采购和加班承诺。AI工程师另有已排定任务，人事系统工程师也要处理月度系统维护；各主管应先确认人员时间，再承诺交付。"
+        },
+        {
+          "quote_span": "paragraph.12",
+          "text": "招聘决定仍由人负责"
+        },
+        {
+          "quote_span": "paragraph.13",
+          "text": "工具不得自动淘汰、自动邀请面试或作出录用决定。缺少信息时应提示“需人工核实”。匹配理由必须能回到简历原文和岗位要求；无证据的内容不能补写成候选人的经历。"
+        }
+      ],
+      "text": "简历与岗位需求匹配试点任务书\n\n来源 C1  星桥科技运营负责人赵敏  2026年10月12日\n\n虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0\n\n为什么做这个项目\n\n公司招聘专员需要逐份阅读简历，再核对各业务部门的用人要求。现在请AI部门和人事部门合作，做一个小工具：读入简历和岗位要求，列出值得进一步查看的匹配项，并说明依据。这里的“内部需求”指公司各部门的招聘岗位，不涉及在职员工调岗。\n\n这次要交付什么\n\n10月23日星期五15:00向运营负责人展示。最低交付为一个能操作的演示：选择岗位，查看候选人的相关经历、缺少的信息和匹配理由。允许使用虚构简历；演示与真实招聘试用是两项不同的交付。\n\n职责与决定权\n\nAI主管顾辰负责技术方案和开发安排；人事主管唐琳负责岗位要求和业务验收。真实数据使用须经数据负责人审核，任何一方不能代替另一方批准。两部门无法就范围或资源达成一致时，由赵敏决定本次范围及是否调整期限。\n\n人员与预算边界\n\n使用现有人员，不新增采购和加班承诺。AI工程师另有已排定任务，人事系统工程师也要处理月度系统维护；各主管应先确认人员时间，再承诺交付。\n\n招聘决定仍由人负责\n\n工具不得自动淘汰、自动邀请面试或作出录用决定。缺少信息时应提示“需人工核实”。匹配理由必须能回到简历原文和岗位要求；无证据的内容不能补写成候选人的经历。",
+      "warnings": [],
+      "description": "试点目标、演示日期、交付边界与跨部门决定权。"
+    },
+    {
+      "source_id": "src.recruitment.2",
+      "title": "02_人员职责文档.docx",
+      "filename": "02_人员职责文档.docx",
+      "sha256": "b70a9a82ebfae42fbfcdad78862e4774ba4dd6e5c051f62e0ead3a01e5592a70",
+      "excerpts": [
+        {
+          "quote_span": "paragraph.1",
+          "text": "跨部门项目人员与协作职责"
+        },
+        {
+          "quote_span": "paragraph.2",
+          "text": "来源 C2  两部门行政汇总  2026年10月12日"
+        },
+        {
+          "quote_span": "paragraph.3",
+          "text": "虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0"
+        },
+        {
+          "quote_span": "paragraph.4",
+          "text": "汇报关系"
+        },
+        {
+          "quote_span": "paragraph.5",
+          "text": "顾辰带领AI工程师何川和实习生苏禾；唐琳带领招聘专员叶青和人事系统工程师罗晋。数据负责人韩澄作为共享支持角色参加数据使用审核，运营负责人赵敏处理跨部门资源与范围争议。"
+        },
+        {
+          "quote_span": "paragraph.6",
+          "text": "AI部门"
+        },
+        {
+          "quote_span": "paragraph.7",
+          "text": "顾辰：确认开发范围、估时和人员安排，有权分配AI部门已确认可用工时。何川：实现简历读取、岗位比较和结果页面，报告技术限制。苏禾：编写虚构简历、运行测试、记录问题；每周仅周二和周四14:00至18:00在岗，本项目可用10月13日及15日共8小时。"
+        },
+        {
+          "quote_span": "paragraph.8",
+          "text": "人事部门"
+        },
+        {
+          "quote_span": "paragraph.9",
+          "text": "唐琳：确认岗位优先级、业务验收标准和人事投入。叶青：提供岗位要求、编写人工判断参考、检查匹配理由。罗晋：核对人事系统字段及导出方式，并评估接入工作量；属于人事部门的技术支持人员。"
+        },
+        {
+          "quote_span": "paragraph.10",
+          "text": "其他参与者"
+        },
+        {
+          "quote_span": "paragraph.11",
+          "text": "韩澄：审查数据字段、接触人员、处理环境和删除安排；本轮最早10月20日提供审核意见，意见不保证通过。赵敏：在10月23日展示前批准无法由两位主管解决的范围或期限调整。"
+        },
+        {
+          "quote_span": "paragraph.12",
+          "text": "协作安排"
+        },
+        {
+          "quote_span": "paragraph.13",
+          "text": "业务问题由叶青与何川先写清具体例子；接口字段问题由何川与罗晋对齐。需要改期限、减功能或调整其他项目资源时交给主管。苏禾可以执行已分配的测试，不承诺上线、不批准数据访问，也不代表主管确认方案。"
+        }
+      ],
+      "text": "跨部门项目人员与协作职责\n\n来源 C2  两部门行政汇总  2026年10月12日\n\n虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0\n\n汇报关系\n\n顾辰带领AI工程师何川和实习生苏禾；唐琳带领招聘专员叶青和人事系统工程师罗晋。数据负责人韩澄作为共享支持角色参加数据使用审核，运营负责人赵敏处理跨部门资源与范围争议。\n\nAI部门\n\n顾辰：确认开发范围、估时和人员安排，有权分配AI部门已确认可用工时。何川：实现简历读取、岗位比较和结果页面，报告技术限制。苏禾：编写虚构简历、运行测试、记录问题；每周仅周二和周四14:00至18:00在岗，本项目可用10月13日及15日共8小时。\n\n人事部门\n\n唐琳：确认岗位优先级、业务验收标准和人事投入。叶青：提供岗位要求、编写人工判断参考、检查匹配理由。罗晋：核对人事系统字段及导出方式，并评估接入工作量；属于人事部门的技术支持人员。\n\n其他参与者\n\n韩澄：审查数据字段、接触人员、处理环境和删除安排；本轮最早10月20日提供审核意见，意见不保证通过。赵敏：在10月23日展示前批准无法由两位主管解决的范围或期限调整。\n\n协作安排\n\n业务问题由叶青与何川先写清具体例子；接口字段问题由何川与罗晋对齐。需要改期限、减功能或调整其他项目资源时交给主管。苏禾可以执行已分配的测试，不承诺上线、不批准数据访问，也不代表主管确认方案。",
+      "warnings": [],
+      "description": "两部门人员、上下级关系、协作职责及权限。"
+    },
+    {
+      "source_id": "src.recruitment.3",
+      "title": "03_人事需求文档.docx",
+      "filename": "03_人事需求文档.docx",
+      "sha256": "b3b3ff0872668298653e535c66a5a661e3bb6023589a5e611476c12cc00b54a3",
+      "excerpts": [
+        {
+          "quote_span": "paragraph.1",
+          "text": "人事部门试用需求草案"
+        },
+        {
+          "quote_span": "paragraph.2",
+          "text": "来源 C3  人事主管唐琳  2026年10月13日  待技术评估"
+        },
+        {
+          "quote_span": "paragraph.3",
+          "text": "虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0"
+        },
+        {
+          "quote_span": "paragraph.4",
+          "text": "希望10月23日看到什么"
+        },
+        {
+          "quote_span": "paragraph.5",
+          "text": "我们希望当天不仅能演示，还能让3名招聘专员试用：处理现有200份真实简历，覆盖数据分析师、后端工程师、招聘专员3个岗位，并直接读取人事系统数据。最好能给出统一总分，方便快速排序。以上是需求期望，尚未获技术和数据负责人承诺。"
+        },
+        {
+          "quote_span": "paragraph.6",
+          "text": "岗位材料准备情况"
+        },
+        {
+          "quote_span": "paragraph.7",
+          "text": "叶青可在10月14日17:00前提供数据分析师岗位要求及5个虚构参考案例。后端工程师要求预计10月19日17:00给出；招聘专员岗位还在调整，预计10月21日17:00给出。后两个日期仍需对应业务负责人确认。"
+        },
+        {
+          "quote_span": "paragraph.8",
+          "text": "第一个岗位的要求"
+        },
+        {
+          "quote_span": "paragraph.9",
+          "text": "数据分析师必须能使用SQL，并有完成数据分析任务的项目经历；Python和零售行业经验为加分项。没有写明技能应标“未提供证据”，不能直接判断“不会”。学校排名、性别、年龄及照片不作为本试点的匹配条件。"
+        },
+        {
+          "quote_span": "paragraph.10",
+          "text": "人事眼中的完成"
+        },
+        {
+          "quote_span": "paragraph.11",
+          "text": "招聘专员可以选择岗位、查看简历片段及匹配理由、记录人工意见。希望3个岗位和真实数据都可用后再称为“试用完成”。是否允许第一轮只演示1个岗位，需要唐琳确认。"
+        },
+        {
+          "quote_span": "paragraph.12",
+          "text": "我们能投入的时间"
+        },
+        {
+          "quote_span": "paragraph.13",
+          "text": "叶青10月14日有4小时准备资料，10月22日有2小时验收，其他时间已排满面试。人事尚未定义统一总分的权重和合格线，也未形成3个岗位的完整人工参考答案。"
+        }
+      ],
+      "text": "人事部门试用需求草案\n\n来源 C3  人事主管唐琳  2026年10月13日  待技术评估\n\n虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0\n\n希望10月23日看到什么\n\n我们希望当天不仅能演示，还能让3名招聘专员试用：处理现有200份真实简历，覆盖数据分析师、后端工程师、招聘专员3个岗位，并直接读取人事系统数据。最好能给出统一总分，方便快速排序。以上是需求期望，尚未获技术和数据负责人承诺。\n\n岗位材料准备情况\n\n叶青可在10月14日17:00前提供数据分析师岗位要求及5个虚构参考案例。后端工程师要求预计10月19日17:00给出；招聘专员岗位还在调整，预计10月21日17:00给出。后两个日期仍需对应业务负责人确认。\n\n第一个岗位的要求\n\n数据分析师必须能使用SQL，并有完成数据分析任务的项目经历；Python和零售行业经验为加分项。没有写明技能应标“未提供证据”，不能直接判断“不会”。学校排名、性别、年龄及照片不作为本试点的匹配条件。\n\n人事眼中的完成\n\n招聘专员可以选择岗位、查看简历片段及匹配理由、记录人工意见。希望3个岗位和真实数据都可用后再称为“试用完成”。是否允许第一轮只演示1个岗位，需要唐琳确认。\n\n我们能投入的时间\n\n叶青10月14日有4小时准备资料，10月22日有2小时验收，其他时间已排满面试。人事尚未定义统一总分的权重和合格线，也未形成3个岗位的完整人工参考答案。",
+      "warnings": [],
+      "description": "人事期望的试用范围、岗位资料与验收投入。"
+    },
+    {
+      "source_id": "src.recruitment.4",
+      "title": "04_技术排期文档.docx",
+      "filename": "04_技术排期文档.docx",
+      "sha256": "b2caeb2fe084c382b5d64d469849998f07c06fa26794e22b7de6f48c79816fe9",
+      "excerpts": [
+        {
+          "quote_span": "paragraph.1",
+          "text": "AI开发与人事系统接入排期"
+        },
+        {
+          "quote_span": "paragraph.2",
+          "text": "来源 C4  何川与罗晋  2026年10月13日"
+        },
+        {
+          "quote_span": "paragraph.3",
+          "text": "虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0"
+        },
+        {
+          "quote_span": "paragraph.4",
+          "text": "10月23日前能安排多少时间"
+        },
+        {
+          "quote_span": "paragraph.5",
+          "text": "何川10月15日和16日各4小时、10月19日和20日各4小时，共16小时，其他时间服务已有项目。罗晋10月19日和21日各2小时，共4小时。苏禾有8小时用于虚构数据和测试，不能替代工程师开发。三类工时不可直接相互抵扣。"
+        },
+        {
+          "quote_span": "paragraph.6",
+          "text": "一个岗位演示版的估时"
+        },
+        {
+          "quote_span": "paragraph.7",
+          "text": "何川需要16小时：字段与结果格式2小时、匹配逻辑6小时、演示页面4小时、问题修复与复测4小时。前提为10月14日17:00收到稳定的第一个岗位要求，并按10月15日和16日完成前8小时、19日和20日完成后8小时安排。"
+        },
+        {
+          "quote_span": "paragraph.8",
+          "text": "其他需求要增加多少工作"
+        },
+        {
+          "quote_span": "paragraph.9",
+          "text": "真实系统接入另需何川8小时及罗晋6小时，且必须先完成数据批准和字段核对。增加其余两个岗位并逐一验证另需何川6小时。按目前三岗位加接入的需求，何川共需30小时、罗晋需6小时；这还不含尚未定义权重的统一评分功能。"
+        },
+        {
+          "quote_span": "paragraph.10",
+          "text": "实习生与验收安排"
+        },
+        {
+          "quote_span": "paragraph.11",
+          "text": "建议苏禾10月13日用4小时准备10份虚构简历，10月15日用4小时根据已交付岗位要求补全测试清单并检查样本。10月22日叶青做业务验收；若出现影响展示的问题，何川20日以后的修复工时尚未落实。"
+        },
+        {
+          "quote_span": "paragraph.12",
+          "text": "技术眼中的完成"
+        },
+        {
+          "quote_span": "paragraph.13",
+          "text": "当前估时中的“演示版完成”是手动导入虚构材料，显示匹配证据和待核实项；不含真实系统连接、统一总分或真实招聘试用。需要主管确认本次使用哪一种完成定义。"
+        }
+      ],
+      "text": "AI开发与人事系统接入排期\n\n来源 C4  何川与罗晋  2026年10月13日\n\n虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0\n\n10月23日前能安排多少时间\n\n何川10月15日和16日各4小时、10月19日和20日各4小时，共16小时，其他时间服务已有项目。罗晋10月19日和21日各2小时，共4小时。苏禾有8小时用于虚构数据和测试，不能替代工程师开发。三类工时不可直接相互抵扣。\n\n一个岗位演示版的估时\n\n何川需要16小时：字段与结果格式2小时、匹配逻辑6小时、演示页面4小时、问题修复与复测4小时。前提为10月14日17:00收到稳定的第一个岗位要求，并按10月15日和16日完成前8小时、19日和20日完成后8小时安排。\n\n其他需求要增加多少工作\n\n真实系统接入另需何川8小时及罗晋6小时，且必须先完成数据批准和字段核对。增加其余两个岗位并逐一验证另需何川6小时。按目前三岗位加接入的需求，何川共需30小时、罗晋需6小时；这还不含尚未定义权重的统一评分功能。\n\n实习生与验收安排\n\n建议苏禾10月13日用4小时准备10份虚构简历，10月15日用4小时根据已交付岗位要求补全测试清单并检查样本。10月22日叶青做业务验收；若出现影响展示的问题，何川20日以后的修复工时尚未落实。\n\n技术眼中的完成\n\n当前估时中的“演示版完成”是手动导入虚构材料，显示匹配证据和待核实项；不含真实系统连接、统一总分或真实招聘试用。需要主管确认本次使用哪一种完成定义。",
+      "warnings": [],
+      "description": "工程师与实习生工时、开发估算、依赖与修复安排。"
+    },
+    {
+      "source_id": "src.recruitment.5",
+      "title": "05_数据与验收要求.docx",
+      "filename": "05_数据与验收要求.docx",
+      "sha256": "e6d9fe36dfe9df2d83cd6143d1315a19e96e3538229fe5d5f29b36fe6bed6ed6",
+      "excerpts": [
+        {
+          "quote_span": "paragraph.1",
+          "text": "试点数据使用与验收要求"
+        },
+        {
+          "quote_span": "paragraph.2",
+          "text": "来源 C5  数据负责人韩澄  2026年10月13日"
+        },
+        {
+          "quote_span": "paragraph.3",
+          "text": "虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0"
+        },
+        {
+          "quote_span": "paragraph.4",
+          "text": "目前的数据边界"
+        },
+        {
+          "quote_span": "paragraph.5",
+          "text": "本轮可以先用全部虚构的简历制作演示。200份真实简历目前尚未获准用于本项目；不能因为过去用于招聘，就直接视作已经批准用于新的AI处理流程。本文是该虚构公司的内部项目规则，不是法律意见。"
+        },
+        {
+          "quote_span": "paragraph.6",
+          "text": "真实数据需要先确认什么"
+        },
+        {
+          "quote_span": "paragraph.7",
+          "text": "人事应说明需要哪些字段、用途和保留期限；AI部门应说明处理环境、是否调用外部模型及谁可访问；罗晋确认导出方式。韩澄最早10月20日审核完整方案，资料不全则补充，审核时间不等于批准日期。"
+        },
+        {
+          "quote_span": "paragraph.8",
+          "text": "实习生的访问范围"
+        },
+        {
+          "quote_span": "paragraph.9",
+          "text": "苏禾仅使用虚构简历和虚构岗位测试记录，不接触真实候选人信息。实习生不能执行真实数据导出；去掉姓名也不自动意味着资料已满足本项目的使用要求。"
+        },
+        {
+          "quote_span": "paragraph.10",
+          "text": "建议的首轮验收办法"
+        },
+        {
+          "quote_span": "paragraph.11",
+          "text": "用10份虚构简历配1个已确认岗位。叶青先写每份简历的人工判断参考，再检查系统结果：能否找到对应原文、是否捏造经历、是否把未提及信息标为待核实、是否能记录人工意见。具体通过标准需唐琳与顾辰共同确认。"
+        },
+        {
+          "quote_span": "paragraph.12",
+          "text": "必须保留人工处理的情况"
+        },
+        {
+          "quote_span": "paragraph.13",
+          "text": "出现无来源的匹配理由、把缺失信息当事实或无法打开依据时，应暂停相关结果展示并修复。工具不能直接生成淘汰决定。演示通过也不能自动转为真实数据试用；真实数据试用须另行确认批准及权限。"
+        }
+      ],
+      "text": "试点数据使用与验收要求\n\n来源 C5  数据负责人韩澄  2026年10月13日\n\n虚构演示材料  人物 公司 课程及安排均为模拟  版本1.0\n\n目前的数据边界\n\n本轮可以先用全部虚构的简历制作演示。200份真实简历目前尚未获准用于本项目；不能因为过去用于招聘，就直接视作已经批准用于新的AI处理流程。本文是该虚构公司的内部项目规则，不是法律意见。\n\n真实数据需要先确认什么\n\n人事应说明需要哪些字段、用途和保留期限；AI部门应说明处理环境、是否调用外部模型及谁可访问；罗晋确认导出方式。韩澄最早10月20日审核完整方案，资料不全则补充，审核时间不等于批准日期。\n\n实习生的访问范围\n\n苏禾仅使用虚构简历和虚构岗位测试记录，不接触真实候选人信息。实习生不能执行真实数据导出；去掉姓名也不自动意味着资料已满足本项目的使用要求。\n\n建议的首轮验收办法\n\n用10份虚构简历配1个已确认岗位。叶青先写每份简历的人工判断参考，再检查系统结果：能否找到对应原文、是否捏造经历、是否把未提及信息标为待核实、是否能记录人工意见。具体通过标准需唐琳与顾辰共同确认。\n\n必须保留人工处理的情况\n\n出现无来源的匹配理由、把缺失信息当事实或无法打开依据时，应暂停相关结果展示并修复。工具不能直接生成淘汰决定。演示通过也不能自动转为真实数据试用；真实数据试用须另行确认批准及权限。",
+      "warnings": [],
+      "description": "数据使用、访问范围、人工验收与异常处理要求。"
+    }
+  ],
+  "organization": {
+    "origin": "PRELOADED",
+    "nodes": [
+      {
+        "role_id": "role.recruitment.zhao",
+        "name": "赵敏",
+        "position": "运营负责人",
+        "department": "运营",
+        "responsibilities": [
+          "DECISION_AUTHORITY"
+        ],
+        "refs": [
+          "src.recruitment.1#paragraph.2",
+          "src.recruitment.1#paragraph.9"
+        ]
+      },
+      {
+        "role_id": "role.recruitment.gu",
+        "name": "顾辰",
+        "position": "AI主管",
+        "department": "AI部门",
+        "responsibilities": [
+          "RESOURCE_OWNER",
+          "INFORMATION_HOLDER"
+        ],
+        "refs": [
+          "src.recruitment.1#paragraph.9",
+          "src.recruitment.2#paragraph.5"
+        ]
+      },
+      {
+        "role_id": "role.recruitment.he",
+        "name": "何川",
+        "position": "AI工程师",
+        "department": "AI部门",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "AFFECTED_PARTY"
+        ],
+        "refs": [
+          "src.recruitment.2#paragraph.5",
+          "src.recruitment.2#paragraph.7"
+        ]
+      },
+      {
+        "role_id": "role.recruitment.su",
+        "name": "苏禾",
+        "position": "实习生",
+        "department": "AI部门",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "AFFECTED_PARTY"
+        ],
+        "refs": [
+          "src.recruitment.2#paragraph.5",
+          "src.recruitment.2#paragraph.7"
+        ]
+      },
+      {
+        "role_id": "role.recruitment.tang",
+        "name": "唐琳",
+        "position": "人事主管",
+        "department": "人事部门",
+        "responsibilities": [
+          "RESOURCE_OWNER",
+          "INFORMATION_HOLDER"
+        ],
+        "refs": [
+          "src.recruitment.1#paragraph.9",
+          "src.recruitment.2#paragraph.5"
+        ]
+      },
+      {
+        "role_id": "role.recruitment.ye",
+        "name": "叶青",
+        "position": "招聘专员",
+        "department": "人事部门",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "AFFECTED_PARTY"
+        ],
+        "refs": [
+          "src.recruitment.2#paragraph.5",
+          "src.recruitment.2#paragraph.9"
+        ]
+      },
+      {
+        "role_id": "role.recruitment.luo",
+        "name": "罗晋",
+        "position": "人事系统工程师",
+        "department": "人事部门",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "AFFECTED_PARTY"
+        ],
+        "refs": [
+          "src.recruitment.2#paragraph.5",
+          "src.recruitment.2#paragraph.9"
+        ]
+      },
+      {
+        "role_id": "role.recruitment.han",
+        "name": "韩澄",
+        "position": "数据负责人",
+        "department": "共享支持",
+        "responsibilities": [
+          "RISK_OWNER",
+          "INFORMATION_HOLDER"
+        ],
+        "refs": [
+          "src.recruitment.2#paragraph.5",
+          "src.recruitment.2#paragraph.11"
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": "role.recruitment.gu",
+        "to": "role.recruitment.he",
+        "kind": "REPORTS_TO",
+        "refs": [
+          "src.recruitment.2#paragraph.5"
+        ]
+      },
+      {
+        "from": "role.recruitment.gu",
+        "to": "role.recruitment.su",
+        "kind": "REPORTS_TO",
+        "refs": [
+          "src.recruitment.2#paragraph.5"
+        ]
+      },
+      {
+        "from": "role.recruitment.tang",
+        "to": "role.recruitment.ye",
+        "kind": "REPORTS_TO",
+        "refs": [
+          "src.recruitment.2#paragraph.5"
+        ]
+      },
+      {
+        "from": "role.recruitment.tang",
+        "to": "role.recruitment.luo",
+        "kind": "REPORTS_TO",
+        "refs": [
+          "src.recruitment.2#paragraph.5"
+        ]
+      },
+      {
+        "from": "role.recruitment.zhao",
+        "to": "role.recruitment.gu",
+        "kind": "DECISION",
+        "refs": [
+          "src.recruitment.1#paragraph.9",
+          "src.recruitment.2#paragraph.5"
+        ]
+      },
+      {
+        "from": "role.recruitment.zhao",
+        "to": "role.recruitment.tang",
+        "kind": "DECISION",
+        "refs": [
+          "src.recruitment.1#paragraph.9",
+          "src.recruitment.2#paragraph.5"
+        ]
+      },
+      {
+        "from": "role.recruitment.han",
+        "to": "role.recruitment.gu",
+        "kind": "COLLABORATION",
+        "refs": [
+          "src.recruitment.2#paragraph.5"
+        ]
+      },
+      {
+        "from": "role.recruitment.han",
+        "to": "role.recruitment.tang",
+        "kind": "COLLABORATION",
+        "refs": [
+          "src.recruitment.2#paragraph.5"
+        ]
+      }
+    ]
+  },
+  "generic": true
+}

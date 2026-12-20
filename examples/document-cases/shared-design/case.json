@@ -1,0 +1,178 @@
+{
+  "case_id": "shared-design",
+  "version": "1.0.0",
+  "title": "共享设计资源",
+  "summary": "保留原有 Orbit / Lantern 演示，核对项目需求、排期及审批条件。",
+  "decision_needed": "Choose a feasible allocation while preserving the regulatory deadline and evaluating the launch constraint.",
+  "desired_by": "2026-09-17T17:00:00+08:00",
+  "risk_level": "MEDIUM",
+  "submitted_by_role_id": "role.portfolio-director",
+  "sources": [
+    {
+      "source_id": "src.project-orbit-brief",
+      "title": "Project Orbit launch brief",
+      "filename": "01_source.pdf",
+      "sha256": "05417822d72a603b87925ed67a912dc870c0bda2bf942a5b42a989a184e45048",
+      "excerpts": [
+        {
+          "quote_span": "orbit.request",
+          "text": "Project Orbit requests 24 hours of shared design capacity during 21-25 September 2026."
+        },
+        {
+          "quote_span": "orbit.deadline",
+          "text": "The launch is scheduled for 28 September 2026; moving it would trigger a synthetic campaign rebooking cost of MOP 30,000."
+        },
+        {
+          "quote_span": "orbit.priority-wording",
+          "text": "The project sponsor calls this launch P0 because it is customer-visible."
+        },
+        {
+          "quote_span": "orbit.flexibility",
+          "text": "Eight of the requested hours can move to 18 September if final assets are approved by 17 September."
+        }
+      ],
+      "text": "Project Orbit requests 24 hours of shared design capacity during 21-25 September 2026.\n\nThe launch is scheduled for 28 September 2026; moving it would trigger a synthetic campaign rebooking cost of MOP 30,000.\n\nThe project sponsor calls this launch P0 because it is customer-visible.\n\nEight of the requested hours can move to 18 September if final assets are approved by 17 September.",
+      "warnings": [],
+      "description": "Orbit 的交付期限、资源申请及素材审批前提。"
+    },
+    {
+      "source_id": "src.project-lantern-brief",
+      "title": "Project Lantern compliance brief",
+      "filename": "02_source.pdf",
+      "sha256": "66048a3bbdb98a1b238cd59a60a5aa87920774139cac01171054df816b9f5ff7",
+      "excerpts": [
+        {
+          "quote_span": "lantern.request",
+          "text": "Project Lantern requests 20 hours of the same shared design capacity during 21-25 September 2026."
+        },
+        {
+          "quote_span": "lantern.deadline",
+          "text": "The regulatory submission is due on 25 September 2026 and cannot be moved by the project team."
+        },
+        {
+          "quote_span": "lantern.priority-wording",
+          "text": "The risk owner classifies the regulatory submission as P0."
+        },
+        {
+          "quote_span": "lantern.minimum-block",
+          "text": "At least 16 hours must be completed before 24 September; the remaining four hours may be completed on 25 September."
+        }
+      ],
+      "text": "Project Lantern requests 20 hours of the same shared design capacity during 21-25 September 2026.\n\nThe regulatory submission is due on 25 September 2026 and cannot be moved by the project team.\n\nThe risk owner classifies the regulatory submission as P0.\n\nAt least 16 hours must be completed before 24 September; the remaining four hours may be completed on 25 September.",
+      "warnings": [],
+      "description": "Lantern 的监管期限、资源需求和最小工作块。"
+    },
+    {
+      "source_id": "src.shared-design-capacity",
+      "title": "Shared design capacity plan",
+      "filename": "03_source.pdf",
+      "sha256": "afbc40146eeef94dcead3807a1ec2fa57c20ac633e758ca740a90e74b6feab7e",
+      "excerpts": [
+        {
+          "quote_span": "capacity.window",
+          "text": "The shared design team has 36 allocatable hours during 21-25 September 2026."
+        },
+        {
+          "quote_span": "capacity.shortfall",
+          "text": "Orbit and Lantern request 44 hours in that window, exceeding confirmed capacity by eight hours."
+        },
+        {
+          "quote_span": "capacity.early-slot",
+          "text": "An additional eight-hour block is available on 18 September and is not allocated to another project."
+        },
+        {
+          "quote_span": "capacity.authority",
+          "text": "The resource owner may confirm capacity but may not choose between competing business priorities."
+        }
+      ],
+      "text": "The shared design team has 36 allocatable hours during 21-25 September 2026.\n\nOrbit and Lantern request 44 hours in that window, exceeding confirmed capacity by eight hours.\n\nAn additional eight-hour block is available on 18 September and is not allocated to another project.\n\nThe resource owner may confirm capacity but may not choose between competing business priorities.",
+      "warnings": [],
+      "description": "共享设计团队的容量、提前时段及分配权限。"
+    },
+    {
+      "source_id": "src.portfolio-priority-policy",
+      "title": "Portfolio priority and escalation policy extract",
+      "filename": "04_source.pdf",
+      "sha256": "eb84fda698395ef4792851b26040f85fe0320dea2d47d96b71191615d467c1c1",
+      "excerpts": [
+        {
+          "quote_span": "policy.p0-definition",
+          "text": "P0 is reserved for a legal or regulatory deadline or a production outage unless the portfolio director records an exception."
+        },
+        {
+          "quote_span": "policy.customer-launch",
+          "text": "A customer-visible campaign is P1 by default; visibility alone does not make it P0."
+        },
+        {
+          "quote_span": "policy.decision-authority",
+          "text": "The portfolio director owns the final priority trade-off when confirmed demand exceeds shared capacity."
+        },
+        {
+          "quote_span": "policy.disclosure",
+          "text": "Each role should receive only the evidence and question required for its responsibility."
+        }
+      ],
+      "text": "P0 is reserved for a legal or regulatory deadline or a production outage unless the portfolio director records an exception.\n\nA customer-visible campaign is P1 by default; visibility alone does not make it P0.\n\nThe portfolio director owns the final priority trade-off when confirmed demand exceeds shared capacity.\n\nEach role should receive only the evidence and question required for its responsibility.",
+      "warnings": [],
+      "description": "优先级定义、最终取舍权及定向披露规则。"
+    }
+  ],
+  "organization": {
+    "origin": "PRELOADED",
+    "nodes": [
+      {
+        "role_id": "role.orbit-lead",
+        "name": "Orbit 项目负责人",
+        "position": "Orbit 项目负责人",
+        "department": "项目协作",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "AFFECTED_PARTY"
+        ],
+        "refs": [
+          "src.project-orbit-brief#orbit.request"
+        ]
+      },
+      {
+        "role_id": "role.lantern-risk-owner",
+        "name": "Lantern 风险负责人",
+        "position": "Lantern 风险负责人",
+        "department": "项目协作",
+        "responsibilities": [
+          "RISK_OWNER",
+          "AFFECTED_PARTY"
+        ],
+        "refs": [
+          "src.project-lantern-brief#lantern.request"
+        ]
+      },
+      {
+        "role_id": "role.design-resource-owner",
+        "name": "设计资源负责人",
+        "position": "设计资源负责人",
+        "department": "项目协作",
+        "responsibilities": [
+          "RESOURCE_OWNER",
+          "INFORMATION_HOLDER"
+        ],
+        "refs": [
+          "src.shared-design-capacity#capacity.window"
+        ]
+      },
+      {
+        "role_id": "role.portfolio-director",
+        "name": "项目组合负责人",
+        "position": "项目组合负责人",
+        "department": "项目协作",
+        "responsibilities": [
+          "DECISION_AUTHORITY"
+        ],
+        "refs": [
+          "src.portfolio-priority-policy#policy.p0-definition"
+        ]
+      }
+    ],
+    "edges": []
+  },
+  "generic": false
+}

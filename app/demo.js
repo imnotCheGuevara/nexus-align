@@ -22,7 +22,7 @@ const DUTIES = {
   AFFECTED_PARTY: "确认调整影响",
   RISK_OWNER: "核对风险约束",
   RESOURCE_OWNER: "确认资源容量",
-  DECISION_AUTHORITY: "作优先级取舍并审核建议",
+  DECISION_AUTHORITY: "在授权范围内决策并审核建议",
 };
 const LABELS = {
   OPEN: "待处理",
@@ -177,7 +177,7 @@ function tr(value) {
   return value;
 }
 const roleName = (id) =>
-  ROLE_NAMES[id] ||
+  organization()?.nodes.find(n => n.role_id === id)?.name || ROLE_NAMES[id] ||
   state.current?.decision.roles.find((r) => r.role_id === id)?.name ||
   id;
 const sourceName = (id) =>
@@ -188,7 +188,7 @@ const sourceName = (id) =>
     "src.portfolio-priority-policy": "项目优先级政策",
   })[id] || id;
 const state = {
-  page: "entry",
+  page: ["entry","cases","tasks","result","overview"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "entry",
   role: "role.orbit-lead",
   request: null,
   current: null,
@@ -284,8 +284,11 @@ function runtimeNotice() {
   return "";
 }
 function render() {
+  const availableRoles = roleNames();
+  if (!availableRoles[state.role]) state.role=Object.keys(availableRoles)[0] || '';
   const nav = [
     ["entry", "house", "决策入口"],
+    ["cases", "file-text", "推荐材料"],
     ["tasks", "clipboard-text", "我的待办"],
     ["result", "chart-bar", "决策结果"],
     ["overview", "arrows-split", "演示总览"],
@@ -298,15 +301,17 @@ function render() {
       )
       .join("") +
     '<div class="nav-note">让重要的决策<br>有充分的准备<br><br>Nexus Align</div>';
-  $("role").innerHTML = Object.entries(ROLE_NAMES)
+  $("role").innerHTML = Object.entries(roleNames())
     .map(
       ([id, n]) =>
         `<option value="${id}" ${id === state.role ? "selected" : ""}>${n}</option>`,
     )
     .join("");
+  $("org-tree").innerHTML = organizationChart();
+  $("org-current").textContent = (state.role ? roleName(state.role) : "尚未识别人物") + " · 查看组织架构";
   $("mode-label").textContent =
     (state.current?.mode || state.mode) === "MODEL"
-      ? "真实模型运行"
+      ? (state.current ? "真实模型运行" : "真实模型模式")
       : "离线演示";
   const withQueue = state.page !== "entry" && Boolean(state.current);
   document.querySelector(".shell").classList.toggle("with-queue", withQueue);
@@ -318,6 +323,7 @@ function render() {
     (
       {
         entry: renderEntry,
+        cases: renderCases,
         tasks: renderTasks,
         result: renderResult,
         overview: renderOverview,
@@ -338,7 +344,7 @@ function renderQueue() {
       (mine
         .map(
           (q) =>
-            `<button class="queue-item ${selected === q ? "active" : ""}" data-request="${e(q.request_id)}"><span class="title">${e(tr(q.question))}</span><small>Orbit / Lantern · 共享资源</small><small>${e(q.status === "ANSWERED" ? "已回复" : state.busy ? "正在处理" : "等待我回复")}</small></button>`,
+            `<button class="queue-item ${selected === q ? "active" : ""}" data-request="${e(q.request_id)}"><span class="title">${e(tr(q.question))}</span><small>${e(state.current?.decision.meta.title)}</small><small>${e(q.status === "ANSWERED" ? "已回复" : state.busy ? "正在处理" : "等待我回复")}</small></button>`,
         )
         .join("") ||
         '<p class="muted queue-empty">当前没有需要你回复的问题。</p>') +
@@ -351,7 +357,7 @@ function renderQueue() {
         .join("") || '<p class="muted queue-empty">没有其他待回复问题。</p>');
   } else
     $("queue").innerHTML =
-      `<h2>${state.page === "result" ? "决策结果" : "演示总览"}</h2><div class="queue-item active"><strong>Orbit / Lantern</strong><small>共享设计资源</small><small>${e(statusText())}</small></div><button class="queue-item" data-action="evidence">${icon("file-text")} 查看依据</button><button class="queue-item" data-action="correction">补充事实或纠正</button>`;
+      `<h2>${state.page === "result" ? "决策结果" : "演示总览"}</h2><div class="queue-item active"><strong>${e(state.current?.decision.meta.title)}</strong><small>${e(statusText())}</small></div><button class="queue-item" data-action="evidence">${icon("file-text")} 查看依据</button><button class="queue-item" data-action="correction">补充事实或纠正</button>`;
   $("queue").insertAdjacentHTML(
     "afterbegin",
     '<button type="button" class="text-button queue-toggle" data-action="queue">返回详情</button>',
@@ -363,6 +369,8 @@ function saveWorkspaceDraft() {
       "nexus-workspace-draft-v1",
       JSON.stringify({
         materials: state.materials,
+        role: state.role,
+        mode: state.mode,
         draftRun: state.current?.run_record.run_id || null,
         drafts: state.drafts,
         reviewReason: state.reviewReason,
@@ -391,40 +399,24 @@ function finalReasons(d) {
 }
 function materialEditor() {
   const m = state.materials;
-  if (!m) return "<p>正在加载材料输入…</p>";
-  return `<section class="section"><h2>1. 准备议题与材料</h2><p class="muted">演示范围：Orbit / Lantern 共享资源与四个固定角色。可编辑样例或导入 UTF-8 文本；空行分段，提交后每段生成可追溯引用。仅使用合成演示材料。</p><form id="materials-form">
-  <label class="field"><span>议题名称</span><input name="title" maxlength="150" required value="${e(m.title)}"></label>
-  <label class="field"><span>背景说明</span><textarea name="summary" maxlength="1500" required>${e(m.summary)}</textarea></label>
-  <label class="field"><span>需要决定什么</span><textarea name="decision_needed" maxlength="1000" required>${e(m.decision_needed)}</textarea></label>
-  <label class="field"><span>期望完成时间（本地时区）</span><input type="datetime-local" name="desired_by" required value="${e(localDateValue(m.desired_by))}"></label><label class="field"><span>风险等级</span><select name="risk_level">${Object.entries(
-    {
-      UNKNOWN: "尚未确认 · 保守转人工",
-      LOW: "低风险",
-      MEDIUM: "中等风险",
-      HIGH: "高风险 · 必须人工复核",
-    },
-  )
-    .map(
-      ([v, t]) =>
-        `<option value="${v}" ${m.risk_level === v ? "selected" : ""}>${t}</option>`,
-    )
-    .join(
-      "",
-    )}</select><small>修改材料后请重新核对风险；未确认按高风险处理。</small></label>
-  ${m.sources.map((source, i) => `<details class="material-card"><summary>${e(sourceName(source.source_id))} · ${source.text.length} 字</summary><label class="field"><span>材料名称</span><input data-source="${i}" name="source-title-${i}" maxlength="150" value="${e(source.title)}" required></label><label class="field"><span>粘贴材料正文</span><textarea data-source="${i}" name="source-text-${i}" rows="9" maxlength="4000" required>${e(source.text)}</textarea></label><label class="field"><span>或导入 .txt / .md（会替换该份正文）</span><input type="file" accept=".txt,.md,text/plain,text/markdown" data-import="${i}"></label></details>`).join("")}
-  </form><p class="muted">${state.draftRestored ? "已恢复此标签页的草稿。" : "输入自动保存在此标签页；不会保存到其他浏览器。"}</p><p class="muted">${state.context?.budget?.blocked ? "预算不可用，请检查后再运行。" : state.context?.budget?.remaining_cny != null ? `本机调用预算剩余上界约 ¥${state.context.budget.remaining_cny}，按保守预留计费，非供应商余额。` : "调用预算由后端保护。"}</p><p class="muted">${state.context?.model_ready ? "DeepSeek 已配置 · deepseek-flash。开始后会将本次材料发送给 DeepSeek 分析。" : "DeepSeek 尚未配置，真实分析暂不可用。材料可先准备。"}</p>${state.resetPending ? '<p role="alert">恢复样例将替换当前议题和材料。</p><button type="button" class="secondary" data-action="confirm-reset">确认恢复样例</button><button type="button" class="text-button" data-action="cancel-reset">保留草稿</button>' : '<button type="button" class="secondary" data-action="reset-materials">恢复原始样例</button>'}</section>`;
+  if (!m) return '<p>正在加载材料…</p>';
+  return `<section class="section"><div class="row wrap"><h2>1. 提交材料</h2><a href="#cases">直接使用推荐案例</a></div>
+    <label class="upload-zone" id="upload-zone"><strong>选择或拖入文档</strong><span>PDF · Word · Excel · TXT / MD</span><small>每批最多12份、合计5 MB；正文合计18000 UTF-8字节。扫描件请先OCR。</small><input id="documents-upload" type="file" multiple accept=".pdf,.docx,.xlsx,.txt,.md"></label>
+    <p class="muted">${m.case_id ? `已加载推荐案例 · ${e(m.version)} · 组织架构直接读取数据库` : m.draft_id ? '文档已解析，正文保留来源位置。' : '当前为原始共享设计资源演示。'}</p>
+    ${state.documentBusy ? '<p role="status">正在处理文档，请稍候…</p>' : ''}
+    ${m.draft_id && !m.organization ? '<button type="button" class="primary" data-action="recognize">识别议题与人物</button><p class="muted">将本次材料发送给 DeepSeek，产生一次模型调用；推荐案例无需此步骤。</p>' : ''}
+    <div class="material-list">${m.sources.map((source,i)=>`<details class="material-card"><summary>${e(source.filename || source.title)} · ${source.text.length} 字</summary><div class="actions"><button type="button" class="secondary" data-remove-source="${e(source.source_id)}">移除此文档</button><label>替换此文档 <input type="file" accept=".pdf,.docx,.xlsx,.txt,.md" data-replace-source="${e(source.source_id)}"></label></div>${(source.warnings||[]).map(w=>`<p role="alert">${e(w)}</p>`).join('')}<p class="muted">${e(source.description||'提取正文与引用位置')}</p>${(source.excerpts||[{quote_span:'正文',text:source.text}]).map(x=>`<div class="source-ref">${e(source.source_id)} # ${e(x.quote_span)}</div><p class="document-text">${e(x.text)}</p>`).join('')}</details>`).join('')}</div>
+    ${organizationEditor()}<h3>2. 核对议题</h3><form id="materials-form">
+    <label class="field"><span>议题名称</span><input name="title" maxlength="150" required value="${e(m.title)}"></label>
+    <label class="field"><span>背景摘要</span><textarea name="summary" maxlength="1500" required>${e(m.summary)}</textarea></label>
+    <label class="field"><span>需要决定或推进的任务</span><textarea name="decision_needed" maxlength="1000" required>${e(m.decision_needed)}</textarea></label>
+    <label class="field"><span>期望完成时间</span><input type="datetime-local" name="desired_by" required value="${e(localDateValue(m.desired_by))}"></label>
+    <label class="field"><span>风险等级</span><select name="risk_level">${Object.entries({UNKNOWN:'待确认',LOW:'低',MEDIUM:'中',HIGH:'高'}).map(([v,n])=>`<option value="${v}" ${m.risk_level===v?'selected':''}>${n}</option>`).join('')}</select></label></form>
+    <p class="muted">${state.context?.model_ready ? '开始分析将把本次材料发送给 DeepSeek，最终建议由人确认。' : '模型未配置；推荐材料、组织架构和原案例离线演示仍可查看。'}</p>
+    <p class="muted">草稿保存在当前标签页。上传原始文件用于解析，提取正文保存在本机运行目录。</p></section>`;
 }
 function renderEntry() {
-  return `<div class="intro"><h1>会前，先把决策准备好</h1><p class="subtitle">整理材料、补齐关键事实，再判断是否需要讨论。最终由人决定。</p></div>${state.authRequired ? `<form id="access-form" class="section"><h2>恢复本轮记录</h2><label class="field"><span>演示访问码</span><input type="password" name="accessCode" required autocomplete="off"></label><button class="primary" type="submit">验证并恢复</button></form>` : ""}${materialEditor()}<section class="section"><h3>参与角色与决策关注点</h3><p class="muted">按实际问题定向回复；没有待办的角色不需要重复填写。</p>${Object.entries(
-    ROLE_NAMES,
-  )
-    .map(
-      ([id, n]) =>
-        `<div class="role-row">${icon("users")}<strong>${n}</strong><span>${{ "role.orbit-lead": "确认项目需求与资产审批", "role.lantern-risk-owner": "确认风险与监管约束", "role.design-resource-owner": "确认资源容量与排期条件", "role.portfolio-director": "确认优先级与最终建议" }[id]}</span></div>`,
-    )
-    .join(
-      "",
-    )}</section><form id="start-form"><div class="settings"><label class="check"><input name="confirmRoles" type="checkbox" ${state.confirmRoles ? "checked" : ""}><span>我将模拟四个角色的参与确认<br><small>演示角色切换不验证真实身份；未确认的角色会保留人工复核路径。</small></span></label></div><details class="mode-setting"><summary>${state.mode === "MODEL" ? "真实模型 · 会产生模型调用费用" : "离线演示 · 使用规则运行，不作为真实模型验收"} · 切换运行方式</summary><label class="field"><span>运行方式</span><select name="mode"><option value="DETERMINISTIC" ${state.mode === "DETERMINISTIC" ? "selected" : ""}>离线规则演示</option><option value="MODEL" ${state.mode === "MODEL" ? "selected" : ""}>真实模型 · DeepSeek / 12 Agents</option></select></label><label class="field"><span>演示访问码（外网操作需要）</span><input name="accessCode" type="password" autocomplete="off" value="${e(state.accessCode)}"></label><small>每次开始创建独立运行；已有运行不会切换模式。</small></details><div class="actions"><button class="primary" type="submit">开始决策准备</button><small>开始后，在“我的待办”查看定向问题。不会自动安排会议或分配资源。</small>${state.current ? '<a href="#tasks">返回本轮协作</a>' : ""}</div></form>`;
+  return `<div class="intro"><h1>会前，先把决策准备好</h1><p class="subtitle">整理材料、补齐关键事实，再判断是否需要讨论。最终由人决定。</p></div>${state.authRequired ? `<form id="access-form" class="section"><h2>恢复本轮记录</h2><label class="field"><span>演示访问码</span><input type="password" name="accessCode" required autocomplete="off"></label><button class="primary" type="submit">验证并恢复</button></form>` : ""}${materialEditor()}<section class="section"><h3>本次人物与职责</h3><p class="muted">点击右上角组织架构中的人物切换视角。</p>${Object.entries(roleNames()).map(([id,n])=>`<div class="role-row"><strong>${e(n)}</strong><span>${e((organization()?.nodes.find(x=>x.role_id===id)?.responsibilities||[]).map(x=>DUTIES[x]||x).join('、'))}</span></div>`).join('')}</section><form id="start-form"><div class="settings"><label class="check"><input name="confirmRoles" type="checkbox" ${state.confirmRoles ? "checked" : ""}><span>我将模拟本次所有角色的参与及既定职责确认<br><small>演示角色切换不验证真实身份；未确认的角色会保留人工复核路径。</small></span></label></div><details class="mode-setting"><summary>${state.mode === "MODEL" ? "真实模型 · 会产生模型调用费用" : "离线演示 · 使用规则运行，不作为真实模型验收"} · 切换运行方式</summary><label class="field"><span>运行方式</span><select name="mode"><option value="DETERMINISTIC" ${state.mode === "DETERMINISTIC" ? "selected" : ""}>离线规则演示</option><option value="MODEL" ${state.mode === "MODEL" ? "selected" : ""}>真实模型 · DeepSeek / 12 Agents</option></select></label><label class="field"><span>演示访问码（外网操作需要）</span><input name="accessCode" type="password" autocomplete="off" value="${e(state.accessCode)}"></label><small>每次开始创建独立运行；已有运行不会切换模式。</small></details><div class="actions"><button class="primary" type="submit">开始决策准备</button><small>开始后，在“我的待办”查看定向问题。不会自动安排会议或分配资源。</small>${state.current ? '<a href="#tasks">返回本轮协作</a>' : ""}</div></form>`;
 }
 function factStrip() {
   const facts = lastArtifact("ISSUE_GRAPH")?.resource_facts;
@@ -480,6 +472,7 @@ function replyForm(q) {
         ["UNKNOWN", "无法确认", "缺少信息时保留待确认状态。"],
       ]
     : [
+        ...(q.request_id !== "request.conflict.allocation" ? [["CONFIRMED", "明确确认", "写明已确认事实及依据。"], ["REJECTED", "明确否认", "说明不成立的条件及依据。"]] : []),
         ["UNKNOWN", "无法确认或尚待取舍", "说明缺少什么或下一步需要谁判断。"],
         ["PROPOSED", "提出方案供核对", "文字提案不会自动被视为已验证可行。"],
       ]
@@ -490,7 +483,7 @@ function replyForm(q) {
     )
     .join(
       "",
-    )}</fieldset>${approval ? `<label class="field" id="approval-date-field" ${draft.stance === "CONFIRMED" ? "" : "hidden"}><span>实际审批日期</span><input type="date" name="approvedOn" value="${e(draft.approvedOn)}" ${draft.stance === "CONFIRMED" ? "required" : ""}><small>请选择材料依据中的完整实际日期。</small></label>` : ""}<label class="field"><span>${approval ? "审批依据或补充说明" : "分配方案、依据或无法确认的原因"}</span><textarea name="response" required maxlength="4000" placeholder="请写下你已确认的事实及依据；不知道时明确说明。">${e(draft.response)}</textarea></label><small>仅记录你的明确回复，不会将无法确认或沉默视为同意。</small><div class="actions"><button class="primary" type="submit">提交回复</button>${evidenceButton()}<small>保存后重新核对；最终建议由人确认。</small></div></form>`;
+    )}</fieldset>${approval ? `<label class="field" id="approval-date-field" ${draft.stance === "CONFIRMED" ? "" : "hidden"}><span>实际审批日期</span><input type="date" name="approvedOn" value="${e(draft.approvedOn)}" ${draft.stance === "CONFIRMED" ? "required" : ""}><small>请选择材料依据中的完整实际日期。</small></label>` : ""}<label class="field"><span>${approval ? "审批依据或补充说明" : "回复、依据或无法确认的原因"}</span><textarea name="response" required maxlength="4000" placeholder="请写下你已确认的事实及依据；不知道时明确说明。">${e(draft.response)}</textarea></label><small>仅记录你的明确回复，不会将无法确认或沉默视为同意。</small><div class="actions"><button class="primary" type="submit">提交回复</button>${evidenceButton()}<small>保存后重新核对；最终建议由人确认。</small></div></form>`;
 }
 function failurePanel() {
   const hasSaved = Object.keys(getSavedAnswers()).length > 0;
@@ -588,7 +581,7 @@ function showEvidence() {
     (state.page === "entry" && state.materials
       ? state.materials.sources.map((s) => ({
           ...s,
-          excerpts: s.text
+          excerpts: s.excerpts || s.text
             .split("\n\n")
             .filter((p) => p.trim())
             .map((text, i) => ({ quote_span: `input.p${i + 1}`, text })),
@@ -600,22 +593,13 @@ function showEvidence() {
     state.context?.sources ||
     [];
   let relevant = sources;
+  let allowedRefs = new Set();
   if (state.page === "tasks") {
-    const packet = lastArtifact("ROLE_PACKET")?.packets.find(
-      (x) => x.role_id === state.role,
-    );
-    const refs = (packet?.facts || []).flatMap((f) => f.evidence_refs || []);
-    relevant = sources.filter((s) =>
-      refs.some((r) => r.source_id === s.source_id),
-    );
+    const packet = lastArtifact("ROLE_PACKET")?.packets.find(x => x.role_id === state.role);
+    allowedRefs = new Set([...(packet?.refs || []), ...(packet?.facts || []).flatMap(f => f.ref ? [f.ref] : (f.evidence_refs || []).map(r => r.source_id + '#' + r.quote_span))]);
+    relevant = sources.map(s => ({...s, excerpts:s.excerpts.filter(x => allowedRefs.has(s.source_id + '#' + x.quote_span))})).filter(s=>s.excerpts.length);
   }
-  const evidenceItems = (state.current?.decision.evidence_items || []).filter(
-    (item) =>
-      state.page !== "tasks" ||
-      (item.source_refs || []).some((ref) =>
-        relevant.some((src) => ref.startsWith(src.source_id + "#")),
-      ),
-  );
+  const evidenceItems = (state.current?.decision.evidence_items || []).filter(item => state.page !== "tasks" || (item.source_refs || []).some(ref=>allowedRefs.has(ref)));
   $("evidence-body").innerHTML =
     `<details class="source"><summary>系统采用的证据与分类</summary>${evidenceItems.map((item) => `<div class="list-row">${badge(tr(item.classification), item.classification !== "VERIFIED_FACT")}<p>${e(tr(item.statement))}</p><small>${(item.source_refs || []).map(e).join("、")}</small></div>`).join("") || "<p>尚未生成证据分类。</p>"}</details><p class="muted">${state.page === "tasks" ? "当前模拟角色的相关材料" : "本次决策的合成材料"}。中文为阅读译文，原始引用保留供核对。</p>${relevant.map((s) => `<section class="source"><h3>${e(s.title || sourceName(s.source_id))}</h3>${s.excerpts.map((x) => `<blockquote>${e(tr(x.text))}</blockquote><div class="source-ref">${e(s.source_id)} # ${e(x.quote_span)}</div><details><summary class="muted">查看原文</summary><p>${e(x.text)}</p></details>`).join("")}</section>`).join("") || "<p>当前没有已路由的来源材料。</p>"}${
       state.current
@@ -645,7 +629,7 @@ async function fetchJSON(path, options = {}) {
       ...options.headers,
       ...(state.accessCode ? { "X-Demo-Access-Code": state.accessCode } : {}),
     },
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(path === "/document-intake" ? 90000 : 15000),
   });
   let data;
   try {
@@ -782,6 +766,7 @@ async function loadRun(id) {
   const issue = lastArtifact("ISSUE_INPUT");
   if (issue && !state.draftRestored)
     state.materials = {
+      generic: issue.generic, organization: issue.organization, draft_id: issue.draft_id, case_id: issue.case_id, version: issue.case_version,
       title: issue.title,
       summary: issue.summary,
       decision_needed: issue.decision_needed,
@@ -790,6 +775,7 @@ async function loadRun(id) {
       sources: state.current.artifacts
         .filter((a) => a.artifact_type === "SOURCE_MATERIAL")
         .map((a) => ({
+          ...a.content,
           source_id: a.content.source_id,
           title: a.content.title,
           text: a.content.excerpts.map((x) => x.text).join("\n\n"),
@@ -814,7 +800,7 @@ function go(page) {
 window.addEventListener("hashchange", () => {
   if (location.hash === "#main") return;
   go(
-    ["entry", "tasks", "result", "overview"].includes(location.hash.slice(1))
+    ["entry", "cases", "tasks", "result", "overview"].includes(location.hash.slice(1))
       ? location.hash.slice(1)
       : "entry",
   );
@@ -822,6 +808,7 @@ window.addEventListener("hashchange", () => {
 $("role").addEventListener("change", (ev) => {
   state.role = ev.target.value;
   state.request = null;
+  saveWorkspaceDraft();
   render();
 });
 $("close-evidence").onclick = () => $("evidence").close();
@@ -839,7 +826,8 @@ document.addEventListener("click", (ev) => {
   if (role) {
     state.role = role;
     state.request = null;
-    go(b.dataset.page || "tasks");
+    saveWorkspaceDraft();
+    go(b.dataset.page || (state.current ? "tasks" : "entry"));
     return;
   }
   if (b.dataset.request) {
@@ -912,10 +900,7 @@ document.addEventListener("input", (ev) => {
             ? new Date(data.get(key)).toISOString().replace(".000Z", "Z")
             : ""
           : data.get(key);
-    state.materials.sources.forEach((source, i) => {
-      source.title = data.get(`source-title-${i}`);
-      source.text = data.get(`source-text-${i}`);
-    });
+
   }
   if (f.id === "reply-form") {
     state.drafts[f.dataset.requestId] = Object.fromEntries(data);
@@ -974,6 +959,7 @@ document.addEventListener("submit", async (ev) => {
     state.accessCode = data.get("accessCode");
     state.confirmRoles = data.has("confirmRoles");
     if (!$("materials-form").reportValidity()) return;
+    if (state.documentBusy || (state.materials.generic && !state.materials.organization)) { state.error="请先完成文档识别并核对人物。"; render(); return; }
     action({
       action: "start",
       confirm_roles: state.confirmRoles,
@@ -995,7 +981,8 @@ document.addEventListener("submit", async (ev) => {
       if (stance === "CONFIRMED")
         answer.response_data.approved_on = data.get("approvedOn");
       answer.response = `${{ CONFIRMED: "已获批准", REJECTED: "明确未获批准", UNKNOWN: "无法确认" }[stance]}${stance === "CONFIRMED" ? "；审批日期：" + data.get("approvedOn") : ""}。${raw}`;
-    } else answer.response_data = { kind: "ALLOCATION", status: stance };
+    } else if (id === "request.conflict.allocation") answer.response_data = { kind: "ALLOCATION", status: stance };
+    else answer.response = `${stance === "CONFIRMED" ? "明确确认" : stance === "REJECTED" ? "明确否认" : stance === "PROPOSED" ? "提议待确认" : "无法确认"}：${raw}`;
     const amended =
       requests().find((q) => q.request_id === id)?.status === "ANSWERED";
     action({
@@ -1055,13 +1042,16 @@ document.addEventListener("submit", async (ev) => {
   render();
   try {
     state.context = await fetchJSON("/demo-context");
-    state.materials = structuredClone(state.context.input_template);
+    state.cases = (await fetchJSON("/cases")).cases;
+    state.materials = await fetchJSON("/cases/shared-design");
     try {
       const saved = JSON.parse(
         sessionStorage.getItem("nexus-workspace-draft-v1") || "null",
       );
-      if (saved?.materials?.sources?.length === 4) {
+      if (saved?.materials?.sources?.length) {
         state.materials = saved.materials;
+        state.role = saved.role || state.role;
+        state.mode = saved.mode || state.mode;
         state.materials.risk_level ||= "UNKNOWN";
         state.drafts =
           saved.draftRun === new URLSearchParams(location.search).get("run")
@@ -1073,7 +1063,7 @@ document.addEventListener("submit", async (ev) => {
         state.draftRestored = true;
       }
     } catch {}
-    if (state.context.model_ready) state.mode = "MODEL";
+    if (state.context.model_ready || state.materials.generic) state.mode = "MODEL";
     let pending;
     try {
       pending = sessionStorage.getItem("nexus-job");
@@ -1118,3 +1108,90 @@ document.addEventListener("change", async (event) => {
     render();
   }
 });
+
+function organization() {
+  return (state.page === 'entry' || state.page === 'cases') ? state.materials?.organization : (lastArtifact('STAKEHOLDER_MAP')?.organization || lastArtifact('ISSUE_INPUT')?.organization || state.materials?.organization);
+}
+function roleNames() {
+  const nodes=organization()?.nodes;
+  if (nodes?.length) return Object.fromEntries(nodes.map(n=>[n.role_id,`${n.name} · ${n.position}`]));
+  if (state.materials?.generic && !state.current) return {};
+  return state.current ? Object.fromEntries(state.current.decision.roles.map(r=>[r.role_id,r.name])) : ROLE_NAMES;
+}
+function organizationChart() {
+  const org=organization();
+  if (!org) return '<p class="muted">选择推荐案例，或上传文档并识别人物后显示架构。</p>';
+  const nodes=org.nodes, edges=org.edges, byId=Object.fromEntries(nodes.map(n=>[n.role_id,n]));
+  const children=id=>edges.filter(x=>x.kind==='REPORTS_TO' && x.from===id).map(x=>byId[x.to]).filter(Boolean);
+  function draw(n,seen=new Set()) {
+    if(seen.has(n.role_id))return '';
+    const next=new Set([...seen,n.role_id]);
+    return `<li><button class="org-person ${n.role_id===state.role?'selected':''}" data-role="${e(n.role_id)}" aria-pressed="${n.role_id===state.role}"><small>${e(n.department)} · ${e(n.position)}</small><strong>${e(n.name)}</strong></button><details><summary>材料依据</summary>${n.refs.map(organizationCitation).join('')}</details>${children(n.role_id).length?`<ul>${children(n.role_id).map(x=>draw(x,next)).join('')}</ul>`:''}</li>`;
+  }
+  const roots=nodes.filter(n=>!edges.some(x=>x.kind==='REPORTS_TO'&&x.to===n.role_id));
+  return `<p class="muted">${org.origin==='PRELOADED'?'案例预置架构 · 无需模型调用':org.origin==='HUMAN_AMENDED'?'人工修订架构 · 请核对依据':'根据本次材料识别 · 请核对'}<br>模拟人物视角，点击不代表确认参与。</p><ul class="org-chart">${roots.map(n=>draw(n)).join('')}</ul><div class="org-relations">${edges.map(x=>`<p>${e(byId[x.from]?.name)} → ${e(byId[x.to]?.name)} · ${e({REPORTS_TO:'上下级',COLLABORATION:'协作',GUIDANCE:'指导',DECISION:'决策职责',UNCERTAIN:'待确认'}[x.kind])}<details><summary>关系依据</summary>${x.refs.map(organizationCitation).join('')}</details></p>`).join('')||'<p>材料未明确上下级关系，不额外推断。</p>'}</div>`;
+}
+function renderCases() {
+ return `<div class="intro"><h1>推荐材料</h1><p class="subtitle">四组虚构案例，直接使用即可加载材料与预置架构。</p></div><div class="case-grid">${(state.cases||[]).map(c=>`<section class="section case-card"><h2>${e(c.title)}</h2><p>${e(c.summary)}</p><button class="primary" data-case="${e(c.case_id)}" data-version="${e(c.version)}">直接使用</button> <a href="/cases/${encodeURIComponent(c.case_id)}/download?version=${encodeURIComponent(c.version)}">下载整组</a><div>${c.sources.map((f,i)=>`<div class="list-row"><a href="/cases/${encodeURIComponent(c.case_id)}/download?version=${encodeURIComponent(c.version)}&file=${i}">${e(f.filename)}</a><p class="muted">${e(f.description)}</p></div>`).join('')}</div><small>版本 ${e(c.version)} · 仅含原始材料</small></section>`).join('')}</div>`;
+}
+function useMaterials(m) {
+ state.materials=m;state.current=null;state.drafts={};state.reviewReason='';state.confirmRoles=false;state.draftRestored=false;state.error='';state.request=null;
+ state.role=m.organization?.nodes[0]?.role_id || (m.generic?'':'role.orbit-lead');
+ state.mode=m.generic?'MODEL':(state.context.model_ready?'MODEL':'DETERMINISTIC');
+ history.replaceState(null,'','#entry');state.page='entry';saveWorkspaceDraft();render();
+}
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.case){
+  if(state.busy||state.documentBusy)return;
+  if(state.materials && !confirm('使用此案例会替换当前准备草稿，已有运行记录仍保留。继续？'))return;
+  try{useMaterials(await fetchJSON(`/cases/${encodeURIComponent(b.dataset.case)}?version=${encodeURIComponent(b.dataset.version)}`));}catch(err){state.error=err.message;render();}
+ }
+ if(b.dataset.action==='recognize'){
+  if(state.documentBusy)return;state.documentBusy=true;state.error='';render();
+  try{const m=await fetchJSON('/document-intake',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({draft_id:state.materials.draft_id})});useMaterials(m);}catch(err){state.error=err.message;}finally{state.documentBusy=false;render();}
+ }
+});
+async function uploadDocuments(files, replaceId=null){
+ if(!files.length||state.documentBusy||state.busy)return;
+ if(files.length>12||files.reduce((n,f)=>n+f.size,0)>5*1024*1024){state.error='每批最多12份，合计不超过5 MB。';render();return;}
+ if(state.materials && !confirm(replaceId ? '替换此文件后需重新识别人物，继续？' : '上传这些文件会替换当前准备草稿。继续？'))return;
+ state.documentBusy=true;state.error='';render();
+ try{
+  const uploads=await Promise.all(files.map(async f=>{const bytes=new Uint8Array(await f.arrayBuffer());let raw='';for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));return {name:f.name,data:btoa(raw)};}));
+  useMaterials(await fetchJSON('/documents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({files:uploads,...(replaceId?{base:materialReference(),keep_source_ids:state.materials.sources.filter(s=>s.source_id!==replaceId).map(s=>s.source_id)}:{})})}));
+ }catch(err){state.error=err.message;}finally{state.documentBusy=false;render();}
+}
+document.addEventListener('change',ev=>{if(ev.target.id==='documents-upload')uploadDocuments([...ev.target.files]);if(ev.target.dataset.replaceSource)uploadDocuments([...ev.target.files],ev.target.dataset.replaceSource);});
+document.addEventListener('dragover',ev=>{if(ev.target.closest('#upload-zone'))ev.preventDefault();});
+document.addEventListener('drop',ev=>{if(ev.target.closest('#upload-zone')){ev.preventDefault();uploadDocuments([...ev.dataTransfer.files]);}});
+
+function materialReference(){return state.materials.case_id?{case_id:state.materials.case_id,version:state.materials.version}:{draft_id:state.materials.draft_id};}
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('[data-remove-source]');if(!b||state.documentBusy||state.busy)return;
+ if(!confirm('移除此文档后需重新识别人物，继续？'))return;
+ state.documentBusy=true;
+ try{const m=await fetchJSON('/documents',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({files:[],base:materialReference(),keep_source_ids:state.materials.sources.filter(s=>s.source_id!==b.dataset.removeSource).map(s=>s.source_id)})});useMaterials(m);}catch(err){state.error=err.message;}finally{state.documentBusy=false;render();}
+});
+
+function organizationEditor(){
+ const org=state.materials?.organization;if(!org)return '';
+ const options=(selected)=>org.nodes.map(n=>`<option value="${e(n.role_id)}" ${n.role_id===selected?'selected':''}>${e(n.name)} · ${e(n.position)}</option>`).join('');
+ const kinds={REPORTS_TO:'上级 → 下属',COLLABORATION:'协作',GUIDANCE:'指导',DECISION:'决策职责',UNCERTAIN:'待确认',REMOVE:'移除这条关系'};
+ return `<details class="technical"><summary>核对或修订组织架构</summary><p>修订仅用于新草稿，原案例和已有运行保留。职责权限需在本轮明确确认。</p><form id="organization-form">${org.nodes.map((n,i)=>`<fieldset><legend>${e(n.name)}</legend>${[['name','姓名'],['position','职位'],['department','部门']].map(([k,label])=>`<label class="field"><span>${label}</span><input name="node-${i}-${k}" maxlength="120" required value="${e(n[k])}"></label>`).join('')}</fieldset>`).join('')}${[...org.edges,{from:org.nodes[0].role_id,to:org.nodes[0].role_id,kind:'REMOVE'}].map((x,i)=>`<fieldset><legend>${i===org.edges.length?'增加一条关系（可选）':'关系 '+(i+1)}</legend><label>起点 <select name="edge-${i}-from">${options(x.from)}</select></label><label>关系 <select name="edge-${i}-kind">${Object.entries(kinds).map(([k,v])=>`<option value="${k}" ${x.kind===k?'selected':''}>${v}</option>`).join('')}</select></label><label>终点 <select name="edge-${i}-to">${options(x.to)}</select></label></fieldset>`).join('')}<label class="field"><span>修订依据</span><textarea name="reason" maxlength="1000" required></textarea></label><button type="submit" class="secondary">保存为修订草稿</button></form></details>`;
+}
+document.addEventListener('submit',async ev=>{
+ if(ev.target.id!=='organization-form'||state.documentBusy||state.busy)return;ev.preventDefault();
+ const d=new FormData(ev.target),org=state.materials.organization;
+ const nodes=org.nodes.map((n,i)=>({role_id:n.role_id,...Object.fromEntries(['name','position','department'].map(k=>[k,d.get(`node-${i}-${k}`)]))}));
+ const edges=Array.from({length:org.edges.length+1},(_,i)=>Object.fromEntries(['from','to','kind'].map(k=>[k,d.get(`edge-${i}-${k}`)]))).filter(x=>x.kind!=='REMOVE');
+ state.documentBusy=true;
+ try{useMaterials(await fetchJSON('/organization-edit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({base:materialReference(),nodes,edges,reason:d.get('reason')})}));}catch(err){state.error=err.message;}finally{state.documentBusy=false;render();}
+});
+
+function organizationCitation(ref){
+ const split=ref.indexOf('#'),sid=ref.slice(0,split),span=ref.slice(split+1);
+ const sources=(state.page==='entry'||state.page==='cases')?state.materials?.sources:state.current?.artifacts.filter(a=>a.artifact_type==='SOURCE_MATERIAL').map(a=>a.content);
+ const source=sources?.find(s=>s.source_id===sid),part=source?.excerpts?.find(x=>x.quote_span===span);
+ return `<p class="source-ref">${e(source?.filename||source?.title||sid)} · ${e(span)}</p>${part?`<blockquote>${e(part.text)}</blockquote>`:''}`;
+}

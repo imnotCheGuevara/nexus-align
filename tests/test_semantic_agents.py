@@ -40,6 +40,44 @@ class ReplayClient:
 
 
 class SemanticTests(unittest.TestCase):
+    def test_routing_resolves_retrieved_evidence_ids_and_rejects_unknown_ids(self):
+        from app.semantic_agents import ModelCandidateError, RoutingDisclosureError
+        evidence = [{'evidence_id': f'evidence.{i}', 'statement': 'source fact',
+                     'source_refs': [f'src.test#paragraph.{i}']} for i in range(1, 7)]
+        view = {'roles': [{'role_id': 'role.test'}], 'evidence_items': evidence, 'requests': []}
+        request = {'input_artifacts': [{'artifact_type': 'DECISION_VIEW', 'content': view}]}
+        candidate = {'routes': [{'role_id': 'role.test', 'evidence_refs': ['evidence.1', 'src.test#paragraph.1'],
+                                'reason': 'relevant', 'need_to_answer': [], 'need_to_provide': [],
+                                'excluded_reason': 'unrelated facts excluded'}]}
+        original = deepcopy(candidate)
+        agent = SemanticAgent('A06', None)
+        status, _, content, _ = agent.adapt(request, candidate)
+        self.assertEqual(status, 'SUCCEEDED')
+        self.assertEqual(content['routes'][0]['evidence_refs'], ['src.test#paragraph.1'])
+        self.assertEqual(content['routes'][0]['facts'], [{'text': 'source fact', 'ref': 'src.test#paragraph.1'}])
+        self.assertEqual(candidate, original)
+        candidate['routes'][0]['evidence_refs'] = ['evidence.unknown']
+        with self.assertRaises(ModelCandidateError):
+            agent.adapt(request, candidate)
+        candidate['routes'][0]['evidence_refs'] = [e['evidence_id'] for e in evidence]
+        with self.assertRaises(RoutingDisclosureError):
+            agent.adapt(request, candidate)
+
+    def test_invalid_output_logs_schema_location_without_source_text(self):
+        from jsonschema import Draft202012Validator
+        error = next(Draft202012Validator(SCHEMAS['A06']).iter_errors(
+            {'routes': [{'role_id': 'PRIVATE-SOURCE-TEXT'}]}))
+        agent = SemanticAgent('A06', None)
+        request = {'call_id': 'call.diagnostic', 'attempt': 2}
+        with patch.object(agent, 'process', side_effect=error), \
+                patch.object(agent, '_envelope', return_value='failed'), \
+                self.assertLogs('app.semantic_agents', level='ERROR') as logs:
+            self.assertEqual(agent(request), 'failed')
+        output = '\n'.join(logs.output)
+        self.assertIn('ValidationError schema=', output)
+        self.assertIn('call.diagnostic attempt=2', output)
+        self.assertNotIn('PRIVATE-SOURCE-TEXT', output)
+
     def setUp(self):
         self.temp = TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
