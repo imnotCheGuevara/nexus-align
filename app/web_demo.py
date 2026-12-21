@@ -26,6 +26,7 @@ from app.local_config import load_local_config
 START_PLAN = ("A01", "A02", "A03", "A04", "A05", "A06", "A07", "A09", "A10", "A08", "A11", "A12")
 FEEDBACK_PLAN = ("A08", "A02", "A03", "A04", "A05", "A06", "A07", "A09", "A10", "A08", "A11", "A12")
 CORRECTION_PLAN = START_PLAN[:7] + FEEDBACK_PLAN
+load_local_config()
 ROOT = Path(__file__).resolve().parent
 if os.getenv("DATABASE_URL"):
     from app.postgres_store import PostgresRunStore
@@ -47,15 +48,17 @@ BOOT_ID = uuid4().hex
 
 def budget_status():
     limit, max_calls = budget_limits()
-    if os.getenv("DATABASE_URL"):
-        return {"limit_cny": limit, "remaining_cny": None, "blocked": False}
     try:
         path = STORE.root / "budget.json"
-        value = json.loads(path.read_text()) if path.exists() else {"entries": []}
+        if os.getenv("DATABASE_URL"):
+            from app.postgres_store import read_budget
+            value = read_budget()
+        else:
+            value = json.loads(path.read_text()) if path.exists() else {"entries": []}
         remaining = max(0, limit - sum(e["charged_upper_cny"] for e in value["entries"]))
         return {"limit_cny": limit, "remaining_cny": round(remaining, 3),
-                "blocked": bool(value.get("blocked") or remaining <= 0 or len(value["entries"]) >= max_calls)}
-    except (OSError, ValueError, KeyError):
+                "blocked": bool(value.get("blocked") or remaining <= 0 or sum(e.get("status") != "IMPORTED" for e in value["entries"]) >= max_calls)}
+    except Exception:
         return {"limit_cny": limit, "remaining_cny": None, "blocked": True}
 
 
@@ -158,22 +161,17 @@ def execute(job, payload):
                 previous = STORE.load_run(run_id)
                 if previous["status"] != "FAILED":
                     raise ValueError("Only failed runs can be recovered")
-                waiting = [STORE.load_snapshot(run_id, sid) for sid in previous["decision_snapshot_ids"]
-                           if STORE.load_snapshot(run_id, sid)["workflow"]["status"] == "WAITING_FOR_INPUT"]
-                artifacts = [a for a in STORE.load_artifacts(run_id) if a["artifact_type"] != "DECISION_VIEW"]
-                if waiting:
-                    result = o.start(waiting[-1], artifacts, plan=FEEDBACK_PLAN, supersedes_run_id=run_id)
-                else:
-                    # Initial analysis can fail before its first waiting checkpoint.
-                    # Start a linked successor from original inputs, not partial outputs.
-                    initial = STORE.load_snapshot(run_id, previous["decision_snapshot_ids"][0])
-                    original = [a for a in artifacts if a["artifact_type"] in
-                                {"ISSUE_INPUT", "SOURCE_MATERIAL", "HUMAN_INPUT"}]
-                    has_answers = any(a["artifact_type"] == "HUMAN_INPUT" and
-                                      a["content"].get("answers") for a in original)
-                    result = o.start(initial, original,
-                                     plan=CORRECTION_PLAN if has_answers else START_PLAN,
-                                     supersedes_run_id=run_id)
+                original = [a for a in STORE.load_artifacts(run_id) if a["artifact_type"] in
+                            {"ISSUE_INPUT", "SOURCE_MATERIAL", "HUMAN_INPUT"}]
+                has_answers = any(a["artifact_type"] == "HUMAN_INPUT" and
+                                  a["content"].get("answers") for a in original)
+                # A waiting snapshot may predate newer A02 outputs from a failed
+                # feedback pass. Rebuild from source and human events together;
+                # never combine old gaps with a newer retrieval artifact.
+                result = o.recover_review_checkpoint(run_id)
+                if result is None:
+                    result = o.recompute(run_id, [],
+                                         plan=CORRECTION_PLAN if has_answers else START_PLAN)
             elif payload["action"] == "review":
                 if not payload.get("reason", "").strip():
                     raise ValueError("Human review requires a reason")

@@ -6,6 +6,7 @@ from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import hashlib
 import logging
 import time
 from pathlib import Path
@@ -26,6 +27,17 @@ from app.store import JsonRunStore
 
 LOGGER = logging.getLogger("nexus.orchestrator")
 DEFAULT_PLAN = tuple(f"A{index:02d}" for index in range(1, 13))
+ROOT = Path(__file__).resolve().parents[1]
+IMPLEMENTATION_PATHS = (
+    "app/agents.py",
+    "app/model_budget.py",
+    "app/orchestrator.py",
+    "app/runtime_contract.py",
+    "app/semantic_agents.py",
+    "schemas/agent-runtime.v1.schema.json",
+    "schemas/decision-object.v1.schema.json",
+    "scripts/validate_decision_objects.py",
+)
 AGENT_STAGE = {
     "A01": "INTAKE",
     "A02": "EVIDENCE",
@@ -49,6 +61,17 @@ FLAG_TO_REVIEW_REASON = {
     "UNRESOLVED_CONFLICT": "UNRESOLVED_CONFLICT",
     "PROCESSING_FAILURE": "PROCESSING_FAILURE",
 }
+
+
+def implementation_fingerprint() -> str:
+    """Identify code and contracts whose output may be reused by recovery."""
+    digest = hashlib.sha256()
+    for relative in IMPLEMENTATION_PATHS:
+        digest.update(relative.encode())
+        digest.update(b"\0")
+        digest.update((ROOT / relative).read_bytes())
+        digest.update(b"\0")
+    return "sha256:" + digest.hexdigest()
 
 
 class OrchestrationError(RuntimeError):
@@ -86,6 +109,7 @@ class Orchestrator:
         self.config = config or OrchestratorConfig()
         self.now = now or (lambda: datetime.now(timezone.utc))
         self.decision_schema = load_json(DEFAULT_SCHEMA)
+        self.implementation_fingerprint = implementation_fingerprint()
 
     def start(
         self,
@@ -104,6 +128,7 @@ class Orchestrator:
         record = {
             "document_type": "RUN_RECORD",
             "protocol_version": "1.0.0",
+            "implementation_fingerprint": self.implementation_fingerprint,
             "run_id": run_id,
             "decision_id": decision["meta"]["decision_id"],
             "supersedes_run_id": supersedes_run_id,
@@ -150,6 +175,59 @@ class Orchestrator:
             supersedes_run_id=run_id,
             on_saved=on_saved,
         )
+
+    def recover_review_checkpoint(self, run_id: str) -> dict[str, Any] | None:
+        """Reuse a verified pre-A11/A12 checkpoint after a transport/budget failure.
+
+        Earlier-stage and validation failures still require a clean recomputation.
+        A successor keeps the failed record and provenance link intact.
+        """
+        record = self.store.load_run(run_id)
+        if record["status"] != "FAILED" or not record["calls"]:
+            return None
+        if record.get("implementation_fingerprint") != self.implementation_fingerprint:
+            return None
+        last = record["calls"][-1]
+        agent_id = last["agent_id"]
+        error = last.get("error") or {}
+        recoverable = (error.get("category") == "MODEL_TIMEOUT" or
+                       error.get("code") in {"agent.model-budget", "agent.model-transport",
+                                             "agent.model-rate-limit", "agent.model-unavailable"})
+        if agent_id not in {"A11", "A12"} or last["status"] != "FAILED" or not recoverable:
+            return None
+        required = set(DEFAULT_PLAN[:10 if agent_id == "A11" else 11])
+        successful = [call for call in record["calls"] if call["status"] == "SUCCEEDED"]
+        if not required <= {call["agent_id"] for call in successful}:
+            return None
+        for call in record["calls"]:
+            handler = self.handlers.get(call["agent_id"])
+            mode = getattr(handler, "mode", "DETERMINISTIC")
+            model = getattr(handler, "model_info", None) if mode == "MODEL" else None
+            if handler is None or call["mode"] != mode or call["model"] != model:
+                return None
+        request = self.store._read(self.store._run_dir(run_id) / "messages" /
+                                   (last["request_message_id"] + ".json"))
+        if validate_runtime_document(request):
+            raise OrchestrationError("invalid recovery checkpoint request")
+        snapshot_id = request["decision_ref"]["snapshot_id"]
+        if (request["run_id"] != run_id or request["agent_id"] != agent_id or
+                snapshot_id != record["decision_snapshot_ids"][-2]):
+            raise OrchestrationError("recovery snapshot does not match failed call")
+        decision = self.store.load_snapshot(run_id, snapshot_id)
+        self._assert_decision(decision)
+        if decision["workflow"]["status"] != "ACTIVE" or decision["errors"]:
+            return None
+        artifacts = [a for a in self.store.load_artifacts(run_id) if a["artifact_type"] != "DECISION_VIEW"]
+        allowed = {identifier for call in successful for identifier in
+                   call["input_artifact_ids"] + call["output_artifact_ids"]}
+        if any(a["artifact_id"] not in allowed for a in artifacts):
+            raise OrchestrationError("recovery artifacts extend beyond the validated checkpoint")
+        by_id = {a["artifact_id"]: a for a in artifacts}
+        if any(by_id.get(a["artifact_id"]) != a for a in request["input_artifacts"]
+               if a["artifact_type"] != "DECISION_VIEW"):
+            raise OrchestrationError("recovery input differs from the failed call")
+        return self.start(decision, artifacts, plan=("A11", "A12") if agent_id == "A11" else ("A12",),
+                          supersedes_run_id=run_id)
 
     def resume(
         self,

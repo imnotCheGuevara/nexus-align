@@ -1,0 +1,161 @@
+{
+  "unit_tests": 176,
+  "sql_integration_tests": 15,
+  "persisted_documents": 1073,
+  "restart_documents_sha256": "5273c90520a532ef26743d1cfdf5fd205eb288ff72ff2771b312760fc6cdeea6",
+  "task_upper_cny": 4.673718,
+  "paid_attempts": 181,
+  "recovery": {
+    "model": {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "prompt_version": "semantic-2.0.9"
+    },
+    "recovered_from": "run.49b2446e6ed645e5885925b26f978c79",
+    "mode": "LIVE_MODEL_HTTP_SCRIPTED_TEST",
+    "steps": [
+      {
+        "action": "recover",
+        "job_status": "DONE",
+        "elapsed_seconds": 5.886,
+        "job_id": "adaf30d037c044888958b6e69c08ddb6"
+      },
+      {
+        "action": "review",
+        "job_status": "DONE",
+        "elapsed_seconds": 0.286,
+        "job_id": "15a5295dcecb4459bfd43532cd5cfc70"
+      }
+    ],
+    "passed": true,
+    "limitations": [
+      "Synthetic scripted human actions are not real acceptance."
+    ],
+    "run_id": "run.c1dd6421369f4fefba5628956cd696ff",
+    "gate": "NO_MEETING",
+    "reload_without_local_files": true,
+    "task_cumulative_upper_cny": 4.673717999999998,
+    "additional_upper_cny": 0.023852999999999902,
+    "additional_calls": 2,
+    "audit": {
+      "run_id": "run.c1dd6421369f4fefba5628956cd696ff",
+      "status": "COMPLETED",
+      "gate": "NO_MEETING",
+      "successful_model_agents": [
+        "A11",
+        "A12"
+      ],
+      "model_call_counts": {
+        "A11": 1,
+        "A12": 1
+      },
+      "downstream_adopted_agents": [
+        "A11"
+      ],
+      "agent_duration_ms": 5140,
+      "usage": {
+        "prompt_tokens": 4943,
+        "completion_tokens": 752
+      },
+      "verified_fact_exact_citation_coverage": {
+        "numerator": 17,
+        "denominator": 17
+      },
+      "source_provider_role_recall": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "human_action_recorded": true,
+      "contains_scripted_test_input": true,
+      "real_acceptance_candidate": false,
+      "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+      "validation_errors": []
+    },
+    "checkpoint_parent_audit": {
+      "run_id": "run.49b2446e6ed645e5885925b26f978c79",
+      "status": "FAILED",
+      "gate": "HUMAN_REVIEW",
+      "successful_model_agents": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "model_call_counts": {
+        "A01": 1,
+        "A02": 2,
+        "A03": 2,
+        "A04": 2,
+        "A05": 2,
+        "A06": 2,
+        "A07": 2,
+        "A08": 2,
+        "A09": 1,
+        "A10": 1
+      },
+      "downstream_adopted_agents": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "agent_duration_ms": 5051800,
+      "usage": {
+        "prompt_tokens": 67352,
+        "completion_tokens": 15671
+      },
+      "verified_fact_exact_citation_coverage": {
+        "numerator": 17,
+        "denominator": 17
+      },
+      "source_provider_role_recall": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "human_action_recorded": false,
+      "contains_scripted_test_input": true,
+      "real_acceptance_candidate": false,
+      "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+      "validation_errors": []
+    },
+    "lineage_successful_model_agents": [
+      "A01",
+      "A02",
+      "A03",
+      "A04",
+      "A05",
+      "A06",
+      "A07",
+      "A08",
+      "A09",
+      "A10",
+      "A11",
+      "A12"
+    ],
+    "recovery_scope": "Validated parent checkpoint plus current tail; not a fresh uninterrupted 12-agent run."
+  },
+  "previous_verification": "verification.json",
+  "limits": [
+    "The fixed 12-run suite was not rerun; its 10/12 result remains historical.",
+    "Only A11 and A12 were newly executed; upstream success is verified in the linked parent run.",
+    "Confirmation is scripted TEST input, not real user acceptance."
+  ],
+  "source_sha256": {
+    "app/orchestrator.py": "01b96c2f47367d4a4225c1f33bff39c50857052a5195e356478f482856384697",
+    "app/web_demo.py": "c01a63d47f48becc3948b88eebe9b9fa6f5118f023888dd936fde6a32dd07028",
+    "app/semantic_agents.py": "7a4199bb9fd270bd6e2e2476a97a518eb0253ac40110a29588108bd09482eb6e",
+    "scripts/check_t006_live_web.py": "626b304c62edfa5ed7dd69df8f16c22609c9cbda7a8cb5c08ee6dc0aa8ee9ee9"
+  }
+}

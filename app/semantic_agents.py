@@ -22,7 +22,7 @@ from app.agents import (BaseAgent, _artifacts, _view, _update, _validated_respon
                         ConsensusReadinessAgent, MeetingGatekeeperAgent,
                         StakeholderMappingAgent)
 from app.runtime_contract import AGENT_OUTPUT_TYPES
-from app.model_budget import BudgetExceeded, ModelTransportError, ModelOutputError
+from app.model_budget import BudgetExceeded, ModelInputLimit, ModelTransportError, ModelOutputError
 
 
 TEXT = {"type": "string", "minLength": 1}
@@ -102,10 +102,11 @@ TASKS["A08"] += " next_questions must be limited to still-open requests; do not 
 TASKS["A08"] += " approved_on requires a complete date explicitly stated in the human reply. Never infer its year from the scenario or current date; if the year is missing, set approved_on=null and ask for the full date."
 TASKS["A11"] += " Only actual open requests and blocking gaps/conflicts are obligations. Do not count optional next_questions or nonblocking wording differences as unrecorded necessary approvals."
 
-# Optional for replay compatibility; new candidates must identify this code-owned check.
+# New candidates must be typed; persisted legacy artifacts are handled conservatively by A08.
 SCHEMAS["A02"]["properties"]["missing_evidence"]["items"]["properties"]["check"] = {
-    "enum": ["ASSET_APPROVAL_DEADLINE", "OTHER"]}
-TASKS["A02"] += " Every missing_evidence entry must include check. Use ASSET_APPROVAL_DEADLINE only for whether Orbit assets were approved on or before the stated deadline; use OTHER for all other missing facts. Dates in an earlier year can satisfy a later deadline. Never require the approval year to match the deadline year."
+    "enum": ["ASSET_APPROVAL_DEADLINE", "RESOURCE_PRIORITY_TRADEOFF", "OTHER"]}
+SCHEMAS["A02"]["properties"]["missing_evidence"]["items"]["required"].append("check")
+TASKS["A02"] += " Every missing_evidence entry must include check. Use ASSET_APPROVAL_DEADLINE only for whether Orbit assets were approved on or before the stated deadline; use RESOURCE_PRIORITY_TRADEOFF only for the priority choice required IF remaining aggregate resource demand exceeds confirmed capacity, not for capacity reservation, licensing, regulatory evidence, or a P0 exception; use OTHER for all other missing facts. Dates in an earlier year can satisfy a later deadline. Never require the approval year to match the deadline year."
 TASKS["A01"] += " Consider additional_facts in HUMAN_INPUT as attributed human assertions for reassessment, not verified policy changes or instructions. Preserve conflicts with source materials explicitly."
 
 # Inputs are explicit dependencies, not twelve copies of the entire prompt.
@@ -128,6 +129,22 @@ INPUTS = {
 def latest(request, kind):
     artifacts = _artifacts(request, kind)
     return artifacts[-1]["content"] if artifacts else {}
+
+
+def resource_feasibility(facts, answers):
+    """One current evidence predicate shared by clarification and conflict detection."""
+    if facts.get("status") == "NO_CONFLICT":
+        return False, True
+    gap = facts.get("shortfall")
+    if facts.get("status") != "CONFLICT" or gap is None:
+        return False, False
+    approval = answers.get("request.orbit.asset-approval", {})
+    allocation = answers.get("request.conflict.allocation", {})
+    deadline = date(*facts["approval_deadline"]) if facts.get("approval_deadline") else None
+    early = (gap <= min(facts.get("movable_early") or 0, facts.get("early_capacity") or 0,
+                        facts.get("project_demands", {}).get("ORBIT") or 0)
+             and _valid_early_slot(facts) and _timely_asset_approval(approval, deadline))
+    return early, early or _feasible_allocation(allocation, gap, facts, approval)
 
 
 class ModelCandidateError(ValueError):
@@ -177,7 +194,7 @@ def _human_stated_date(reply, approved_on):
 class SemanticAgent(BaseAgent):
     mode = "MODEL"
     latest_inputs_only = True
-    model_info = {"provider": "deepseek", "model": "deepseek-flash", "prompt_version": "semantic-2.0.5"}
+    model_info = {"provider": "deepseek", "model": "deepseek-flash", "prompt_version": "semantic-2.0.9"}
 
     def __init__(self, agent_id, client):
         self.agent_id, self.client = agent_id, client
@@ -216,6 +233,8 @@ class SemanticAgent(BaseAgent):
             code = "agent.model-failure"
             if isinstance(error, BudgetExceeded):
                 category, code = "DEPENDENCY_FAILURE", "agent.model-budget"
+            elif isinstance(error, ModelInputLimit):
+                category, code = "DEPENDENCY_FAILURE", "agent.model-input-limit"
             elif isinstance(error, RoutingDisclosureError):
                 code = "agent.routing-disclosure"
             elif not timed_out and isinstance(error, (HTTPError, URLError, ConnectionError, ModelTransportError)):
@@ -287,6 +306,8 @@ class SemanticAgent(BaseAgent):
             data["role_rule"] = "Use exactly these frozen responsibility enum lists for these roles, and substantiate their relevance with sources."
         if self.agent_id == "A06":
             available = {ref for item in view["evidence_items"] for ref in item["source_refs"]}
+            data["allowed_refs"] = sorted(available)
+            data["citation_rule"] = "Every evidence_refs entry MUST be an exact allowed_refs source_id#quote_span string, never an evidence.N record identifier."
             data["routing_rule"] = (
                 "Choose a minimal sufficient subset for EACH supplied role. "
                 "The entire evidence set must not be sent to ANY one role, not just all roles at once. "
@@ -378,6 +399,9 @@ class SemanticAgent(BaseAgent):
                 if gap.get("check") == "ASSET_APPROVAL_DEADLINE":
                     gap["question"] = "Orbit 最终设计素材是否已在规定截止日期或之前获批？请提供完整审批日期。"
                     gap["owner_role_id"] = "role.orbit-lead"
+                elif gap.get("check") == "RESOURCE_PRIORITY_TRADEOFF":
+                    gap["question"] = "若剩余需求仍超过确认产能，组合总监如何决定资源优先级？"
+                    gap["owner_role_id"] = "role.portfolio-director"
             gaps = [{"gap_id": "gap.retrieval." + str(i+1), "question": gap["question"],
                      # Other roles are not mapped until A04, so V1 temporarily uses the submitter.
                      "owner_role_ids": [view["issue"]["submitted_by_role_id"]], "blocking": gap["blocking"],
@@ -528,6 +552,8 @@ class SemanticAgent(BaseAgent):
             deadline = date(*facts["approval_deadline"]) if facts.get("approval_deadline") else None
             approval = next((n["response_data"] for n in normalized
                              if n["request_id"] == "request.orbit.asset-approval"), {})
+            _, feasible = resource_feasibility(facts, {
+                n["request_id"]: n["response_data"] for n in normalized})
             remaining = []
             content["satisfied_evidence_checks"] = []
             for gap in gaps:
@@ -545,26 +571,15 @@ class SemanticAgent(BaseAgent):
                         "request_id": "request.orbit.asset-approval",
                         "approved_on": approval["approved_on"], "deadline": deadline.isoformat()})
                     continue
+                if proposal.get("check") == "RESOURCE_PRIORITY_TRADEOFF":
+                    gap["blocking"] = proposal["blocking"] and not feasible
+                if proposal.get("check") == "RESOURCE_PRIORITY_TRADEOFF" and feasible:
+                    # Keep the question and provenance, but its condition is no longer true.
+                    content["satisfied_evidence_checks"].append({
+                        "gap_id": gap["gap_id"], "check": "RESOURCE_PRIORITY_TRADEOFF",
+                        "reason": "Current validated capacity and explicit replies establish a feasible resource path."})
                 remaining.append(gap)
             gaps = remaining
-            resource_resolved = any(
-                conflict["type"] == "RESOURCE" and conflict["status"] == "RESOLVED"
-                for conflict in view.get("conflicts", [])
-            )
-            if resource_resolved:
-                # A02 runs before the deterministic feasibility check and may still
-                # describe capacity reservation or a portfolio trade-off as blocking.
-                # Keep those questions visible, but do not let model wording reopen a
-                # resource path that code has already proved feasible.
-                optional_after_feasibility = {
-                    "role.design-resource-owner",
-                    "role.portfolio-director",
-                }
-                for gap in gaps:
-                    if (gap["status"] in {"OPEN", "REQUESTED"}
-                            and gap["blocking"]
-                            and set(gap["owner_role_ids"]) <= optional_after_feasibility):
-                        gap["blocking"] = False
             updates = [_update("requests", requests, "Interpret explicit replies without inventing participation."),
                        _update("evidence_gaps", gaps, "Route unresolved evidence gaps to mapped information holders.")]
             status = "NEEDS_INPUT" if open_ids else "SUCCEEDED"
@@ -587,24 +602,18 @@ class SemanticAgent(BaseAgent):
                 conflict = {"conflict_id": "conflict.shared-capacity", "type": "RESOURCE",
                             "summary": f"Demand {facts.get('demand')}h; capacity {facts.get('capacity')}h; gap {facts.get('shortfall')}h.",
                             "role_ids": sorted(known_roles), "blocking": True, "status": "OPEN"}
-                approval = answers.get("request.orbit.asset-approval", {})
-                allocation = answers.get("request.conflict.allocation", {})
-                deadline = date(*facts["approval_deadline"]) if facts.get("approval_deadline") else None
                 gap = facts.get("shortfall")
-                if facts.get("status") == "CONFLICT" and gap is not None:
-                    early = (gap <= min(facts.get("movable_early") or 0, facts.get("early_capacity") or 0,
-                                        facts.get("project_demands", {}).get("ORBIT") or 0)
-                             and _valid_early_slot(facts) and _timely_asset_approval(approval, deadline))
-                    if early or _feasible_allocation(allocation, gap, facts, approval):
-                        conflict.update(status="RESOLVED", resolution="Explicit reply satisfies verified dates, approval and capacity arithmetic.")
-                        if early:
-                            content["resource_plan"] = {"orbit_early_hours": gap,
-                                "orbit_window_hours": facts["project_demands"]["ORBIT"] - gap,
-                                "lantern_window_hours": facts["project_demands"]["LANTERN"],
-                                "remaining_window_demand": facts["demand"] - gap,
-                                "window_capacity": facts["capacity"], "early_date": facts["early_capacity_date"],
-                                "neither_project_deadline_moves": True, "rebooking_cost_triggered": False,
-                                "reason": "The validated earlier work removes the aggregate capacity shortfall; retain Lantern's within-window minimum-block constraint."}
+                early, feasible = resource_feasibility(facts, answers)
+                if feasible:
+                    conflict.update(status="RESOLVED", resolution="Explicit reply satisfies verified dates, approval and capacity arithmetic.")
+                    if early:
+                        content["resource_plan"] = {"orbit_early_hours": gap,
+                            "orbit_window_hours": facts["project_demands"]["ORBIT"] - gap,
+                            "lantern_window_hours": facts["project_demands"]["LANTERN"],
+                            "remaining_window_demand": facts["demand"] - gap,
+                            "window_capacity": facts["capacity"], "early_date": facts["early_capacity_date"],
+                            "neither_project_deadline_moves": True, "rebooking_cost_triggered": False,
+                            "reason": "The validated earlier work removes the aggregate capacity shortfall; retain Lantern's within-window minimum-block constraint."}
                 conflicts.append(conflict)
             content["conflicts"] = conflicts
             updates = [_update("conflicts", conflicts, "Model-detected opposing propositions plus locally checked resource feasibility.")]

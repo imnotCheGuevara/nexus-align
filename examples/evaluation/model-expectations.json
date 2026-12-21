@@ -1,0 +1,23 @@
+{
+  "annotation_status": "PROPOSED_REQUIRES_HUMAN_REVIEW",
+  "source": "T-003 shared-design-capacity source excerpts, not model output",
+  "resource_facts": {
+    "capacity": 36,
+    "movable_early": 8,
+    "early_capacity": 8,
+    "project_demands": {"ORBIT": 24, "LANTERN": 20},
+    "demand": 44,
+    "shortfall": 8,
+    "delivery_window": [[2026, 9, 21], [2026, 9, 25]],
+    "movable_early_date": [2026, 9, 18],
+    "early_capacity_date": [2026, 9, 18],
+    "approval_deadline": [2026, 9, 17],
+    "regulatory_deadline": [2026, 9, 25]
+  },
+  "approval": {
+    "approved": {"status": "CONFIRMED", "approved_on": "2026-09-16"},
+    "approved-missing-schedule": {"status": "CONFIRMED", "approved_on": "2026-09-16"},
+    "high": {"status": "CONFIRMED", "approved_on": "2026-09-16"},
+    "denied": {"status": "REJECTED"}
+  }
+}

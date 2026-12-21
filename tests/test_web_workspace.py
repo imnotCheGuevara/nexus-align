@@ -64,10 +64,9 @@ class ReplyReceiptTests(unittest.TestCase):
             'response': '测试输入：资产已获批准，依据为本次合成审批记录。', 'evidence_refs': [],
             'response_data': {'kind': 'ASSET_APPROVAL', 'status': 'CONFIRMED', 'approved_on': '2026-09-16'}}})
         result = self.o.resume(self.run_id, [reply], web_demo.FEEDBACK_PLAN)
-        followup = human_input('allocation-test', answers={'request.conflict.allocation': {
-            'response': '测试输入：请依据已确认的提前时段重新核对。', 'evidence_refs': [],
-            'response_data': {'kind': 'ALLOCATION', 'status': 'UNKNOWN'}}})
-        result = self.o.resume(self.run_id, [followup], web_demo.FEEDBACK_PLAN)
+        self.assertEqual(result['run_record']['status'], 'AWAITING_HUMAN')
+        self.assertFalse(any(r['request_id'] == 'request.conflict.allocation'
+                             for r in result['decision']['requests']))
         resource = next(c for c in result['decision']['conflicts'] if c['type'] == 'RESOURCE')
         self.assertEqual(resource['status'], 'RESOLVED')
         self.assertNotEqual(result['run_record']['status'], 'COMPLETED')

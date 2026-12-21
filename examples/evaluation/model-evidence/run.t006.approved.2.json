@@ -1,0 +1,1529 @@
+{
+  "run_record": {
+    "document_type": "RUN_RECORD",
+    "protocol_version": "1.0.0",
+    "run_id": "run.t006.approved.2",
+    "decision_id": "decision.shared-design-capacity",
+    "supersedes_run_id": null,
+    "status": "AWAITING_HUMAN",
+    "started_at": "2026-09-20T14:28:38.072083Z",
+    "completed_at": null,
+    "calls": [
+      {
+        "call_id": "call.run.t006.approved.2.001.a01",
+        "agent_id": "A01",
+        "attempt": 1,
+        "mode": "MODEL",
+        "model": {
+          "provider": "deepseek",
+          "model": "deepseek-flash",
+          "prompt_version": "semantic-2.0.5"
+        },
+        "status": "SUCCEEDED",
+        "request_message_id": "msg.call.run.t006.approved.2.001.a01.01.request",
+        "response_message_id": "msg.call.run.t006.approved.2.001.a01.01.response",
+        "started_at": "2026-09-20T14:28:38.077639Z",
+        "completed_at": "2026-09-20T14:28:39.553167Z",
+        "duration_ms": 1472,
+        "input_artifact_ids": [
+          "artifact.issue.input",
+          "artifact.source.project-orbit-brief",
+          "artifact.source.project-lantern-brief",
+          "artifact.source.shared-design-capacity",
+          "artifact.source.portfolio-priority-policy",
+          "artifact.human.role-confirmations.TEST",
+          "artifact.human.TEST-scripted-answer",
+          "artifact.view.run.t006.approved.2.001"
+        ],
+        "output_artifact_ids": [
+          "artifact.call.run.t006.approved.2.001.a01.context_summary"
+        ],
+        "error": null
+      },
+      {
+        "call_id": "call.run.t006.approved.2.002.a02",
+        "agent_id": "A02",
+        "attempt": 1,
+        "mode": "MODEL",
+        "model": {
+          "provider": "deepseek",
+          "model": "deepseek-flash",
+          "prompt_version": "semantic-2.0.5"
+        },
+        "status": "SUCCEEDED",
+        "request_message_id": "msg.call.run.t006.approved.2.002.a02.01.request",
+        "response_message_id": "msg.call.run.t006.approved.2.002.a02.01.response",
+        "started_at": "2026-09-20T14:28:39.557699Z",
+        "completed_at": "2026-09-20T14:28:42.761767Z",
+        "duration_ms": 3200,
+        "input_artifact_ids": [
+          "artifact.source.project-orbit-brief",
+          "artifact.source.project-lantern-brief",
+          "artifact.source.shared-design-capacity",
+          "artifact.source.portfolio-priority-policy",
+          "artifact.human.role-confirmations.TEST",
+          "artifact.human.TEST-scripted-answer",
+          "artifact.call.run.t006.approved.2.001.a01.context_summary",
+          "artifact.view.run.t006.approved.2.002"
+        ],
+        "output_artifact_ids": [
+          "artifact.call.run.t006.approved.2.002.a02.evidence_candidates"
+        ],
+        "error": null
+      },
+      {
+        "call_id": "call.run.t006.approved.2.003.a03",
+        "agent_id": "A03",
+        "attempt": 1,
+        "mode": "MODEL",
+        "model": {
+          "provider": "deepseek",
+          "model": "deepseek-flash",
+          "prompt_version": "semantic-2.0.5"
+        },
+        "status": "SUCCEEDED",
+        "request_message_id": "msg.call.run.t006.approved.2.003.a03.01.request",
+        "response_message_id": "msg.call.run.t006.approved.2.003.a03.01.response",
+        "started_at": "2026-09-20T14:28:42.771331Z",
+        "completed_at": "2026-09-20T14:28:45.044891Z",
+        "duration_ms": 2265,
+        "input_artifact_ids": [
+          "artifact.call.run.t006.approved.2.001.a01.context_summary",
+          "artifact.call.run.t006.approved.2.002.a02.evidence_candidates",
+          "artifact.view.run.t006.approved.2.003"
+        ],
+        "output_artifact_ids": [
+          "artifact.call.run.t006.approved.2.003.a03.issue_graph"
+        ],
+        "error": null
+      },
+      {
+        "call_id": "call.run.t006.approved.2.004.a04",
+        "agent_id": "A04",
+        "attempt": 1,
+        "mode": "MODEL",
+        "model": {
+          "provider": "deepseek",
+          "model": "deepseek-flash",
+          "prompt_version": "semantic-2.0.5"
+        },
+        "status": "SUCCEEDED",
+        "request_message_id": "msg.call.run.t006.approved.2.004.a04.01.request",
+        "response_message_id": "msg.call.run.t006.approved.2.004.a04.01.response",
+        "started_at": "2026-09-20T14:28:45.066573Z",
+        "completed_at": "2026-09-20T14:28:47.962944Z",
+        "duration_ms": 2892,
+        "input_artifact_ids": [
+          "artifact.source.project-orbit-brief",
+          "artifact.source.project-lantern-brief",
+          "artifact.source.shared-design-capacity",
+          "artifact.source.portfolio-priority-policy",
+          "artifact.human.role-confirmations.TEST",
+          "artifact.human.TEST-scripted-answer",
+          "artifact.call.run.t006.approved.2.003.a03.issue_graph",
+          "artifact.view.run.t006.approved.2.004"
+        ],
+        "output_artifact_ids": [
+          "artifact.call.run.t006.approved.2.004.a04.stakeholder_map"
+        ],
+        "error": null
+      },
+      {
+        "call_id": "call.run.t006.approved.2.005.a05",
+        "agent_id": "A05",
+        "attempt": 1,
+        "mode": "MODEL",
+        "model": {
+          "provider": "deepseek",
+          "model": "deepseek-flash",
+          "prompt_version": "semantic-2.0.5"
+        },
+        "status": "SUCCEEDED",
+        "request_message_id": "msg.call.run.t006.approved.2.005.a05.01.request",
+        "response_message_id": "msg.call.run.t006.approved.2.005.a05.01.response",
+        "started_at": "2026-09-20T14:28:47.973153Z",
+        "completed_at": "2026-09-20T14:28:52.416478Z",
+        "duration_ms": 4433,
+        "input_artifact_ids": [
+          "artifact.call.run.t006.approved.2.002.a02.evidence_candidates",
+          "artifact.call.run.t006.approved.2.003.a03.issue_graph",
+          "artifact.call.run.t006.approved.2.004.a04.stakeholder_map",
+          "artifact.view.run.t006.approved.2.005"
+        ],
+        "output_artifact_ids": [
+          "artifact.call.run.t006.approved.2.005.a05.cognitive_profile"
+        ],
+        "error": null
+      },
+      {
+        "call_id": "call.run.t006.approved.2.006.a06",
+        "agent_id": "A06",
+        "attempt": 1,
+        "mode": "MODEL",
+        "model": {
+          "provider": "deepseek",
+          "model": "deepseek-flash",
+          "prompt_version": "semantic-2.0.5"
+        },
+        "status": "SUCCEEDED",
+        "request_message_id": "msg.call.run.t006.approved.2.006.a06.01.request",
+        "response_message_id": "msg.call.run.t006.approved.2.006.a06.01.response",
+        "started_at": "2026-09-20T14:28:52.435770Z",
+        "completed_at": "2026-09-20T14:28:58.666216Z",
+        "duration_ms": 6219,
+        "input_artifact_ids": [
+          "artifact.call.run.t006.approved.2.002.a02.evidence_candidates",
+          "artifact.call.run.t006.approved.2.003.a03.issue_graph",
+          "artifact.call.run.t006.approved.2.004.a04.stakeholder_map",
+          "artifact.call.run.t006.approved.2.005.a05.cognitive_profile",
+          "artifact.view.run.t006.approved.2.006"
+        ],
+        "output_artifact_ids": [
+          "artifact.call.run.t006.approved.2.006.a06.routing_plan"
+        ],
+        "error": null
+      },
+      {
+        "call_id": "call.run.t006.approved.2.007.a07",
+        "agent_id": "A07",
+        "attempt": 1,
+        "mode": "MODEL",
+        "model": {
+          "provider": "deepseek",
+          "model": "deepseek-flash",
+          "prompt_version": "semantic-2.0.5"
+        },
+        "status": "SUCCEEDED",
+        "request_message_id": "msg.call.run.t006.approved.2.007.a07.01.request",
+        "response_message_id": "msg.call.run.t006.approved.2.007.a07.01.response",
+        "started_at": "2026-09-20T14:28:58.688632Z",
+        "completed_at": "2026-09-20T14:29:04.970184Z",
+        "duration_ms": 6274,
+        "input_artifact_ids": [
+          "artifact.call.run.t006.approved.2.005.a05.cognitive_profile",
+          "artifact.call.run.t006.approved.2.006.a06.routing_plan",
+          "artifact.view.run.t006.approved.2.007"
+        ],
+        "output_artifact_ids": [
+          "artifact.call.run.t006.approved.2.007.a07.role_packet"
+        ],
+        "error": null
+      },
+      {
+        "call_id": "call.run.t006.approved.2.008.a08",
+        "agent_id": "A08",
+        "attempt": 1,
+        "mode": "MODEL",
+        "model": {
+          "provider": "deepseek",
+          "model": "deepseek-flash",
+          "prompt_version": "semantic-2.0.5"
+        },
+        "status": "SUCCEEDED",
+        "request_message_id": "msg.call.run.t006.approved.2.008.a08.01.request",
+        "response_message_id": "msg.call.run.t006.approved.2.008.a08.01.response",
+        "started_at": "2026-09-20T14:29:04.991450Z",
+        "completed_at": "2026-09-20T14:29:06.353082Z",
+        "duration_ms": 1351,
+        "input_artifact_ids": [
+          "artifact.human.role-confirmations.TEST",
+          "artifact.human.TEST-scripted-answer",
+          "artifact.call.run.t006.approved.2.002.a02.evidence_candidates",
+          "artifact.call.run.t006.approved.2.003.a03.issue_graph",
+          "artifact.call.run.t006.approved.2.007.a07.role_packet",
+          "artifact.view.run.t006.approved.2.008"
+        ],
+        "output_artifact_ids": [
+          "artifact.call.run.t006.approved.2.008.a08.clarification"
+        ],
+        "error": null
+      },
+      {
+        "call_id": "call.run.t006.approved.2.009.a09",
+        "agent_id": "A09",
+        "attempt": 1,
+        "mode": "MODEL",
+        "model": {
+          "provider": "deepseek",
+          "model": "deepseek-flash",
+          "prompt_version": "semantic-2.0.5"
+        },
+        "status": "SUCCEEDED",
+        "request_message_id": "msg.call.run.t006.approved.2.009.a09.01.request",
+        "response_message_id": "msg.call.run.t006.approved.2.009.a09.01.response",
+        "started_at": "2026-09-20T14:29:06.376654Z",
+        "completed_at": "2026-09-20T14:29:08.371153Z",
+        "duration_ms": 1985,
+        "input_artifact_ids": [
+          "artifact.call.run.t006.approved.2.002.a02.evidence_candidates",
+          "artifact.call.run.t006.approved.2.003.a03.issue_graph",
+          "artifact.call.run.t006.approved.2.008.a08.clarification",
+          "artifact.view.run.t006.approved.2.009"
+        ],
+        "output_artifact_ids": [
+          "artifact.call.run.t006.approved.2.009.a09.conflict_candidates"
+        ],
+        "error": null
+      },
+      {
+        "call_id": "call.run.t006.approved.2.010.a10",
+        "agent_id": "A10",
+        "attempt": 1,
+        "mode": "MODEL",
+        "model": {
+          "provider": "deepseek",
+          "model": "deepseek-flash",
+          "prompt_version": "semantic-2.0.5"
+        },
+        "status": "SUCCEEDED",
+        "request_message_id": "msg.call.run.t006.approved.2.010.a10.01.request",
+        "response_message_id": "msg.call.run.t006.approved.2.010.a10.01.response",
+        "started_at": "2026-09-20T14:29:08.396927Z",
+        "completed_at": "2026-09-20T14:29:11.165043Z",
+        "duration_ms": 2762,
+        "input_artifact_ids": [
+          "artifact.human.role-confirmations.TEST",
+          "artifact.human.TEST-scripted-answer",
+          "artifact.call.run.t006.approved.2.009.a09.conflict_candidates",
+          "artifact.view.run.t006.approved.2.010"
+        ],
+        "output_artifact_ids": [
+          "artifact.call.run.t006.approved.2.010.a10.classified_conflicts"
+        ],
+        "error": null
+      },
+      {
+        "call_id": "call.run.t006.approved.2.011.a11",
+        "agent_id": "A11",
+        "attempt": 1,
+        "mode": "MODEL",
+        "model": {
+          "provider": "deepseek",
+          "model": "deepseek-flash",
+          "prompt_version": "semantic-2.0.5"
+        },
+        "status": "SUCCEEDED",
+        "request_message_id": "msg.call.run.t006.approved.2.011.a11.01.request",
+        "response_message_id": "msg.call.run.t006.approved.2.011.a11.01.response",
+        "started_at": "2026-09-20T14:29:11.193665Z",
+        "completed_at": "2026-09-20T14:29:14.251030Z",
+        "duration_ms": 3052,
+        "input_artifact_ids": [
+          "artifact.call.run.t006.approved.2.008.a08.clarification",
+          "artifact.call.run.t006.approved.2.010.a10.classified_conflicts",
+          "artifact.view.run.t006.approved.2.011"
+        ],
+        "output_artifact_ids": [
+          "artifact.call.run.t006.approved.2.011.a11.readiness_assessment"
+        ],
+        "error": null
+      },
+      {
+        "call_id": "call.run.t006.approved.2.012.a12",
+        "agent_id": "A12",
+        "attempt": 1,
+        "mode": "MODEL",
+        "model": {
+          "provider": "deepseek",
+          "model": "deepseek-flash",
+          "prompt_version": "semantic-2.0.5"
+        },
+        "status": "SUCCEEDED",
+        "request_message_id": "msg.call.run.t006.approved.2.012.a12.01.request",
+        "response_message_id": "msg.call.run.t006.approved.2.012.a12.01.response",
+        "started_at": "2026-09-20T14:29:14.270963Z",
+        "completed_at": "2026-09-20T14:29:15.815778Z",
+        "duration_ms": 1538,
+        "input_artifact_ids": [
+          "artifact.call.run.t006.approved.2.004.a04.stakeholder_map",
+          "artifact.call.run.t006.approved.2.010.a10.classified_conflicts",
+          "artifact.call.run.t006.approved.2.011.a11.readiness_assessment",
+          "artifact.view.run.t006.approved.2.012"
+        ],
+        "output_artifact_ids": [
+          "artifact.call.run.t006.approved.2.012.a12.gate_recommendation"
+        ],
+        "error": null
+      }
+    ],
+    "decision_snapshot_ids": [
+      "snapshot.run.t006.approved.2.001",
+      "snapshot.run.t006.approved.2.002",
+      "snapshot.run.t006.approved.2.003",
+      "snapshot.run.t006.approved.2.004",
+      "snapshot.run.t006.approved.2.005",
+      "snapshot.run.t006.approved.2.006",
+      "snapshot.run.t006.approved.2.007",
+      "snapshot.run.t006.approved.2.008",
+      "snapshot.run.t006.approved.2.009",
+      "snapshot.run.t006.approved.2.010",
+      "snapshot.run.t006.approved.2.011",
+      "snapshot.run.t006.approved.2.012",
+      "snapshot.run.t006.approved.2.013"
+    ]
+  },
+  "decision": {
+    "meta": {
+      "schema_version": "1.0.0",
+      "decision_id": "decision.shared-design-capacity",
+      "title": "Competing projects for shared design capacity",
+      "generated_at": "2026-09-14T02:00:00Z",
+      "ruleset_version": "mvp-flow-1.0.0"
+    },
+    "workflow": {
+      "stage": "HUMAN_REVIEW",
+      "status": "AWAITING_HUMAN",
+      "flags": [],
+      "history": [
+        {
+          "from_stage": null,
+          "to_stage": "INTAKE",
+          "at": "2026-09-14T02:00:00Z",
+          "by": "SYSTEM",
+          "reason": "Run created"
+        },
+        {
+          "from_stage": "INTAKE",
+          "to_stage": "EVIDENCE",
+          "at": "2026-09-20T14:28:39.556368Z",
+          "by": "SYSTEM",
+          "reason": "Route to A02"
+        },
+        {
+          "from_stage": "EVIDENCE",
+          "to_stage": "ROLES",
+          "at": "2026-09-20T14:28:45.060876Z",
+          "by": "SYSTEM",
+          "reason": "Route to A04"
+        },
+        {
+          "from_stage": "ROLES",
+          "to_stage": "ASYNC",
+          "at": "2026-09-20T14:28:52.430060Z",
+          "by": "SYSTEM",
+          "reason": "Route to A06"
+        },
+        {
+          "from_stage": "ASYNC",
+          "to_stage": "CONFLICTS",
+          "at": "2026-09-20T14:29:06.371437Z",
+          "by": "SYSTEM",
+          "reason": "Route to A09"
+        },
+        {
+          "from_stage": "CONFLICTS",
+          "to_stage": "READINESS",
+          "at": "2026-09-20T14:29:11.188388Z",
+          "by": "SYSTEM",
+          "reason": "Route to A11"
+        },
+        {
+          "from_stage": "READINESS",
+          "to_stage": "GATE",
+          "at": "2026-09-20T14:29:14.267602Z",
+          "by": "SYSTEM",
+          "reason": "Route to A12"
+        },
+        {
+          "from_stage": "GATE",
+          "to_stage": "HUMAN_REVIEW",
+          "at": "2026-09-20T14:29:15.826868Z",
+          "by": "SYSTEM",
+          "reason": "Gate requires human review"
+        }
+      ]
+    },
+    "issue": {
+      "summary": "两个虚构项目在2026年9月21-25日重叠窗口内竞争同一共享设计产能：Orbit申请24小时（发布日9月28日，可提前8小时至9月18日），Lantern申请20小时（监管提交截止9月25日，不可移动，至少16小时须在9月24日前完成）。共享设计团队该窗口可分配36小时，需求44小时，超出8小时；9月18日另有8小时未分配。需在保留监管截止日的前提下选择可行分配方案并评估发布约束。",
+      "decision_needed": "在共享设计产能确认不足的情况下，如何为Orbit与Lantern分配2026年9月21-25日窗口及9月18日提前时段的设计产能，以保留Lantern的监管截止日并评估Orbit发布约束？",
+      "submitted_at": "2026-09-14T02:00:00Z",
+      "desired_by": "2026-09-17T09:00:00Z",
+      "submitted_by_role_id": "role.portfolio-director",
+      "risk_level": "MEDIUM",
+      "constraints": [
+        "Preserve the regulatory deadline.",
+        "Do not infer approval from silence."
+      ]
+    },
+    "evidence_items": [
+      {
+        "evidence_id": "evidence.1",
+        "classification": "VERIFIED_FACT",
+        "statement": "Project Orbit requests 24 hours of shared design capacity during 21-25 September 2026.",
+        "source_refs": [
+          "src.project-orbit-brief#orbit.request"
+        ]
+      },
+      {
+        "evidence_id": "evidence.2",
+        "classification": "VERIFIED_FACT",
+        "statement": "The launch is scheduled for 28 September 2026; moving it would trigger a synthetic campaign rebooking cost of MOP 30,000.",
+        "source_refs": [
+          "src.project-orbit-brief#orbit.deadline"
+        ]
+      },
+      {
+        "evidence_id": "evidence.3",
+        "classification": "VERIFIED_FACT",
+        "statement": "The project sponsor calls this launch P0 because it is customer-visible.",
+        "source_refs": [
+          "src.project-orbit-brief#orbit.priority-wording"
+        ]
+      },
+      {
+        "evidence_id": "evidence.4",
+        "classification": "VERIFIED_FACT",
+        "statement": "Eight of the requested hours can move to 18 September if final assets are approved by 17 September.",
+        "source_refs": [
+          "src.project-orbit-brief#orbit.flexibility"
+        ]
+      },
+      {
+        "evidence_id": "evidence.5",
+        "classification": "VERIFIED_FACT",
+        "statement": "Project Lantern requests 20 hours of the same shared design capacity during 21-25 September 2026.",
+        "source_refs": [
+          "src.project-lantern-brief#lantern.request"
+        ]
+      },
+      {
+        "evidence_id": "evidence.6",
+        "classification": "VERIFIED_FACT",
+        "statement": "The regulatory submission is due on 25 September 2026 and cannot be moved by the project team.",
+        "source_refs": [
+          "src.project-lantern-brief#lantern.deadline"
+        ]
+      },
+      {
+        "evidence_id": "evidence.7",
+        "classification": "VERIFIED_FACT",
+        "statement": "The risk owner classifies the regulatory submission as P0.",
+        "source_refs": [
+          "src.project-lantern-brief#lantern.priority-wording"
+        ]
+      },
+      {
+        "evidence_id": "evidence.8",
+        "classification": "VERIFIED_FACT",
+        "statement": "At least 16 hours must be completed before 24 September; the remaining four hours may be completed on 25 September.",
+        "source_refs": [
+          "src.project-lantern-brief#lantern.minimum-block"
+        ]
+      },
+      {
+        "evidence_id": "evidence.9",
+        "classification": "VERIFIED_FACT",
+        "statement": "The shared design team has 36 allocatable hours during 21-25 September 2026.",
+        "source_refs": [
+          "src.shared-design-capacity#capacity.window"
+        ]
+      },
+      {
+        "evidence_id": "evidence.10",
+        "classification": "VERIFIED_FACT",
+        "statement": "Orbit and Lantern request 44 hours in that window, exceeding confirmed capacity by eight hours.",
+        "source_refs": [
+          "src.shared-design-capacity#capacity.shortfall"
+        ]
+      },
+      {
+        "evidence_id": "evidence.11",
+        "classification": "VERIFIED_FACT",
+        "statement": "An additional eight-hour block is available on 18 September and is not allocated to another project.",
+        "source_refs": [
+          "src.shared-design-capacity#capacity.early-slot"
+        ]
+      },
+      {
+        "evidence_id": "evidence.12",
+        "classification": "VERIFIED_FACT",
+        "statement": "The resource owner may confirm capacity but may not choose between competing business priorities.",
+        "source_refs": [
+          "src.shared-design-capacity#capacity.authority"
+        ]
+      },
+      {
+        "evidence_id": "evidence.13",
+        "classification": "VERIFIED_FACT",
+        "statement": "P0 is reserved for a legal or regulatory deadline or a production outage unless the portfolio director records an exception.",
+        "source_refs": [
+          "src.portfolio-priority-policy#policy.p0-definition"
+        ]
+      },
+      {
+        "evidence_id": "evidence.14",
+        "classification": "VERIFIED_FACT",
+        "statement": "A customer-visible campaign is P1 by default; visibility alone does not make it P0.",
+        "source_refs": [
+          "src.portfolio-priority-policy#policy.customer-launch"
+        ]
+      },
+      {
+        "evidence_id": "evidence.15",
+        "classification": "VERIFIED_FACT",
+        "statement": "The portfolio director owns the final priority trade-off when confirmed demand exceeds shared capacity.",
+        "source_refs": [
+          "src.portfolio-priority-policy#policy.decision-authority"
+        ]
+      },
+      {
+        "evidence_id": "evidence.16",
+        "classification": "VERIFIED_FACT",
+        "statement": "Each role should receive only the evidence and question required for its responsibility.",
+        "source_refs": [
+          "src.portfolio-priority-policy#policy.disclosure"
+        ]
+      }
+    ],
+    "evidence_gaps": [
+      {
+        "gap_id": "gap.retrieval.2",
+        "question": "设计资源负责人是否正式确认9月18日8小时提前时段可分配给Orbit？",
+        "owner_role_ids": [
+          "role.design-resource-owner"
+        ],
+        "blocking": false,
+        "status": "OPEN",
+        "evidence_refs": []
+      },
+      {
+        "gap_id": "gap.retrieval.3",
+        "question": "投资组合总监是否记录例外，将Orbit客户可见发布提升为P0？",
+        "owner_role_ids": [
+          "role.portfolio-director"
+        ],
+        "blocking": false,
+        "status": "OPEN",
+        "evidence_refs": []
+      },
+      {
+        "gap_id": "gap.retrieval.4",
+        "question": "投资组合总监在确认需求超出共享产能后，对Orbit与Lantern的最终优先级权衡决定是什么？",
+        "owner_role_ids": [
+          "role.portfolio-director"
+        ],
+        "blocking": false,
+        "status": "OPEN",
+        "evidence_refs": []
+      }
+    ],
+    "roles": [
+      {
+        "role_id": "role.orbit-lead",
+        "name": "orbit lead",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "AFFECTED_PARTY"
+        ],
+        "required": true,
+        "participation": "CONFIRMED",
+        "authority": "NONE"
+      },
+      {
+        "role_id": "role.lantern-risk-owner",
+        "name": "lantern risk owner",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "RISK_OWNER"
+        ],
+        "required": true,
+        "participation": "CONFIRMED",
+        "authority": "NONE"
+      },
+      {
+        "role_id": "role.design-resource-owner",
+        "name": "design resource owner",
+        "responsibilities": [
+          "INFORMATION_HOLDER",
+          "RESOURCE_OWNER"
+        ],
+        "required": true,
+        "participation": "CONFIRMED",
+        "authority": "NONE"
+      },
+      {
+        "role_id": "role.portfolio-director",
+        "name": "portfolio director",
+        "responsibilities": [
+          "DECISION_AUTHORITY"
+        ],
+        "required": true,
+        "participation": "CONFIRMED",
+        "authority": "CONFIRMED"
+      }
+    ],
+    "requests": [
+      {
+        "request_id": "request.orbit.asset-approval",
+        "to_role_id": "role.orbit-lead",
+        "type": "EVIDENCE",
+        "question": "最终设计素材是否已审核通过？如已通过，请写完整日期（YYYY-MM-DD）；未确认请说明未知。",
+        "status": "ANSWERED",
+        "evidence_refs": [],
+        "response": "Final assets approved on 2026-09-16, before the 2026-09-17 deadline."
+      }
+    ],
+    "conflicts": [
+      {
+        "conflict_id": "conflict.semantic.7fb6cad07ffa",
+        "type": "MEANING",
+        "summary": "Orbit 发起人将客户可见发布称为 P0，而组合优先级政策规定客户可见活动默认 P1，P0 仅限法律监管截止或生产中断（除非总监记录例外）。两者对 P0 的定义不兼容。",
+        "role_ids": [
+          "role.orbit-lead",
+          "role.portfolio-director"
+        ],
+        "blocking": false,
+        "status": "OPEN"
+      },
+      {
+        "conflict_id": "conflict.shared-capacity",
+        "type": "RESOURCE",
+        "summary": "Demand 44h; capacity 36h; gap 8h.",
+        "role_ids": [
+          "role.design-resource-owner",
+          "role.lantern-risk-owner",
+          "role.orbit-lead",
+          "role.portfolio-director"
+        ],
+        "blocking": true,
+        "status": "RESOLVED",
+        "resolution": "Explicit reply satisfies verified dates, approval and capacity arithmetic."
+      }
+    ],
+    "readiness": {
+      "status": "READY",
+      "score": 0.82,
+      "reasons": [
+        "Required evidence, roles and blocking conflicts are resolved.",
+        "最终准备度评分：0.82；仍须由人审核建议。"
+      ],
+      "blocker_refs": []
+    },
+    "meeting_gate": {
+      "recommendation": "NO_MEETING",
+      "reason": "The blocking resource conflict was resolved asynchronously.",
+      "attendee_role_ids": [],
+      "agenda": [],
+      "timebox_minutes": 0,
+      "is_final_decision": false
+    },
+    "human_review": {
+      "required": true,
+      "status": "PENDING",
+      "reasons": [
+        "FINAL_AUTHORITY"
+      ]
+    },
+    "errors": []
+  },
+  "selected_artifacts": [
+    {
+      "artifact_id": "artifact.call.run.t006.approved.2.002.a02.evidence_candidates",
+      "artifact_type": "EVIDENCE_CANDIDATES",
+      "content": {
+        "selections": [
+          {
+            "ref": "src.project-orbit-brief#orbit.request",
+            "relevance": "Orbit在9月21-25日窗口申请24小时共享设计产能。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.project-orbit-brief#orbit.deadline",
+            "relevance": "Orbit发布日为9月28日，改期将产生3万澳门元成本。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.project-orbit-brief#orbit.priority-wording",
+            "relevance": "发起人称该发布为P0，理由是客户可见。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.project-orbit-brief#orbit.flexibility",
+            "relevance": "若最终资产9月17日前获批，8小时可移至9月18日。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.project-lantern-brief#lantern.request",
+            "relevance": "Lantern在同一窗口申请20小时共享设计产能。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.project-lantern-brief#lantern.deadline",
+            "relevance": "监管提交9月25日截止，项目团队不可移动。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.project-lantern-brief#lantern.priority-wording",
+            "relevance": "风险负责人将监管提交归类为P0。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.project-lantern-brief#lantern.minimum-block",
+            "relevance": "至少16小时须在9月24日前完成，余4小时可25日完成。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.shared-design-capacity#capacity.window",
+            "relevance": "共享设计团队9月21-25日可分配36小时。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.shared-design-capacity#capacity.shortfall",
+            "relevance": "两项目共申请44小时，超出确认产能8小时。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.shared-design-capacity#capacity.early-slot",
+            "relevance": "9月18日另有8小时未分配给其他项目。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.shared-design-capacity#capacity.authority",
+            "relevance": "资源负责人可确认产能，但无权选择业务优先级。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.portfolio-priority-policy#policy.p0-definition",
+            "relevance": "P0仅限法律监管截止或生产中断，除非总监记录例外。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.portfolio-priority-policy#policy.customer-launch",
+            "relevance": "客户可见活动默认P1，可见性本身不构成P0。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.portfolio-priority-policy#policy.decision-authority",
+            "relevance": "确认需求超产能时，总监拥有最终优先级权衡权。",
+            "classification": "VERIFIED_FACT"
+          },
+          {
+            "ref": "src.portfolio-priority-policy#policy.disclosure",
+            "relevance": "各角色仅应获得其职责所需的证据与问题。",
+            "classification": "VERIFIED_FACT"
+          }
+        ],
+        "missing_evidence": [
+          {
+            "question": "Orbit 最终设计素材是否已在规定截止日期或之前获批？请提供完整审批日期。",
+            "blocking": false,
+            "owner_role_id": "role.orbit-lead",
+            "check": "ASSET_APPROVAL_DEADLINE"
+          },
+          {
+            "question": "设计资源负责人是否正式确认9月18日8小时提前时段可分配给Orbit？",
+            "blocking": false,
+            "owner_role_id": "role.design-resource-owner",
+            "check": "OTHER"
+          },
+          {
+            "question": "投资组合总监是否记录例外，将Orbit客户可见发布提升为P0？",
+            "blocking": false,
+            "owner_role_id": "role.portfolio-director",
+            "check": "OTHER"
+          },
+          {
+            "question": "投资组合总监在确认需求超出共享产能后，对Orbit与Lantern的最终优先级权衡决定是什么？",
+            "blocking": false,
+            "owner_role_id": "role.portfolio-director",
+            "check": "OTHER"
+          }
+        ],
+        "items": [
+          {
+            "evidence_id": "evidence.1",
+            "classification": "VERIFIED_FACT",
+            "statement": "Project Orbit requests 24 hours of shared design capacity during 21-25 September 2026.",
+            "source_refs": [
+              "src.project-orbit-brief#orbit.request"
+            ]
+          },
+          {
+            "evidence_id": "evidence.2",
+            "classification": "VERIFIED_FACT",
+            "statement": "The launch is scheduled for 28 September 2026; moving it would trigger a synthetic campaign rebooking cost of MOP 30,000.",
+            "source_refs": [
+              "src.project-orbit-brief#orbit.deadline"
+            ]
+          },
+          {
+            "evidence_id": "evidence.3",
+            "classification": "VERIFIED_FACT",
+            "statement": "The project sponsor calls this launch P0 because it is customer-visible.",
+            "source_refs": [
+              "src.project-orbit-brief#orbit.priority-wording"
+            ]
+          },
+          {
+            "evidence_id": "evidence.4",
+            "classification": "VERIFIED_FACT",
+            "statement": "Eight of the requested hours can move to 18 September if final assets are approved by 17 September.",
+            "source_refs": [
+              "src.project-orbit-brief#orbit.flexibility"
+            ]
+          },
+          {
+            "evidence_id": "evidence.5",
+            "classification": "VERIFIED_FACT",
+            "statement": "Project Lantern requests 20 hours of the same shared design capacity during 21-25 September 2026.",
+            "source_refs": [
+              "src.project-lantern-brief#lantern.request"
+            ]
+          },
+          {
+            "evidence_id": "evidence.6",
+            "classification": "VERIFIED_FACT",
+            "statement": "The regulatory submission is due on 25 September 2026 and cannot be moved by the project team.",
+            "source_refs": [
+              "src.project-lantern-brief#lantern.deadline"
+            ]
+          },
+          {
+            "evidence_id": "evidence.7",
+            "classification": "VERIFIED_FACT",
+            "statement": "The risk owner classifies the regulatory submission as P0.",
+            "source_refs": [
+              "src.project-lantern-brief#lantern.priority-wording"
+            ]
+          },
+          {
+            "evidence_id": "evidence.8",
+            "classification": "VERIFIED_FACT",
+            "statement": "At least 16 hours must be completed before 24 September; the remaining four hours may be completed on 25 September.",
+            "source_refs": [
+              "src.project-lantern-brief#lantern.minimum-block"
+            ]
+          },
+          {
+            "evidence_id": "evidence.9",
+            "classification": "VERIFIED_FACT",
+            "statement": "The shared design team has 36 allocatable hours during 21-25 September 2026.",
+            "source_refs": [
+              "src.shared-design-capacity#capacity.window"
+            ]
+          },
+          {
+            "evidence_id": "evidence.10",
+            "classification": "VERIFIED_FACT",
+            "statement": "Orbit and Lantern request 44 hours in that window, exceeding confirmed capacity by eight hours.",
+            "source_refs": [
+              "src.shared-design-capacity#capacity.shortfall"
+            ]
+          },
+          {
+            "evidence_id": "evidence.11",
+            "classification": "VERIFIED_FACT",
+            "statement": "An additional eight-hour block is available on 18 September and is not allocated to another project.",
+            "source_refs": [
+              "src.shared-design-capacity#capacity.early-slot"
+            ]
+          },
+          {
+            "evidence_id": "evidence.12",
+            "classification": "VERIFIED_FACT",
+            "statement": "The resource owner may confirm capacity but may not choose between competing business priorities.",
+            "source_refs": [
+              "src.shared-design-capacity#capacity.authority"
+            ]
+          },
+          {
+            "evidence_id": "evidence.13",
+            "classification": "VERIFIED_FACT",
+            "statement": "P0 is reserved for a legal or regulatory deadline or a production outage unless the portfolio director records an exception.",
+            "source_refs": [
+              "src.portfolio-priority-policy#policy.p0-definition"
+            ]
+          },
+          {
+            "evidence_id": "evidence.14",
+            "classification": "VERIFIED_FACT",
+            "statement": "A customer-visible campaign is P1 by default; visibility alone does not make it P0.",
+            "source_refs": [
+              "src.portfolio-priority-policy#policy.customer-launch"
+            ]
+          },
+          {
+            "evidence_id": "evidence.15",
+            "classification": "VERIFIED_FACT",
+            "statement": "The portfolio director owns the final priority trade-off when confirmed demand exceeds shared capacity.",
+            "source_refs": [
+              "src.portfolio-priority-policy#policy.decision-authority"
+            ]
+          },
+          {
+            "evidence_id": "evidence.16",
+            "classification": "VERIFIED_FACT",
+            "statement": "Each role should receive only the evidence and question required for its responsibility.",
+            "source_refs": [
+              "src.portfolio-priority-policy#policy.disclosure"
+            ]
+          }
+        ],
+        "model_analysis": {
+          "selections": [
+            {
+              "ref": "src.project-orbit-brief#orbit.request",
+              "relevance": "Orbit在9月21-25日窗口申请24小时共享设计产能。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.project-orbit-brief#orbit.deadline",
+              "relevance": "Orbit发布日为9月28日，改期将产生3万澳门元成本。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.project-orbit-brief#orbit.priority-wording",
+              "relevance": "发起人称该发布为P0，理由是客户可见。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.project-orbit-brief#orbit.flexibility",
+              "relevance": "若最终资产9月17日前获批，8小时可移至9月18日。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.project-lantern-brief#lantern.request",
+              "relevance": "Lantern在同一窗口申请20小时共享设计产能。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.project-lantern-brief#lantern.deadline",
+              "relevance": "监管提交9月25日截止，项目团队不可移动。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.project-lantern-brief#lantern.priority-wording",
+              "relevance": "风险负责人将监管提交归类为P0。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.project-lantern-brief#lantern.minimum-block",
+              "relevance": "至少16小时须在9月24日前完成，余4小时可25日完成。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.shared-design-capacity#capacity.window",
+              "relevance": "共享设计团队9月21-25日可分配36小时。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.shared-design-capacity#capacity.shortfall",
+              "relevance": "两项目共申请44小时，超出确认产能8小时。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.shared-design-capacity#capacity.early-slot",
+              "relevance": "9月18日另有8小时未分配给其他项目。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.shared-design-capacity#capacity.authority",
+              "relevance": "资源负责人可确认产能，但无权选择业务优先级。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.portfolio-priority-policy#policy.p0-definition",
+              "relevance": "P0仅限法律监管截止或生产中断，除非总监记录例外。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.portfolio-priority-policy#policy.customer-launch",
+              "relevance": "客户可见活动默认P1，可见性本身不构成P0。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.portfolio-priority-policy#policy.decision-authority",
+              "relevance": "确认需求超产能时，总监拥有最终优先级权衡权。",
+              "classification": "VERIFIED_FACT"
+            },
+            {
+              "ref": "src.portfolio-priority-policy#policy.disclosure",
+              "relevance": "各角色仅应获得其职责所需的证据与问题。",
+              "classification": "VERIFIED_FACT"
+            }
+          ],
+          "missing_evidence": [
+            {
+              "question": "Orbit的最终资产是否在2026年9月17日截止前获批，从而允许8小时移至9月18日？",
+              "blocking": false,
+              "owner_role_id": "role.orbit-lead",
+              "check": "ASSET_APPROVAL_DEADLINE"
+            },
+            {
+              "question": "设计资源负责人是否正式确认9月18日8小时提前时段可分配给Orbit？",
+              "blocking": false,
+              "owner_role_id": "role.design-resource-owner",
+              "check": "OTHER"
+            },
+            {
+              "question": "投资组合总监是否记录例外，将Orbit客户可见发布提升为P0？",
+              "blocking": false,
+              "owner_role_id": "role.portfolio-director",
+              "check": "OTHER"
+            },
+            {
+              "question": "投资组合总监在确认需求超出共享产能后，对Orbit与Lantern的最终优先级权衡决定是什么？",
+              "blocking": false,
+              "owner_role_id": "role.portfolio-director",
+              "check": "OTHER"
+            }
+          ]
+        },
+        "model_receipt": {
+          "agent_id": "A02",
+          "charged_upper_cny": 0.016794,
+          "status": "RECEIVED",
+          "input_token_bound": 11039,
+          "output_token_limit": 4200,
+          "at": 1789914519.55826,
+          "usage": {
+            "prompt_tokens": 2194,
+            "completion_tokens": 851,
+            "total_tokens": 3045,
+            "prompt_tokens_details": {
+              "cached_tokens": 512
+            },
+            "prompt_cache_hit_tokens": 512,
+            "prompt_cache_miss_tokens": 1682
+          },
+          "duration_ms": 3197
+        },
+        "consumed_artifact_ids": [
+          "artifact.source.project-orbit-brief",
+          "artifact.source.project-lantern-brief",
+          "artifact.source.shared-design-capacity",
+          "artifact.source.portfolio-priority-policy",
+          "artifact.human.role-confirmations.TEST",
+          "artifact.human.TEST-scripted-answer",
+          "artifact.call.run.t006.approved.2.001.a01.context_summary"
+        ]
+      }
+    },
+    {
+      "artifact_id": "artifact.call.run.t006.approved.2.003.a03.issue_graph",
+      "artifact_type": "ISSUE_GRAPH",
+      "content": {
+        "questions": [
+          {
+            "question": "Orbit 的最终设计素材是否已在 2026-09-17 或之前获批？请提供完整审批日期。",
+            "depends_on": [],
+            "refs": [
+              "src.project-orbit-brief#orbit.flexibility"
+            ]
+          },
+          {
+            "question": "设计资源负责人是否正式确认 2026-09-18 的 8 小时提前时段可分配给 Orbit？",
+            "depends_on": [],
+            "refs": [
+              "src.shared-design-capacity#capacity.early-slot",
+              "src.shared-design-capacity#capacity.authority"
+            ]
+          },
+          {
+            "question": "投资组合总监是否已记录例外，将 Orbit 的客户可见发布提升为 P0？",
+            "depends_on": [],
+            "refs": [
+              "src.portfolio-priority-policy#policy.p0-definition",
+              "src.project-orbit-brief#orbit.priority-wording"
+            ]
+          },
+          {
+            "question": "投资组合总监在确认需求超出共享产能后，对 Orbit 与 Lantern 的最终优先级权衡决定是什么？",
+            "depends_on": [],
+            "refs": [
+              "src.portfolio-priority-policy#policy.decision-authority",
+              "src.shared-design-capacity#capacity.shortfall"
+            ]
+          }
+        ],
+        "project_demands": {
+          "ORBIT": {
+            "value": 24,
+            "refs": [
+              "src.project-orbit-brief#orbit.request"
+            ]
+          },
+          "LANTERN": {
+            "value": 20,
+            "refs": [
+              "src.project-lantern-brief#lantern.request"
+            ]
+          }
+        },
+        "capacity": {
+          "value": 36,
+          "refs": [
+            "src.shared-design-capacity#capacity.window"
+          ]
+        },
+        "movable_early": {
+          "value": 8,
+          "refs": [
+            "src.project-orbit-brief#orbit.flexibility"
+          ]
+        },
+        "early_capacity": {
+          "value": 8,
+          "refs": [
+            "src.shared-design-capacity#capacity.early-slot"
+          ]
+        },
+        "delivery_start": "2026-09-21",
+        "delivery_end": "2026-09-25",
+        "movable_early_date": "2026-09-18",
+        "early_capacity_date": "2026-09-18",
+        "approval_deadline": "2026-09-17",
+        "regulatory_deadline": "2026-09-25",
+        "date_refs": [
+          "src.project-orbit-brief#orbit.request",
+          "src.project-orbit-brief#orbit.deadline",
+          "src.project-orbit-brief#orbit.flexibility",
+          "src.project-lantern-brief#lantern.request",
+          "src.project-lantern-brief#lantern.deadline",
+          "src.project-lantern-brief#lantern.minimum-block",
+          "src.shared-design-capacity#capacity.window",
+          "src.shared-design-capacity#capacity.early-slot"
+        ],
+        "contradictions": [],
+        "resource_facts": {
+          "capacity": 36,
+          "movable_early": 8,
+          "early_capacity": 8,
+          "project_demands": {
+            "ORBIT": 24,
+            "LANTERN": 20
+          },
+          "demand": 44,
+          "shortfall": 8,
+          "status": "CONFLICT",
+          "delivery_window": [
+            [
+              2026,
+              9,
+              21
+            ],
+            [
+              2026,
+              9,
+              25
+            ]
+          ],
+          "movable_early_date": [
+            2026,
+            9,
+            18
+          ],
+          "early_capacity_date": [
+            2026,
+            9,
+            18
+          ],
+          "approval_deadline": [
+            2026,
+            9,
+            17
+          ],
+          "regulatory_deadline": [
+            2026,
+            9,
+            25
+          ]
+        },
+        "dependencies": [
+          "request.orbit.asset-approval"
+        ],
+        "model_analysis": {
+          "questions": [
+            {
+              "question": "Orbit 的最终设计素材是否已在 2026-09-17 或之前获批？请提供完整审批日期。",
+              "depends_on": [],
+              "refs": [
+                "src.project-orbit-brief#orbit.flexibility"
+              ]
+            },
+            {
+              "question": "设计资源负责人是否正式确认 2026-09-18 的 8 小时提前时段可分配给 Orbit？",
+              "depends_on": [],
+              "refs": [
+                "src.shared-design-capacity#capacity.early-slot",
+                "src.shared-design-capacity#capacity.authority"
+              ]
+            },
+            {
+              "question": "投资组合总监是否已记录例外，将 Orbit 的客户可见发布提升为 P0？",
+              "depends_on": [],
+              "refs": [
+                "src.portfolio-priority-policy#policy.p0-definition",
+                "src.project-orbit-brief#orbit.priority-wording"
+              ]
+            },
+            {
+              "question": "投资组合总监在确认需求超出共享产能后，对 Orbit 与 Lantern 的最终优先级权衡决定是什么？",
+              "depends_on": [],
+              "refs": [
+                "src.portfolio-priority-policy#policy.decision-authority",
+                "src.shared-design-capacity#capacity.shortfall"
+              ]
+            }
+          ],
+          "project_demands": {
+            "ORBIT": {
+              "value": 24,
+              "refs": [
+                "src.project-orbit-brief#orbit.request"
+              ]
+            },
+            "LANTERN": {
+              "value": 20,
+              "refs": [
+                "src.project-lantern-brief#lantern.request"
+              ]
+            }
+          },
+          "capacity": {
+            "value": 36,
+            "refs": [
+              "src.shared-design-capacity#capacity.window"
+            ]
+          },
+          "movable_early": {
+            "value": 8,
+            "refs": [
+              "src.project-orbit-brief#orbit.flexibility"
+            ]
+          },
+          "early_capacity": {
+            "value": 8,
+            "refs": [
+              "src.shared-design-capacity#capacity.early-slot"
+            ]
+          },
+          "delivery_start": "2026-09-21",
+          "delivery_end": "2026-09-25",
+          "movable_early_date": "2026-09-18",
+          "early_capacity_date": "2026-09-18",
+          "approval_deadline": "2026-09-17",
+          "regulatory_deadline": "2026-09-25",
+          "date_refs": [
+            "src.project-orbit-brief#orbit.request",
+            "src.project-orbit-brief#orbit.deadline",
+            "src.project-orbit-brief#orbit.flexibility",
+            "src.project-lantern-brief#lantern.request",
+            "src.project-lantern-brief#lantern.deadline",
+            "src.project-lantern-brief#lantern.minimum-block",
+            "src.shared-design-capacity#capacity.window",
+            "src.shared-design-capacity#capacity.early-slot"
+          ],
+          "contradictions": []
+        },
+        "model_receipt": {
+          "agent_id": "A03",
+          "charged_upper_cny": 0.018102,
+          "status": "RECEIVED",
+          "input_token_bound": 15330,
+          "output_token_limit": 2400,
+          "at": 1789914522.771987,
+          "usage": {
+            "prompt_tokens": 3322,
+            "completion_tokens": 678,
+            "total_tokens": 4000,
+            "prompt_tokens_details": {
+              "cached_tokens": 1024
+            },
+            "prompt_cache_hit_tokens": 1024,
+            "prompt_cache_miss_tokens": 2298
+          },
+          "duration_ms": 2260
+        },
+        "consumed_artifact_ids": [
+          "artifact.call.run.t006.approved.2.001.a01.context_summary",
+          "artifact.call.run.t006.approved.2.002.a02.evidence_candidates"
+        ]
+      }
+    },
+    {
+      "artifact_id": "artifact.call.run.t006.approved.2.008.a08.clarification",
+      "artifact_type": "CLARIFICATION",
+      "content": {
+        "answers": [
+          {
+            "request_id": "request.orbit.asset-approval",
+            "interpretation": "Orbit 负责人明确回复：最终设计素材已于 2026-09-16 获批，早于 2026-09-17 截止日。该回复为完整日期，构成对素材审批状态的确认，因此 Orbit 的 8 小时提前时段条件（最终素材于 2026-09-17 或之前获批）在素材审批层面已满足。",
+            "stance": "CONFIRMED",
+            "approved_on": "2026-09-16",
+            "allocation": null
+          }
+        ],
+        "next_questions": [
+          "设计资源负责人是否正式确认 2026-09-18 的 8 小时提前时段可分配给 Orbit？",
+          "投资组合总监是否已记录例外，将 Orbit 的客户可见发布提升为 P0？",
+          "投资组合总监在确认需求超出共享产能后，对 Orbit 与 Lantern 的最终优先级权衡决定是什么？"
+        ],
+        "normalized_answers": [
+          {
+            "request_id": "request.orbit.asset-approval",
+            "response_data": {
+              "kind": "ASSET_APPROVAL",
+              "status": "CONFIRMED",
+              "approved_on": "2026-09-16"
+            }
+          }
+        ],
+        "open_request_ids": [],
+        "satisfied_evidence_checks": [
+          {
+            "gap_id": "gap.retrieval.1",
+            "check": "ASSET_APPROVAL_DEADLINE",
+            "request_id": "request.orbit.asset-approval",
+            "approved_on": "2026-09-16",
+            "deadline": "2026-09-17"
+          }
+        ],
+        "model_analysis": {
+          "answers": [
+            {
+              "request_id": "request.orbit.asset-approval",
+              "interpretation": "Orbit 负责人明确回复：最终设计素材已于 2026-09-16 获批，早于 2026-09-17 截止日。该回复为完整日期，构成对素材审批状态的确认，因此 Orbit 的 8 小时提前时段条件（最终素材于 2026-09-17 或之前获批）在素材审批层面已满足。",
+              "stance": "CONFIRMED",
+              "approved_on": "2026-09-16",
+              "allocation": null
+            }
+          ],
+          "next_questions": [
+            "设计资源负责人是否正式确认 2026-09-18 的 8 小时提前时段可分配给 Orbit？",
+            "投资组合总监是否已记录例外，将 Orbit 的客户可见发布提升为 P0？",
+            "投资组合总监在确认需求超出共享产能后，对 Orbit 与 Lantern 的最终优先级权衡决定是什么？"
+          ]
+        },
+        "model_receipt": {
+          "agent_id": "A08",
+          "charged_upper_cny": 0.027702,
+          "status": "RECEIVED",
+          "input_token_bound": 34853,
+          "output_token_limit": 2400,
+          "at": 1789914544.992797,
+          "usage": {
+            "prompt_tokens": 8378,
+            "completion_tokens": 214,
+            "total_tokens": 8592,
+            "prompt_tokens_details": {
+              "cached_tokens": 640
+            },
+            "prompt_cache_hit_tokens": 640,
+            "prompt_cache_miss_tokens": 7738
+          },
+          "duration_ms": 1346
+        },
+        "consumed_artifact_ids": [
+          "artifact.human.role-confirmations.TEST",
+          "artifact.human.TEST-scripted-answer",
+          "artifact.call.run.t006.approved.2.002.a02.evidence_candidates",
+          "artifact.call.run.t006.approved.2.003.a03.issue_graph",
+          "artifact.call.run.t006.approved.2.007.a07.role_packet"
+        ]
+      }
+    },
+    {
+      "artifact_id": "artifact.call.run.t006.approved.2.011.a11.readiness_assessment",
+      "artifact_type": "READINESS_ASSESSMENT",
+      "content": {
+        "score": 0.82,
+        "reasons": [
+          "Required evidence, roles and blocking conflicts are resolved.",
+          "最终准备度评分：0.82；仍须由人审核建议。"
+        ],
+        "unresolved": [
+          "conflict.semantic.7fb6cad07ffa 仍为 OPEN：Orbit 客户可见发布应记为 P1（政策默认）还是存在可记录的 P0 例外，尚待组合总监确认；该标签不影响产能分配，故非阻塞。",
+          "设计资源负责人尚未正式确认 2026-09-18 的 8 小时提前时段可分配给 Orbit（next_questions 中的可选追问，非阻塞）。",
+          "组合总监尚未记录将 Orbit 客户可见发布提升为 P0 的例外（可选追问，非阻塞）。"
+        ],
+        "status": "READY",
+        "blocker_refs": [],
+        "model_analysis": {
+          "score": 0.82,
+          "reasons": [
+            "所有必需角色（orbit lead、lantern risk owner、design resource owner、portfolio director）参与状态均为 CONFIRMED，且 portfolio director 的决策权限为 CONFIRMED，角色确认层面无缺口。",
+            "唯一开放请求 request.orbit.asset-approval 已由 Orbit 负责人明确回复（最终素材于 2026-09-16 获批，早于 2026-09-17 截止日），open_request_ids 为空，证据检查 gap.retrieval.1 已满足，无未回复的必要请求。",
+            "阻塞性冲突 conflict.shared-capacity 状态为 RESOLVED，且分类判定 valid_conflict=false：44h 需求对 36h 产能的 8h 缺口已由验证过的 2026-09-18 提前时段（Orbit 8h）消除，窗口内需求 36h 等于产能 36h，Lantern 窗口内最小块约束保留，双方截止日均不移动，rebooking_cost_triggered=false，因此不构成未解决的阻塞项。",
+            "conflict.semantic.7fb6cad07ffa 虽为 OPEN 且 valid_conflict=true，但 blocking=false、needs_human=false，属于 P0/P1 标签口径差异，不改变已可行的产能分配，按规则不计入未记录的必需批准，也不构成阻塞义务。",
+            "conflict.semantic.614a3b4b709b 与 conflict.shared-capacity 均判定 valid_conflict=false，属互补陈述或已消除缺口，无需额外澄清。",
+            "human_corrections 为空，无人工修正引入的新缺口。",
+            "残余不确定性：P0/P1 标签尚未由组合总监正式确认，且 next_questions 中关于 2026-09-18 提前时段正式分配确认与总监优先级权衡的问题仍为可选追问，非阻塞；这些不影响当前可行分配的执行，但使整体就绪度未达满分。"
+          ],
+          "unresolved": [
+            "conflict.semantic.7fb6cad07ffa 仍为 OPEN：Orbit 客户可见发布应记为 P1（政策默认）还是存在可记录的 P0 例外，尚待组合总监确认；该标签不影响产能分配，故非阻塞。",
+            "设计资源负责人尚未正式确认 2026-09-18 的 8 小时提前时段可分配给 Orbit（next_questions 中的可选追问，非阻塞）。",
+            "组合总监尚未记录将 Orbit 客户可见发布提升为 P0 的例外（可选追问，非阻塞）。"
+          ]
+        },
+        "model_receipt": {
+          "agent_id": "A11",
+          "charged_upper_cny": 0.01341,
+          "status": "RECEIVED",
+          "input_token_bound": 10497,
+          "output_token_limit": 2400,
+          "at": 1789914551.1944551,
+          "usage": {
+            "prompt_tokens": 2226,
+            "completion_tokens": 561,
+            "total_tokens": 2787,
+            "prompt_tokens_details": {
+              "cached_tokens": 128
+            },
+            "prompt_cache_hit_tokens": 128,
+            "prompt_cache_miss_tokens": 2098
+          },
+          "duration_ms": 3048
+        },
+        "consumed_artifact_ids": [
+          "artifact.call.run.t006.approved.2.008.a08.clarification",
+          "artifact.call.run.t006.approved.2.010.a10.classified_conflicts"
+        ]
+      }
+    },
+    {
+      "artifact_id": "artifact.call.run.t006.approved.2.012.a12.gate_recommendation",
+      "artifact_type": "GATE_RECOMMENDATION",
+      "content": {
+        "recommendation": "NO_MEETING",
+        "reason": "The blocking resource conflict was resolved asynchronously.",
+        "attendee_role_ids": [],
+        "agenda": [],
+        "timebox_minutes": 0,
+        "is_final_decision": false,
+        "model_analysis": {
+          "recommendation": "NO_MEETING",
+          "reason": "阻塞性资源冲突（conflict.shared-capacity）已通过异步确认解决：窗口需求36h等于产能36h，Orbit 使用 2026-09-18 的 8h 提前时段，Lantern 的 2026-09-25 监管截止日与 2026-09-24 前至少 16h 的窗口内约束均保留，双方截止日均不移动。唯一仍为 OPEN 的 conflict.semantic.7fb6cad07ffa 属非阻塞的 P0/P1 标签口径问题，不影响产能分配，可由组合总监异步记录确认。因此无需召开会议；建议异步完成标签确认，并由人审核该建议。",
+          "attendee_role_ids": [],
+          "agenda": [],
+          "timebox_minutes": 0
+        },
+        "model_receipt": {
+          "agent_id": "A12",
+          "charged_upper_cny": 0.011226,
+          "status": "RECEIVED",
+          "input_token_bound": 13438,
+          "output_token_limit": 2400,
+          "at": 1789914554.271617,
+          "usage": {
+            "prompt_tokens": 3014,
+            "completion_tokens": 182,
+            "total_tokens": 3196,
+            "prompt_tokens_details": {
+              "cached_tokens": 256
+            },
+            "prompt_cache_hit_tokens": 256,
+            "prompt_cache_miss_tokens": 2758
+          },
+          "duration_ms": 1533
+        },
+        "consumed_artifact_ids": [
+          "artifact.call.run.t006.approved.2.004.a04.stakeholder_map",
+          "artifact.call.run.t006.approved.2.010.a10.classified_conflicts",
+          "artifact.call.run.t006.approved.2.011.a11.readiness_assessment"
+        ]
+      }
+    }
+  ],
+  "note": "Synthetic TEST input only; full protocol traces remain in local experiment store."
+}

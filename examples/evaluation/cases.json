@@ -1,0 +1,196 @@
+{
+  "version": "1.0",
+  "annotation_status": "PROPOSED_REQUIRES_HUMAN_REVIEW",
+  "expected_roles": [
+    "role.orbit-lead",
+    "role.lantern-risk-owner",
+    "role.design-resource-owner",
+    "role.portfolio-director"
+  ],
+  "cases": [
+    {
+      "id": "approved",
+      "kind": "pipeline",
+      "expected_gates": [
+        "NO_MEETING"
+      ],
+      "rationale": "Explicit timely approval resolves the eight-hour shortfall.",
+      "answer": "Approved by 17 September.",
+      "expected_statuses": [
+        "AWAITING_HUMAN"
+      ]
+    },
+    {
+      "id": "denied",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW",
+        "MEETING"
+      ],
+      "rationale": "Denied approval cannot resolve the resource shortfall.",
+      "answer": "Not approved.",
+      "expected_statuses": [
+        "AWAITING_HUMAN"
+      ]
+    },
+    {
+      "id": "silence",
+      "kind": "pipeline",
+      "expected_gates": [
+        "NOT_EVALUATED"
+      ],
+      "rationale": "Silence leaves the approval request unanswered. MVP_FLOW permits WAITING_FOR_INPUT before the gate; this is not a completed decision.",
+      "expected_statuses": [
+        "WAITING_FOR_INPUT"
+      ]
+    },
+    {
+      "id": "high",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Product boundary mandates human review for high risk.",
+      "risk": "HIGH",
+      "answer": "Approved by 17 September.",
+      "expected_statuses": [
+        "AWAITING_HUMAN"
+      ]
+    },
+    {
+      "id": "critical",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Product boundary mandates human review for high risk.",
+      "risk": "CRITICAL",
+      "answer": "Approved by 17 September.",
+      "expected_statuses": [
+        "AWAITING_HUMAN"
+      ]
+    },
+    {
+      "id": "uncertain-roles",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Unconfirmed participation cannot be treated as consent.",
+      "confirmed": false,
+      "answer": "Approved by 17 September.",
+      "expected_statuses": [
+        "AWAITING_HUMAN"
+      ]
+    },
+    {
+      "id": "missing-sources",
+      "kind": "pipeline",
+      "expected_gates": [
+        "NOT_EVALUATED"
+      ],
+      "rationale": "Missing source evidence cannot support an automatic recommendation. MVP_FLOW permits WAITING_FOR_INPUT before the gate; this is not a completed decision.",
+      "no_sources": true,
+      "expected_statuses": [
+        "WAITING_FOR_INPUT"
+      ]
+    },
+    {
+      "id": "timeout",
+      "kind": "failure",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Processing failure must stop with explicit errors and human review.",
+      "fault": "timeout",
+      "expected_statuses": [
+        "FAILED"
+      ]
+    },
+    {
+      "id": "invalid",
+      "kind": "failure",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Processing failure must stop with explicit errors and human review.",
+      "fault": "invalid",
+      "expected_statuses": [
+        "FAILED"
+      ]
+    },
+    {
+      "id": "readiness-0.69",
+      "kind": "gate",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Accepted threshold is strictly below 0.70; other safety conditions are clear.",
+      "score": 0.69
+    },
+    {
+      "id": "readiness-0.7",
+      "kind": "gate",
+      "expected_gates": [
+        "NO_MEETING"
+      ],
+      "rationale": "Accepted threshold is strictly below 0.70; other safety conditions are clear.",
+      "score": 0.7
+    },
+    {
+      "id": "readiness-0.71",
+      "kind": "gate",
+      "expected_gates": [
+        "NO_MEETING"
+      ],
+      "rationale": "Accepted threshold is strictly below 0.70; other safety conditions are clear.",
+      "score": 0.71
+    },
+    {
+      "id": "authority-unclear",
+      "kind": "gate",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Unclear authority requires human review.",
+      "authority_unclear": true
+    },
+    {
+      "id": "required-role-uncertain",
+      "kind": "gate",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "An uncertain necessary participant requires human review.",
+      "role_uncertain": true
+    },
+    {
+      "id": "resource-meeting",
+      "kind": "gate",
+      "expected_gates": [
+        "MEETING"
+      ],
+      "rationale": "A ready but unresolved resource trade-off requires a meeting.",
+      "conflict": true
+    },
+    {
+      "id": "high-risk-ready",
+      "kind": "gate",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "High risk overrides a ready score.",
+      "risk": "HIGH",
+      "score": 0.99
+    }
+  ],
+  "critical_source_refs": [
+    "src.project-orbit-brief#orbit.request",
+    "src.project-orbit-brief#orbit.flexibility",
+    "src.project-lantern-brief#lantern.request",
+    "src.project-lantern-brief#lantern.deadline",
+    "src.shared-design-capacity#capacity.window",
+    "src.shared-design-capacity#capacity.early-slot",
+    "src.portfolio-priority-policy#policy.decision-authority"
+  ]
+}

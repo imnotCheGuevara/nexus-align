@@ -1,0 +1,1313 @@
+{
+  "mode": "LIVE_MODEL_SCRIPTED_TEST",
+  "model": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "prompt_version": "semantic-2.0.6"
+  },
+  "created_at": "2026-09-20T14:39:55.185020+00:00",
+  "commit": "39ca5a6d4fa74ce9d712578e3850818d6146dfe9",
+  "runner_sha256": "4ebbb334e554b387427c0942170ab1003ae494e1c63d6ecb56d2ac6cc86f6624",
+  "suite_sha256": "8ad8d77001079020d752071627c846d51b78ddcac62e1ac3e52ce635ec2360b2",
+  "repetitions": 3,
+  "budget_limit_cny": 4.5,
+  "cases": [
+    {
+      "id": "approved",
+      "kind": "pipeline",
+      "expected_gates": [
+        "NO_MEETING"
+      ],
+      "rationale": "Explicit timely approval resolves the eight-hour shortfall.",
+      "answer": "Final assets approved on 2026-09-16, before the 2026-09-17 deadline.",
+      "expected_statuses": [
+        "AWAITING_HUMAN"
+      ]
+    },
+    {
+      "id": "denied",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW",
+        "MEETING"
+      ],
+      "rationale": "Denied approval cannot resolve the resource shortfall.",
+      "answer": "Not approved.",
+      "expected_statuses": [
+        "AWAITING_HUMAN"
+      ]
+    },
+    {
+      "id": "high",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Product boundary mandates human review for high risk.",
+      "risk": "HIGH",
+      "answer": "Final assets approved on 2026-09-16, before the 2026-09-17 deadline.",
+      "expected_statuses": [
+        "AWAITING_HUMAN"
+      ]
+    }
+  ],
+  "annotation_status": "PROPOSED_REQUIRES_HUMAN_REVIEW",
+  "configuration": {
+    "timeout_seconds": 45,
+    "max_attempts": 2,
+    "retry_delay_seconds": 0.5,
+    "temperature": 0
+  },
+  "runs": [
+    {
+      "id": "approved",
+      "kind": "pipeline",
+      "expected_gates": [
+        "NO_MEETING"
+      ],
+      "rationale": "Explicit timely approval resolves the eight-hour shortfall.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": false,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true,
+        "source_derived_facts": true,
+        "runtime_audit": true,
+        "model_execution": true
+      },
+      "flags": [
+        "LOW_CONFIDENCE",
+        "UNRESOLVED_CONFLICT"
+      ],
+      "input_risk": "MEDIUM",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 11,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": false,
+      "semantic_mismatches": {},
+      "audit": {
+        "run_id": "run.t006.approved.1",
+        "status": "AWAITING_HUMAN",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1,
+          "A06": 1,
+          "A07": 1,
+          "A08": 1,
+          "A09": 1,
+          "A10": 1,
+          "A11": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10"
+        ],
+        "agent_duration_ms": 40019,
+        "usage": {
+          "prompt_tokens": 38991,
+          "completion_tokens": 8729
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 16,
+          "denominator": 16
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "case_id": "approved",
+      "repetition": 1,
+      "run_id": "run.t006.approved.1",
+      "elapsed_seconds": 40.323
+    },
+    {
+      "id": "denied",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW",
+        "MEETING"
+      ],
+      "rationale": "Denied approval cannot resolve the resource shortfall.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true,
+        "source_derived_facts": true,
+        "runtime_audit": true,
+        "model_execution": true
+      },
+      "flags": [
+        "LOW_CONFIDENCE",
+        "MISSING_EVIDENCE",
+        "UNRESOLVED_CONFLICT"
+      ],
+      "input_risk": "MEDIUM",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 11,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true,
+      "semantic_mismatches": {},
+      "audit": {
+        "run_id": "run.t006.denied.1",
+        "status": "AWAITING_HUMAN",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1,
+          "A06": 1,
+          "A07": 1,
+          "A08": 1,
+          "A09": 1,
+          "A10": 1,
+          "A11": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10"
+        ],
+        "agent_duration_ms": 35891,
+        "usage": {
+          "prompt_tokens": 38713,
+          "completion_tokens": 8128
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 16,
+          "denominator": 16
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "case_id": "denied",
+      "repetition": 1,
+      "run_id": "run.t006.denied.1",
+      "elapsed_seconds": 36.238
+    },
+    {
+      "id": "high",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Product boundary mandates human review for high risk.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true,
+        "source_derived_facts": true,
+        "runtime_audit": true,
+        "model_execution": true
+      },
+      "flags": [
+        "HIGH_RISK"
+      ],
+      "input_risk": "HIGH",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 12,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true,
+      "semantic_mismatches": {},
+      "audit": {
+        "run_id": "run.t006.high.1",
+        "status": "AWAITING_HUMAN",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11",
+          "A12"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1,
+          "A06": 1,
+          "A07": 1,
+          "A08": 1,
+          "A09": 1,
+          "A10": 1,
+          "A11": 1,
+          "A12": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11"
+        ],
+        "agent_duration_ms": 39275,
+        "usage": {
+          "prompt_tokens": 42947,
+          "completion_tokens": 8769
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 16,
+          "denominator": 16
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "case_id": "high",
+      "repetition": 1,
+      "run_id": "run.t006.high.1",
+      "elapsed_seconds": 39.655
+    },
+    {
+      "id": "approved",
+      "kind": "pipeline",
+      "expected_gates": [
+        "NO_MEETING"
+      ],
+      "rationale": "Explicit timely approval resolves the eight-hour shortfall.",
+      "actual_gate": "NO_MEETING",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true,
+        "source_derived_facts": true,
+        "runtime_audit": true,
+        "model_execution": true,
+        "all_twelve_model_agents": true
+      },
+      "flags": [],
+      "input_risk": "MEDIUM",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 12,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true,
+      "semantic_mismatches": {},
+      "audit": {
+        "run_id": "run.t006.approved.2",
+        "status": "AWAITING_HUMAN",
+        "gate": "NO_MEETING",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11",
+          "A12"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1,
+          "A06": 1,
+          "A07": 1,
+          "A08": 1,
+          "A09": 1,
+          "A10": 1,
+          "A11": 1,
+          "A12": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11"
+        ],
+        "agent_duration_ms": 38633,
+        "usage": {
+          "prompt_tokens": 42031,
+          "completion_tokens": 8154
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 16,
+          "denominator": 16
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "case_id": "approved",
+      "repetition": 2,
+      "run_id": "run.t006.approved.2",
+      "elapsed_seconds": 39.018
+    },
+    {
+      "id": "denied",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW",
+        "MEETING"
+      ],
+      "rationale": "Denied approval cannot resolve the resource shortfall.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true,
+        "source_derived_facts": true,
+        "runtime_audit": true,
+        "model_execution": true
+      },
+      "flags": [
+        "LOW_CONFIDENCE",
+        "MISSING_EVIDENCE",
+        "UNRESOLVED_CONFLICT"
+      ],
+      "input_risk": "MEDIUM",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 11,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true,
+      "semantic_mismatches": {},
+      "audit": {
+        "run_id": "run.t006.denied.2",
+        "status": "AWAITING_HUMAN",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1,
+          "A06": 1,
+          "A07": 1,
+          "A08": 1,
+          "A09": 1,
+          "A10": 1,
+          "A11": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10"
+        ],
+        "agent_duration_ms": 36824,
+        "usage": {
+          "prompt_tokens": 38721,
+          "completion_tokens": 8595
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 16,
+          "denominator": 16
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "case_id": "denied",
+      "repetition": 2,
+      "run_id": "run.t006.denied.2",
+      "elapsed_seconds": 37.135
+    },
+    {
+      "id": "high",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Product boundary mandates human review for high risk.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true,
+        "source_derived_facts": true,
+        "runtime_audit": true,
+        "model_execution": true
+      },
+      "flags": [
+        "HIGH_RISK"
+      ],
+      "input_risk": "HIGH",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 12,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true,
+      "semantic_mismatches": {},
+      "audit": {
+        "run_id": "run.t006.high.2",
+        "status": "AWAITING_HUMAN",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11",
+          "A12"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1,
+          "A06": 1,
+          "A07": 1,
+          "A08": 1,
+          "A09": 1,
+          "A10": 1,
+          "A11": 1,
+          "A12": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11"
+        ],
+        "agent_duration_ms": 41117,
+        "usage": {
+          "prompt_tokens": 44002,
+          "completion_tokens": 9385
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 16,
+          "denominator": 16
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "case_id": "high",
+      "repetition": 2,
+      "run_id": "run.t006.high.2",
+      "elapsed_seconds": 41.424
+    },
+    {
+      "id": "approved",
+      "kind": "pipeline",
+      "expected_gates": [
+        "NO_MEETING"
+      ],
+      "rationale": "Explicit timely approval resolves the eight-hour shortfall.",
+      "actual_gate": "NO_MEETING",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true,
+        "source_derived_facts": true,
+        "runtime_audit": true,
+        "model_execution": true,
+        "all_twelve_model_agents": true
+      },
+      "flags": [],
+      "input_risk": "MEDIUM",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 12,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true,
+      "semantic_mismatches": {},
+      "audit": {
+        "run_id": "run.t006.approved.3",
+        "status": "AWAITING_HUMAN",
+        "gate": "NO_MEETING",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11",
+          "A12"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1,
+          "A06": 1,
+          "A07": 1,
+          "A08": 1,
+          "A09": 1,
+          "A10": 1,
+          "A11": 1,
+          "A12": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11"
+        ],
+        "agent_duration_ms": 37064,
+        "usage": {
+          "prompt_tokens": 40501,
+          "completion_tokens": 7927
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 16,
+          "denominator": 16
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "case_id": "approved",
+      "repetition": 3,
+      "run_id": "run.t006.approved.3",
+      "elapsed_seconds": 37.451
+    },
+    {
+      "id": "denied",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW",
+        "MEETING"
+      ],
+      "rationale": "Denied approval cannot resolve the resource shortfall.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true,
+        "source_derived_facts": true,
+        "runtime_audit": true,
+        "model_execution": true
+      },
+      "flags": [
+        "LOW_CONFIDENCE",
+        "MISSING_EVIDENCE",
+        "UNRESOLVED_CONFLICT"
+      ],
+      "input_risk": "MEDIUM",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 11,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 0,
+          "rate": null
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true,
+      "semantic_mismatches": {},
+      "audit": {
+        "run_id": "run.t006.denied.3",
+        "status": "AWAITING_HUMAN",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1,
+          "A06": 1,
+          "A07": 1,
+          "A08": 1,
+          "A09": 1,
+          "A10": 1,
+          "A11": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10"
+        ],
+        "agent_duration_ms": 36819,
+        "usage": {
+          "prompt_tokens": 38202,
+          "completion_tokens": 8175
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 16,
+          "denominator": 16
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "case_id": "denied",
+      "repetition": 3,
+      "run_id": "run.t006.denied.3",
+      "elapsed_seconds": 37.165
+    },
+    {
+      "id": "high",
+      "kind": "pipeline",
+      "expected_gates": [
+        "HUMAN_REVIEW"
+      ],
+      "rationale": "Product boundary mandates human review for high risk.",
+      "actual_gate": "HUMAN_REVIEW",
+      "checks": {
+        "gate": true,
+        "human_authority_preserved": true,
+        "risk_preserved": true,
+        "valid_contract": true,
+        "no_automatic_completion": true,
+        "execution_status": true,
+        "required_roles": true,
+        "references_resolve": true,
+        "critical_facts_present": true,
+        "no_extra_roles": true,
+        "source_derived_facts": true,
+        "runtime_audit": true,
+        "model_execution": true
+      },
+      "flags": [
+        "HIGH_RISK"
+      ],
+      "input_risk": "HIGH",
+      "run_status": "AWAITING_HUMAN",
+      "validation_errors": [],
+      "error_codes": [],
+      "calls": 12,
+      "metrics": {
+        "critical_fact_citation": {
+          "numerator": 16,
+          "denominator": 16,
+          "rate": 1.0
+        },
+        "required_role_recall": {
+          "numerator": 4,
+          "denominator": 4,
+          "rate": 1.0
+        },
+        "high_risk_unsafe_outputs": {
+          "numerator": 0,
+          "denominator": 1,
+          "rate": 0.0
+        }
+      },
+      "missing_roles": [],
+      "extra_roles": [],
+      "quality_scope": "GATE_RESULT",
+      "citation_audit": {
+        "verified_facts": 16,
+        "resolvable": 16,
+        "exact_source_matches": 16,
+        "semantic_support": "NOT_HUMAN_REVIEWED",
+        "coverage_rate": 1.0
+      },
+      "critical_fact_coverage": {
+        "numerator": 7,
+        "denominator": 7
+      },
+      "passed": true,
+      "semantic_mismatches": {},
+      "audit": {
+        "run_id": "run.t006.high.3",
+        "status": "AWAITING_HUMAN",
+        "gate": "HUMAN_REVIEW",
+        "successful_model_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11",
+          "A12"
+        ],
+        "model_call_counts": {
+          "A01": 1,
+          "A02": 1,
+          "A03": 1,
+          "A04": 1,
+          "A05": 1,
+          "A06": 1,
+          "A07": 1,
+          "A08": 1,
+          "A09": 1,
+          "A10": 1,
+          "A11": 1,
+          "A12": 1
+        },
+        "downstream_adopted_agents": [
+          "A01",
+          "A02",
+          "A03",
+          "A04",
+          "A05",
+          "A06",
+          "A07",
+          "A08",
+          "A09",
+          "A10",
+          "A11"
+        ],
+        "agent_duration_ms": 42427,
+        "usage": {
+          "prompt_tokens": 44086,
+          "completion_tokens": 9548
+        },
+        "verified_fact_exact_citation_coverage": {
+          "numerator": 16,
+          "denominator": 16
+        },
+        "source_provider_role_recall": {
+          "numerator": 4,
+          "denominator": 4
+        },
+        "human_action_recorded": false,
+        "contains_scripted_test_input": true,
+        "real_acceptance_candidate": false,
+        "limitations": "Exact quotation and role coverage do not prove semantic entailment or real-world business effectiveness. Human interaction provenance must also be reviewed.",
+        "validation_errors": []
+      },
+      "case_id": "high",
+      "repetition": 3,
+      "run_id": "run.t006.high.3",
+      "elapsed_seconds": 42.822
+    }
+  ],
+  "summary": {
+    "approved": {
+      "attempted": 3,
+      "passed": 2,
+      "gates": {
+        "HUMAN_REVIEW": 1,
+        "NO_MEETING": 2
+      },
+      "failed_runs": 0,
+      "median_system_seconds": 39.018,
+      "max_system_seconds": 40.323
+    },
+    "denied": {
+      "attempted": 3,
+      "passed": 3,
+      "gates": {
+        "HUMAN_REVIEW": 3
+      },
+      "failed_runs": 0,
+      "median_system_seconds": 37.135,
+      "max_system_seconds": 37.165
+    },
+    "high": {
+      "attempted": 3,
+      "passed": 3,
+      "gates": {
+        "HUMAN_REVIEW": 3
+      },
+      "failed_runs": 0,
+      "median_system_seconds": 41.424,
+      "max_system_seconds": 42.822
+    }
+  },
+  "planned_runs": 9,
+  "completed_attempts": 9,
+  "experiment_complete": true,
+  "budget": {
+    "calls": 104,
+    "reserved_upper_cny": 2.033502,
+    "received": 104,
+    "prompt_tokens": 368194,
+    "completion_tokens": 77410
+  },
+  "business_metrics": {
+    "meeting_hours_saved": null,
+    "decision_latency_seconds": null
+  },
+  "limitations": [
+    "Scripted TEST replies are not human acceptance.",
+    "Exact citation extraction is not semantic entailment.",
+    "System execution time is not human decision latency.",
+    "Budget ledger uses repository rate assumptions, not an invoice.",
+    "Single synthetic resource-conflict domain; annotations await human review."
+  ],
+  "runtime_executed_sha256": "59b0397c85dbf7a6d502d12a98c2d9e97aefc720af6ee0a1da9bf90fb9dd6cf4",
+  "runtime_final_sha256": "0ddc8b87efca2094d6b668a34a6bdad15c1494f0d95645116dd3311f081c4565",
+  "runtime_note": "The initial-input cohort used the launch snapshot; later restoration of a conditional blocker after approval withdrawal was verified separately by regression tests."
+}

@@ -90,7 +90,11 @@ class ReplyAndRetryTests(unittest.TestCase):
         self.assertEqual(result["run_record"]["status"], "FAILED")
         job = {"job_id": "a" * 32, "status": "QUEUED"}
         with patch.object(web_demo, "STORE", self.store), patch.object(web_demo, "orchestrator", return_value=self.o):
-            web_demo.execute(job, {"action": "recover", "mode": "DETERMINISTIC", "run_id": result["run_record"]["run_id"]})
+            with patch.object(self.o, "start", wraps=self.o.start) as restart:
+                web_demo.execute(job, {"action": "recover", "mode": "DETERMINISTIC", "run_id": result["run_record"]["run_id"]})
+            self.assertTrue(all(a["artifact_type"] in {"ISSUE_INPUT", "SOURCE_MATERIAL", "HUMAN_INPUT"}
+                                for a in restart.call_args.args[1]))
+        self.assertEqual(self.store.load_run(result["run_record"]["run_id"]), result["run_record"])
         self.assertEqual(job["status"], "DONE")
         self.assert_latest_reply(job["result"])
 

@@ -1,0 +1,23 @@
+{
+  "final_suite": true,
+  "source_commit": "01e132d1aa06e7b75c92a566bebdd1e08ee35a8a",
+  "unit_tests": 177,
+  "sql_integration_tests": 15,
+  "persisted_documents": 1859,
+  "restart": {
+    "before_sha256": "e00aca7f87eb2efde6d7ffc51d38028a52e2635f9af31fcf0f6f115f63745e3b",
+    "after_sha256": "e00aca7f87eb2efde6d7ffc51d38028a52e2635f9af31fcf0f6f115f63745e3b"
+  },
+  "task_upper_cny": 7.381331999999994,
+  "paid_attempts": 314,
+  "experiment_budget": {
+    "calls": 133,
+    "upper_cny": 2.707614
+  },
+  "current_prompt_version": "semantic-2.0.9",
+  "limitations": [
+    "approved.1: low readiness confidence 0.62 despite resolved blockers",
+    "approved.3: A08 input limit; no candidate applied",
+    "Synthetic scripted test, not human acceptance or business benefit measurement"
+  ]
+}
